@@ -22,7 +22,8 @@
 //         (title as the writer typed it, e.g. "A, 3 - 6" for rehearsal A, measures 3 to 6; the set's note; one more),
 //         then 10 bytes, the last 1 for a sub-set (2A after 2). Strings are UTF-8.
 //   PTBC, PTBT  u16 length, then text, one ";"-separated entry per set: its color ("255,0,0", or "." for none) and
-//         its tempo, when the writer typed one (not read: SYNC has the timing).
+//         its tempo, when the writer typed one: a tempo for every set, for the move into it (one show checked, 2026-11-29).
+//         Tempos aren't read: the score's tempos win (Jason), and SYNC has the recording's timing.
 //   PRP7, PRPM  props, one pair per count when the show has props (not read yet).
 //   SYNC  the recording's name (u16 length, UTF-16), then u16 n and n doubles: the seconds where each count falls,
 //         count 0 first. Its stored length is too short, so it's read by what it holds.
