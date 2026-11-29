@@ -234,9 +234,20 @@ describe('Pyware 10 files', () => {
   const notes: string[] = [];
   const show = parse3dj(file10(rows, 8, { colors: '.;255,0,0;.;0,0,255;', tempos: '120;;;96;' }), 'Rain', notes);
 
-  it("reads the sets from the table: counts, and Pyware's names (2A for a sub-set), not its tempos", () => {
+  it("reads the sets from the table: counts, and Pyware's names (2A for a sub-set)", () => {
     expect(show.sets.map((s) => s.counts)).toEqual([0, 4, 2, 2]);
     expect(show.sets.map((s) => s.name)).toEqual(['1', '2', '2A', '3']);
+  });
+  it("keeps each tempo on the set Pyware gives it: set 1's is the opening tempo, later sets only where it changes", () => {
+    expect(show.tempo).toBe(120);
+    expect(show.sets.map((s) => s.tempo)).toEqual([undefined, undefined, undefined, 96]);
+    const every = parse3dj(file10(rows, 8, { tempos: '96;96;88;88;' }), 'Book'); // Pyware 10 writes a tempo on every set
+    expect(every.tempo).toBe(96);
+    expect(every.sets.map((s) => s.tempo)).toEqual([undefined, undefined, 88, undefined]);
+    const none = parse3dj(file10(rows, 8), 'Plain');
+    expect(none.tempo).toBeUndefined();
+    expect(none.sets.some((s) => s.tempo)).toBe(false);
+    expect(parse3dj(file10(rows, 8, { tempos: '0;999;abc;60;' }), 'Odd').sets.map((s) => s.tempo)).toEqual([undefined, undefined, undefined, 60]); // nonsense is left out
   });
   it('takes measures from the title, and keeps a title with more than measures atop the note', () => {
     expect(show.sets.map((s) => s.measures)).toEqual([undefined, '1–2', '3–6', undefined]);

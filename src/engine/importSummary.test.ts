@@ -11,6 +11,13 @@ describe('the summary after an import', () => {
     expect(s.came).toContain('The recording ("Opener.mp3"), timed to the counts.');
   });
 
+  it('lists the tempos, and that the recording sets the pace when there is one', () => {
+    const show = { ...sampleShow(), tempo: 96 }; // the sample show changes to 132 at set 3
+    expect(importSummary(show, { audio: false, notes: [] }).came).toContain('Tempos, opening at 96, with a change at set 3 (132).');
+    const withMusic = importSummary({ ...show, music: { name: 'Opener.mp3', audioId: 'a1', taps: [] } }, { audio: true, notes: [] });
+    expect(withMusic.came.some((l) => l.startsWith('Tempos,') && l.endsWith('Playing with the recording, the music sets the pace.'))).toBe(true);
+  });
+
   it('says when only the timing came, not the recording', () => {
     const s = importSummary({ ...sampleShow(), music: { name: 'Opener.mp3', audioId: 'a1', taps: [] } }, { audio: false, notes: [] });
     expect(s.came.some((l) => l.includes('but not the recording itself'))).toBe(true);

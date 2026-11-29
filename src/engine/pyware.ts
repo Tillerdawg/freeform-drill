@@ -22,8 +22,8 @@
 //         (title as the writer typed it, e.g. "A, 3 - 6" for rehearsal A, measures 3 to 6; the set's note; one more),
 //         then 10 bytes, the last 1 for a sub-set (2A after 2). Strings are UTF-8.
 //   PTBC, PTBT  u16 length, then text, one ";"-separated entry per set: its color ("255,0,0", or "." for none) and
-//         its tempo, when the writer typed one: a tempo for every set, for the move into it (one show checked, 2026-11-29).
-//         Tempos aren't read: the score's tempos win (Jason), and SYNC has the recording's timing.
+//         its tempo, when the writer typed one: a tempo for every set (in the one show checked, 2026-11-29, it matched the
+//         move into the set). Each comes in on the same set, not shifted (Jason); with the recording, the music wins.
 //   PRP7, PRPM  props, one pair per count when the show has props (not read yet).
 //   SYNC  the recording's name (u16 length, UTF-16), then u16 n and n doubles: the seconds where each count falls,
 //         count 0 first. Its stored length is too short, so it's read by what it holds.
@@ -33,6 +33,7 @@ import { FIELD_WIDTH, ftlPositions } from './coords';
 import type { HashPreset } from './coords';
 import { MAX_NAME, evenPath, newId, parseShow, scoreOrder, type DrillSet, type LabelSide, type Performer, type Section, type SectionList, type SetColor, type Show } from './show';
 import { isZip, readZip } from './zip';
+import { validTempo } from './tempo';
 
 const UNIT = 120; // file units per step
 /**
@@ -123,13 +124,13 @@ export function parse3dj(data: ArrayBuffer, title = 'Imported show', notes?: str
     }
     return recs;
   };
-  type Run = { last: Map<number, Rec>; pages: Map<number, Rec>[]; counts: number; note: string; name?: string; measures?: string; color?: SetColor };
+  type Run = { last: Map<number, Rec>; pages: Map<number, Rec>[]; counts: number; note: string; name?: string; measures?: string; color?: SetColor; tempo?: number };
   const runs: Run[] = [];
   let pages: Map<number, Rec>[] = [];
   const table = first('PTB6'); // Pyware 10: the sets are listed in one table, by the count each falls on
   if (table) {
     const list = readSetTable(b, v, table) ?? cant("That Pyware file looks damaged (its list of sets can't be read).");
-    const colors = textList(b, v, first('PTBC'));
+    const colors = textList(b, v, first('PTBC')), tempos = textList(b, v, first('PTBT'));
     const all = blocks.filter((x) => x.tag === 'PAGE').map(readPage);
     let number = 0, letter = 0;
     list.forEach((t, k) => {
@@ -141,9 +142,9 @@ export function parse3dj(data: ArrayBuffer, title = 'Imported show', notes?: str
       const m = t.title.match(/^(?:(.*?)\s*,\s*)?(\d+[A-Za-z]?(?:\s*[-–]\s*\d+[A-Za-z]?)?)$/); // "A, 3 - 6" or "33"
       const measures = m ? m[2].replace(/\s+/g, '').replace('-', '–') : undefined;
       const heading = m ? (m[1] ? t.title : '') : t.title; // a title with more than measures stays, as written, atop the note
-      const color = setColorOf(colors[k] ?? '');
+      const color = setColorOf(colors[k] ?? ''), bpm = Math.round(Number((tempos[k] ?? '').trim()) || 0);
       runs.push({ last: got[got.length - 1]!, pages: got as Map<number, Rec>[], counts: k ? t.start - list[k - 1].start : 0,
-        note: [heading, t.note].filter(Boolean).join('\n').replace(/\r\n?/g, '\n').trim(), name, measures, ...(color ? { color } : {}) });
+        note: [heading, t.note].filter(Boolean).join('\n').replace(/\r\n?/g, '\n').trim(), name, measures, ...(color ? { color } : {}), ...(validTempo(bpm) ? { tempo: bpm } : {}) });
     });
   }
   for (const blk of table ? [] : blocks) {
@@ -247,11 +248,16 @@ export function parse3dj(data: ArrayBuffer, title = 'Imported show', notes?: str
     const guessed = sections.filter((x) => mine(x.letter) || LETTERS[x.letter]).map((x) => `${x.letter} = ${x.name}`);
     if (guessed.length) notes.push(`This file doesn't say which instrument each dot symbol is, so FreeFORM named the sections from ${own ? 'your section letters' : "FreeFORM's letters"}: ${guessed.join(', ')}. Rename any that are wrong under Sections in the sidebar.`);
   }
+  // Tempos stay on the set Pyware gives them (Jason, 2026-11-29: not shifted to fit FreeFORM's "move out of the set"). Set 1's is
+  // the opening tempo; a later set gets one only where it changes. With the recording, playback follows the music anyway.
+  const opening = runs[0]?.tempo;
+  let was = opening;
+  runs.forEach((r, i) => { if (i && r.tempo && r.tempo !== was) { sets[i].tempo = r.tempo; was = r.tempo; } });
   if (runs.some((r) => r.color)) notes?.push("The sets' colors came in as the nearest FreeFORM set color. FreeFORM saves red, yellow, and green for warnings, so red sets are Pink.");
   if (blocks.some((x) => x.tag === 'PRP7' && x.len > 2)) notes?.push("The file has props, which FreeFORM doesn't bring in from Pyware yet. Add them under Props in the sidebar.");
   if (rebuilt.length) notes?.push(`Follow-the-leader moves were saved in the file as straight lines that run through each other, so FreeFORM worked them out: ${rebuilt.length === 1 ? 'set' : 'sets'} ${rebuilt.join(', ')}. Watch ${rebuilt.length === 1 ? 'it' : 'them'} to be sure ${rebuilt.length === 1 ? "it's" : "they're"} what the writer meant.`);
   // setNaming 'manual': the writer's set names stay as they are when sets are added or deleted (Jason, 2026-11-17)
-  const show: Show = { format: 'freeform-show', version: 1, title, hash: hashFrom(b, first('GRID')), sections: scoreOrder(sections), performers, sets, setNaming: 'manual' };
+  const show: Show = { format: 'freeform-show', version: 1, title, hash: hashFrom(b, first('GRID')), sections: scoreOrder(sections), performers, sets, setNaming: 'manual', ...(opening ? { tempo: opening } : {}) };
   return parseShow(JSON.stringify(show)); // same checks as any imported file
 }
 

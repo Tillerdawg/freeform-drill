@@ -761,8 +761,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** A full run (`node scripts/screenshots.mjs`) stopped at the print shots with a timeout, so nothing after them was retaken; each shot ran fine alone. Every shot opened a new browser context and none were closed.
 - **Decision:** The script closes each shot's contexts when the shot finishes. A full run now completes. Shots retaken with it that had gone stale: phone-field and phone-loop (the phone's newer layout).
 
-## 2026-11-29 11:40 EST: Pyware's tempos aren't imported
-- **Who:** Jason.
+## 2026-11-29 11:50 EST: Pyware's tempos come in on the same sets, and the music wins
+- **Who:** Jason. (A first answer, minutes earlier, was not to import them at all; he corrected it.) The details are Claude's (*Jason can veto*).
 - **Context:** Pyware 10 files keep a tempo for every set (`PTBT`). Claude compared them with the recording's timing in Shubreet Kaur's Coloring Book file (her other file, Rain, has none). The music drops from 96 to 88 on the move into set 9, the set marked 88, and the last set (with no move out of it) has a tempo of its own. So Pyware's tempo looks like the move into a set, the opposite of FreeFORM's set **Tempo** (the move out of it). One show, one writer, and a recording that isn't perfectly steady, so it's a strong hint, not proof.
-- **Other options:** import them, shifted one set back to fit FreeFORM's meaning (Claude's suggestion); change FreeFORM's set Tempo to mean the move into a set, to match Pyware.
-- **Decision:** Don't import Pyware's tempos. The musical score always wins for tempos. FreeFORM's set Tempo keeps meaning the move out of the set.
+- **Other options:** shift each tempo back one set to fit FreeFORM's meaning (Claude's suggestion); leave Pyware's tempos out; change FreeFORM's set Tempo to mean the move into a set.
+- **Decision:** Import them without shifting: each tempo stays on the set Pyware gives it. When the show has its recording or score, that wins for tempos, since the music stores and dictates them (Play with the recording already follows the music). FreeFORM's set Tempo keeps meaning the move out of the set.
+  - **How (Claude):** set 1's tempo becomes the show's opening tempo (the Tempo box), and a later set gets a Tempo only where it changes, since Pyware writes one on every set. Numbers outside 20 to 300 are left out. The import summary lists the tempos, and says the music sets the pace when the recording came too.

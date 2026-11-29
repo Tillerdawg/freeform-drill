@@ -42,7 +42,7 @@
 - [x] A section's size from the **Sections** list (2026-11-29): each row's count is a box. A bigger number adds players waiting on the front sideline (picked, ready to drag); a smaller one asks which to remove, picked on the field (Jason's choice).
 - [x] A tempo per set without music (2026-11-29): a set's **Tempo** starts with the move out of it (Jason's choice) and holds until another set changes it. The Tempo box is the opening tempo, saved with the show (Jason: it sets only the opening tempo). Playback, the click, videos, the count-in, and phones follow it.
 - [x] Tempo changes on the timeline (2026-11-29): the move where a new tempo starts says "tempo = 132" after its counts and measures. The sample show has one, from set 3 on.
-- No Pyware tempos on import (Jason, 2026-11-29): the musical score always wins for tempos. (Shubreet's Coloring Book file suggests Pyware's tempo is for the move into a set, the opposite of FreeFORM's; see DECISIONS.md.)
+- [x] Pyware tempos on import (Jason, 2026-11-29): each comes in on the same set Pyware gives it, not shifted. Set 1's is the opening tempo; later sets only where it changes. With the recording, the music wins.
 - No tempo on dot sheets or drill charts (Jason, 2026-11-29): the tempos are on the score, and staff know them from it.
 - [x] Ask: tell Dale both are in. Sent 2026-11-29.
 
