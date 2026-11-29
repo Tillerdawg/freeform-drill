@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { practiceShow } from './sample';
 import { setStarts } from './show';
+import { setTempo, tempoMap } from './tempo';
 import { FPS, TAIL, videoCaption, videoFrames } from './video';
 
 describe('video export', () => {
   const show = practiceShow(); // sets at counts 0, 16, 32, 40 (movement "Opener")
   it('at a tempo: one frame per 1/30 s, from the first set to the last, then a short hold', () => {
-    const v = videoFrames(show, 1, 3, 120); // 24 counts at 120 bpm = 12 s
+    const v = videoFrames(show, 1, 3, tempoMap(show, 120)); // 24 counts at 120 bpm = 12 s
     expect(v.seconds).toBeCloseTo(12 + TAIL);
     expect(v.counts.length).toBe(Math.round((12 + TAIL) * FPS));
     expect(v.counts[0]).toBe(16);
@@ -14,9 +15,16 @@ describe('video export', () => {
     expect(v.counts.at(-1)).toBe(40);
     expect(v.start).toBe(0);
   });
+  it('at the tempos: a set that changes the tempo speeds up the moves after it', () => {
+    const fast = setTempo(show, 1, 240); // from set 2 on, twice as fast: 16 counts at 120 (8 s), then 24 at 240 (6 s)
+    const v = videoFrames(fast, 0, 3, tempoMap(fast, 120));
+    expect(v.seconds).toBeCloseTo(14 + TAIL);
+    expect(v.counts[8 * FPS]).toBeCloseTo(16); // set 2 lands at 8 s
+    expect(v.counts[9 * FPS]).toBeCloseTo(20); // then 4 counts a second
+  });
   it('with the recording: follows the tapped counts, and the music starts where the first set falls', () => {
     const taps = Array.from({ length: 41 }, (_, c) => 2 + c * 0.5 + (c > 20 ? (c - 20) * 0.25 : 0)); // slows down after count 20
-    const v = videoFrames(show, 0, 3, 999, taps);
+    const v = videoFrames(show, 0, 3, tempoMap(show), taps);
     expect(v.start).toBe(2);
     expect(v.seconds).toBeCloseTo(taps[40] - 2 + TAIL);
     expect(v.counts[FPS]).toBeCloseTo(2); // 0.5 s per count at first

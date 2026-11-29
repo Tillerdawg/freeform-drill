@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { openingTempo, tempoMap } from './engine/tempo';
 import { insidePolygon, readout, type FieldSpec, type Point } from './engine/coords';
 import { newlyStraight, reviewShow, splitDismissed, type Issue } from './engine/review';
 import { ReviewPanel } from './ui/Review';
@@ -138,7 +139,8 @@ export function App() {
   useEffect(() => { if (!show.sections.some((x) => x.id === section)) setSection(show.sections[0]?.id ?? ''); }, [show.sections, section]);
   const [snap, setSnap] = useState<Snap>(1);
   const [playing, setPlaying] = useState(false);
-  const [bpm, setBpm] = useState(120);
+  const bpm = openingTempo(show); // the opening tempo: kept with the show, so phones start there too
+  const setBpm = useCallback((n: number) => setShow((s) => ({ ...s, tempo: n })), [setShow]);
   const [range, setRange] = useState<{ from: string | null; to: string | null; loop: boolean }>({ from: null, to: null, loop: false });
   // Shape being edited: performers in slot order (order[k] takes slot k), in the set it was started in.
   const [selectedMark, setSelectedMark] = useState<string | null>(null);
@@ -374,7 +376,8 @@ export function App() {
   const taps = show.music?.taps;
   const clock = useMemo(() => (audio && useMusic && taps && taps.length >= 2 ? { audio, taps } : null), [audio, useMusic, taps]);
   const [clickOn, setClickOn] = useState(clickWanted);
-  usePlayback(playing, setPlaying, t, setT, bpm, span, range.loop, showLength(show), clock, clickOn && !clock ? starts : null); // with the recording, the music is the click
+  const tempo = useMemo(() => tempoMap(show), [show]);
+  usePlayback(playing, setPlaying, t, setT, tempo, span, range.loop, showLength(show), clock, clickOn && !clock ? starts : null); // with the recording, the music is the click
 
   const showRef = useRef(show); showRef.current = show; // for the resize observer, which outlives renders
   // The autosave follows the settled show, which trails a drag by a moment: leaving the page in that moment writes the latest.
@@ -1392,7 +1395,7 @@ export function App() {
       {feedback && <FeedbackDialog onClose={() => setFeedback(false)} />}
       {counting && <SectionCountsDialog show={show} setShow={setShow} onPlaced={(ids) => { setSelected(new Set(ids)); setTool('select'); }} onClose={() => setCounting(false)} />}
       {settingsOpen && <ShowSettingsDialog show={show} setShow={setShow} onClose={() => setSettingsOpen(false)} />}
-      {video && <VideoDialog show={show} bpm={bpm} onClose={() => setVideo(false)} />}
+      {video && <VideoDialog show={show} tempo={tempo} onClose={() => setVideo(false)} />}
       {printing && <PrintDialog show={show} selected={selected} onClose={() => setPrinting(false)} />}
       <input ref={fileRef} type="file" accept=".freeform,.json,application/json,.3dj,.3dz,.dots" hidden
         onChange={(e) => { const f = e.target.files?.[0]; if (f) open(f); e.target.value = ''; }} />

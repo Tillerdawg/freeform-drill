@@ -733,3 +733,19 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** A finger had to hold a set button for 0.4 seconds before the set lifted. The Pencil reports itself as a pen, not a touch, so it got the mouse rule instead: the set moved after 4 pixels. A Pencil tip drifts that much on a tap, and the move rounds to the nearest count, so tapping a set to go to it could shift it a count.
 - **Other options:** keep Pencil drags instant with a bigger dead zone (about 12 pixels) before a set moves; a slow, careful wobble could still move it.
 - **Decision:** The Pencil uses the finger rule on the set buttons: tap to go to a set, swipe to scroll, touch and hold until it lifts, then drag to move it. The mouse is unchanged. The guide's touch section says it works the same with a finger or a Pencil.
+
+## 2026-11-29 10:40 EST: Tempo changes at a set
+- **Who:** Dale Hallerberg asked through the feedback form (2026-11-28). Jason chose that a set's tempo starts with the move out of it, and that the Tempo box sets only the opening tempo. The rest is Claude's (*Jason can veto*).
+- **Context:** Playback, the click, videos, and phones had one tempo for the whole show. A show's tempo changes came only from a score or a recording.
+- **Other options:** the tempo on the move into a set, like **Counts** and **Measures** (Claude's suggestion); the Tempo box scaling the whole show, written changes included, so a director could rehearse everything slower (Claude's suggestion).
+- **Decision:** Each set has a **Tempo** in the sidebar, next to **Measures**: a new tempo from the move out of that set until another set changes it. Blank is no change, and the box shows the tempo that carries on, grayed out; **×** takes it away. Tempos are whole numbers, 20 to 300, checked in `parseShow`.
+  - **Saved with the show (Claude):** the Tempo box is the show's opening tempo (`show.tempo`), not just a setting in the browser, so phones start there and the later changes make sense against it. It counts as a drill change for "changed since the last publish," since phones play it.
+  - **One clock (Claude):** `tempoMap` turns the tempos into the second each count falls on, the same shape as a recording's tapped counts, so playback, the click, videos, and the phone's count-in read it the way they read the music. With the recording, the music still sets the pace.
+  - **Phones (Claude):** the **bpm** box changes only the opening tempo on that phone, to match the editor.
+  - **Not yet (Claude):** Pyware's own per-set tempos (`PTBT`) aren't read on import, since it isn't known yet whether Pyware means the move into a set or out of it.
+
+## 2026-11-29 10:40 EST: Change a section's size from the Sections list
+- **Who:** Dale Hallerberg asked through the feedback form (2026-11-28). Jason chose that a smaller number asks which players go. The rest is Claude's (*Jason can veto*).
+- **Context:** **Enter section counts** works only on a blank show. After that, players were added one at a time with **Add Performer** and removed with **Delete**.
+- **Other options:** a smaller number removes the highest numbers after a check (Claude's suggestion).
+- **Decision:** The count on each row of **Sections** is a box. A bigger number adds players with the next numbers, waiting in a row on the front sideline in every set (2 steps in, 2 steps apart, outward from the 50, skipping spots anyone uses in any set; more rows behind if needed), and picks them so they can be dragged into place (Claude). A smaller number opens a note under the section: pick that many of its players on the field, and **Remove** (named with their labels once the right number is picked) takes them out, drill and all. One Undo brings them back. The box is narrow so the row still fits on one line; the section name gives up a little room.

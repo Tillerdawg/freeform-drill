@@ -39,8 +39,10 @@
 ## From Dale Hallerberg's feedback (2026-11-28, through the feedback form)
 - [x] Ask: how to change the number of players in a section, and how to change tempo starting at a set. Answered 2026-11-29 (add with **Add Performer**, remove with **Delete**, move with the **Section** menu; tempo changes come from the score for now).
 - [x] The guide now explains the **Section** menu for moving performers to another section (it worked, but the guide never said so).
-- [ ] A simpler way to change a section's size after the show has started, like a count on each row of the **Sections** list (new players wait in rows on the sideline, as **Enter section counts** does; fewer removes the highest numbers).
-- [ ] A tempo per set without music: a set can start a new tempo for playback, video, the click, and phones. Pyware files already hold one per set (`PTBT`), so imports could keep them.
+- [x] A section's size from the **Sections** list (2026-11-29): each row's count is a box. A bigger number adds players waiting on the front sideline (picked, ready to drag); a smaller one asks which to remove, picked on the field (Jason's choice).
+- [x] A tempo per set without music (2026-11-29): a set's **Tempo** starts with the move out of it (Jason's choice) and holds until another set changes it. The Tempo box is the opening tempo, saved with the show (Jason: it sets only the opening tempo). Playback, the click, videos, the count-in, and phones follow it.
+- [ ] Maybe: read Pyware's per-set tempos (`PTBT`) on import, once we know whether Pyware's tempo is for the move into a set or out of it.
+- [ ] Ask: tell Dale both are in.
 
 ## Later milestones (rough order)
 - ✅ Shape tools: line, arc, curve, Bézier, circle, polygon, star, spiral, block (select, then shape; even or interval spacing; least-travel assignment).

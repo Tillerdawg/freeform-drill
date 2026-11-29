@@ -1,16 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { countAt, timeAt } from '../engine/music';
-import { advance, playPlan } from '../engine/show';
+import { playPlan } from '../engine/show';
 import { audioTime, clickAt, countsToClick, wakeClick } from './click';
 
 /**
- * Real-time playback: while `playing`, moves `t` (in counts) forward from where it is (see `playPlan`): at `bpm`, or,
- * with `music` (an audio element and its tapped counts), following the recording, which plays along. `click`: at a tempo,
- * a metronome click on every count, higher on these counts (where sets land); null for none.
+ * Real-time playback: while `playing`, moves `t` (in counts) forward from where it is (see `playPlan`): at the tempos
+ * (`tempo`: the second each count falls on, from tempoMap), or, with `music` (an audio element and its tapped counts),
+ * following the recording, which plays along. `click`: at the tempos, a metronome click on every count, higher on these
+ * counts (where sets land); null for none.
  */
 export function usePlayback(
   playing: boolean, setPlaying: (p: boolean) => void, t: number, setT: (t: number) => void,
-  bpm: number, range: [number, number], loopRange: boolean, total: number,
+  tempo: number[], range: [number, number], loopRange: boolean, total: number,
   music?: { audio: HTMLAudioElement; taps: number[] } | null, click?: number[] | null,
 ) {
   const tRef = useRef(t);
@@ -37,29 +38,33 @@ export function usePlayback(
       raf = requestAnimationFrame(tick);
       return () => { cancelAnimationFrame(raf); audio.pause(); };
     }
+    // At the tempos: keep time in seconds on the tempo map, so a tempo change lands exactly on its count.
     const accents = new Set(click ?? []);
-    let next = Math.ceil(cur), prev = cur;
+    let sec = timeAt(tempo, cur), next = Math.ceil(cur);
     if (click) wakeClick();
-    let origin = { audio: audioTime(), count: cur }; // count `count` is at audio time `audio`; every click is timed from here, so they're even
+    let origin = { audio: audioTime(), sec }; // second `sec` on the map is at audio time `audio`; every click is timed from here, so they're even
     const clicks = () => { // schedule the counts coming up in the next tenth of a second
       if (!click) return;
-      if (cur < prev) origin = { audio: audioTime(), count: cur }; // looped back: start the timing over
-      prev = cur;
-      const r = countsToClick(next, cur, (0.1 * bpm) / 60, span[1]);
+      const r = countsToClick(next, cur, countAt(tempo, sec + 0.1) - cur, span[1]);
       next = r.next;
-      for (const { c } of r.counts) clickAt(origin.audio + ((c - origin.count) * 60) / bpm, accents.has(c));
+      for (const { c } of r.counts) clickAt(origin.audio + timeAt(tempo, c) - origin.sec, accents.has(c));
     };
     clicks();
     const tick = (now: number) => {
       const dt = Math.max(0, now - last) / 1000; // a frame timestamp can precede the start time; never step backward
       last = now;
-      const r = advance(cur, (dt * bpm) / 60, span, loop);
-      cur = r.t;
+      sec += dt;
+      cur = countAt(tempo, sec);
+      if (cur >= span[1]) {
+        if (!loop || span[1] <= span[0]) { setT(span[1]); setPlaying(false); return; }
+        cur = span[0]; sec = timeAt(tempo, cur); next = Math.ceil(cur);
+        origin = { audio: audioTime(), sec }; // looped back: start the timing over
+      }
       clicks();
       setT(cur);
-      if (r.done) setPlaying(false); else raf = requestAnimationFrame(tick);
+      raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, bpm, range, loopRange, total, music, click]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [playing, tempo, range, loopRange, total, music, click]); // eslint-disable-line react-hooks/exhaustive-deps
 }

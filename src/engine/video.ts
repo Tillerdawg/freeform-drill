@@ -8,17 +8,16 @@ export const TAIL = 1.5; // seconds the last set holds at the end, so the video 
 /**
  * The frames of a video of sets `from` to `to` (indexes), as a count position for each frame, and where the music
  * starts and how long it runs. With `taps` (the recording's tapped counts) the drill follows the recording, rubato
- * and all; without, it moves at `bpm`.
+ * and all; without, it moves at the tempos (`tempo`: the second each count falls on, from tempoMap).
  */
-export function videoFrames(show: Show, from: number, to: number, bpm: number, taps?: number[] | null, fps = FPS): { counts: number[]; start: number; seconds: number } {
-  const starts = setStarts(show), a = starts[from], b = starts[to];
-  const sec = taps ? (c: number) => timeAt(taps, c) : (c: number) => ((c - a) * 60) / bpm;
-  const start = sec(a), moving = Math.max(0, sec(b) - start), seconds = moving + TAIL;
+export function videoFrames(show: Show, from: number, to: number, tempo: number[], taps?: number[] | null, fps = FPS): { counts: number[]; start: number; seconds: number } {
+  const starts = setStarts(show), a = starts[from], b = starts[to], clock = taps ?? tempo;
+  const start = timeAt(clock, a), moving = Math.max(0, timeAt(clock, b) - start), seconds = moving + TAIL;
   const n = Math.round(seconds * fps);
   const counts = Array.from({ length: n }, (_, k) => {
     const s = k / fps;
     if (s >= moving) return b; // holding on the last set
-    return Math.min(b, Math.max(a, taps ? countAt(taps, start + s) : a + (s * bpm) / 60));
+    return Math.min(b, Math.max(a, countAt(clock, start + s)));
   });
   return { counts, start: taps ? start : 0, seconds };
 }

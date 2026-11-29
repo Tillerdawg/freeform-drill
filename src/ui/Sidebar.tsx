@@ -14,6 +14,7 @@ import { STEP_LIMIT, STEP_IN, HASHES, distance, fieldDepth, readout, type HashPr
 import type { Shape, ShapeKind } from '../engine/shapes';
 import {
   fieldOf, addProp, removeSet, setStarts, newPropSpot, MAX_PROPS, placeProp, removeProp, updateProp, propShape, shapePatch, triangleSides, triangleFromSides, MAX_PROP_SIZE, type PropShape, MAX_NAME, tooBigForBackup, scoreOrder, setCue, setMarks, setNames, setNote, label, locate, newId, moveToSection, removeSection, duplicateLetters, letterProblem, MAX_LETTER, renumberSection, placeInSet, positionsAt, xFrom, yFrom, moveSteps, timingOf,
+  growSection, removePerformers,
   type FrontDir, type FrontRef, type Section, type Show, type SideDir,
 } from '../engine/show';
 import { NumberField } from './NumberField';
@@ -207,7 +208,7 @@ export function Sidebar(p: Props) {
       </section>
 
       {selected.size === 0 && selectionPanel}
-      <SectionsEditor show={show} setShow={setShow} cur={cur} look={p.look} setLook={p.setLook} />
+      <SectionsEditor show={show} setShow={setShow} cur={cur} look={p.look} setLook={p.setLook} selected={p.selected} setSelected={p.setSelected} />
       <PropsEditor show={show} setShow={setShow} onSet={onSet} selected={p.selectedProp} setSelected={p.setSelectedProp} />
       <TraceEditor show={show} setShow={setShow} onTrace={p.onTrace} ask={p.traceAsk} />
       <Roster show={show} setShow={setShow} selected={selected} setSelected={p.setSelected} />
@@ -313,12 +314,13 @@ function LetterField({ show, i, setShow, onProblem, dup }: { show: Show; i: numb
 }
 
 /** Rename, re-letter, add and delete sections. A letter belongs to one section; ones shared in older files are flagged. */
-function SectionsEditor({ show, setShow, cur, look, setLook }: { show: Show; setShow: (f: (s: Show) => Show) => void; cur: number; look: Props['look']; setLook: Props['setLook'] }) {
+function SectionsEditor({ show, setShow, cur, look, setLook, selected, setSelected }: { show: Show; setShow: (f: (s: Show) => Show) => void; cur: number; look: Props['look']; setLook: Props['setLook']; selected: Set<string>; setSelected: (s: Set<string>) => void }) {
   // Shown → Dim → Hide → Shown: how a section is drawn in the editor while you write someone else's drill.
   const cycle = (id: string) => { const { [id]: was, ...rest } = look; setLook(was === 'hide' ? rest : { ...rest, [id]: was === 'dim' ? 'hide' : 'dim' }); };
   const faded = show.sections.filter((s) => look[s.id]).length;
   const [deleting, setDeleting] = useState<string | null>(null);
   const [renumbering, setRenumbering] = useState<string | null>(null);
+  const [shrinking, setShrinking] = useState<{ id: string; to: number } | null>(null); // a smaller count typed: waiting for the drill writer to pick who goes
   const [own, setOwn] = useState(hasOwnStartingSections);
   const [startNote, setStartNote] = useState('');
   const [moveTo, setMoveTo] = useState('');
@@ -344,7 +346,7 @@ function SectionsEditor({ show, setShow, cur, look, setLook }: { show: Show; set
         {faded > 0 && <> <button onClick={() => setLook({})} style={{ fontSize: 12 }}>Show all</button></>}
       </p>
       <p style={{ margin: '6px 0 0', fontSize: 12, opacity: 0.75 }}>
-        The swatch colors the section's dots. The letter starts each label (A1, X1). To split a section, make a new one with Add ▾, Create New Section, then select its performers here and change their Section.
+        The swatch colors the section's dots. The letter starts each label (A1, X1). The number is how many are in the section: type a bigger one to add players (they wait on the front sideline), or a smaller one and pick on the field who goes. To split a section, make a new one with Add ▾, Create New Section, then select its performers and change their Section.
       </p>
       {show.sections.map((s, i) => {
         const n = count(s.id), dup = dupes.has(s.letter.trim().toUpperCase()), last = show.sections.length - 1;
@@ -380,7 +382,14 @@ function SectionsEditor({ show, setShow, cur, look, setLook }: { show: Show; set
                 {look[s.id] === 'hide' ? 'Off' : look[s.id] === 'dim' ? 'Dim' : 'On'}</button>
               <LetterField show={show} i={i} setShow={setShow} dup={dup} onProblem={(text) => setLetterNote(text ? { id: s.id, text } : null)} />
               <input aria-label={`Name of section ${s.letter}`} value={s.name} style={{ flex: 1, minWidth: coarse() ? 120 : 0 }} onChange={(e) => edit(i, { name: e.target.value })} />
-              <span style={{ fontSize: 12, opacity: 0.7, minWidth: 18, textAlign: 'right' }} title={`${n} performer${n === 1 ? '' : 's'}`}>{n}</span>
+              <NumberField min={0} max={500} integer whenDone aria-label={`How many in ${s.name}`} value={n} style={{ width: 32, boxSizing: 'border-box', flexShrink: 0, padding: '2px 3px', textAlign: 'right' }}
+                title={`${n} performer${n === 1 ? '' : 's'}. Type a bigger number to add players, or a smaller one to pick who goes.`}
+                onValue={(m) => {
+                  setRenumbering(null); setDeleting(null);
+                  if (m > n) { const r = growSection(show, s.id, m); setShow(() => r.show); setSelected(new Set(r.ids)); setShrinking(null); }
+                  else if (m < n) { setShrinking({ id: s.id, to: m }); setSelected(new Set()); }
+                  else setShrinking(null);
+                }} />
               <button aria-label={`Renumber section ${s.name}`} title="Renumber this section 1, 2, 3…" className="icon" disabled={n < 1}
                 onClick={() => { setRenumbering(renumbering === s.id ? null : s.id); setDeleting(null); }}>#</button>
               <button aria-label={`Delete section ${s.name}`} title="Delete this section" className="icon danger" disabled={show.sections.length < 2}
@@ -401,6 +410,25 @@ function SectionsEditor({ show, setShow, cur, look, setLook }: { show: Show; set
                 <button onClick={() => setRenumbering(null)}>Cancel</button>
               </div>
             )}
+            {shrinking?.id === s.id && shrinking.to < n && (() => {
+              const need = n - shrinking.to, picked = show.performers.filter((x) => x.section === s.id && selected.has(x.id));
+              const who = need === 1 ? 'player' : 'players';
+              return (
+                <div role="status" style={{ ...row, flexWrap: 'wrap', fontSize: 12, background: 'var(--surface)', padding: 6, borderRadius: 6 }}>
+                  <span style={{ flexBasis: '100%' }}>
+                    Pick the {need} {s.name} {who} to remove on the field (Shift-click for more than one). Their drill goes with them; Undo brings them back.
+                    {look[s.id] ? <> This section is {look[s.id] === 'hide' ? 'off' : 'dimmed'}, so set it to <strong>On</strong> to pick them.</> : null}
+                  </span>
+                  <span style={{ flexBasis: '100%' }}>
+                    Picked: {picked.length ? picked.map((x) => label(show, x)).join(', ') : 'none yet'}{picked.length > need ? ` (that's ${picked.length}; pick ${need})` : ''}.
+                  </span>
+                  <button className="danger" disabled={picked.length !== need}
+                    onClick={() => { setShow((sh) => removePerformers(sh, new Set(picked.map((x) => x.id)))); setSelected(new Set()); setShrinking(null); }}>
+                    Remove {picked.length === need ? picked.map((x) => label(show, x)).join(', ') : `${need} ${who}`}</button>
+                  <button onClick={() => setShrinking(null)}>Cancel</button>
+                </div>
+              );
+            })()}
             {deleting === s.id && (
               <div style={{ ...row, fontSize: 12, background: 'var(--surface)', padding: 6, borderRadius: 6 }}>
                 Move its {n} performer{n === 1 ? '' : 's'} to

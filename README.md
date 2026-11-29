@@ -32,7 +32,7 @@ A note on where the ideas came from: FreeFORM is modeled on Pyware and the Ultim
 **Writing drill**
 - A football field with high school, college/DCI, or NFL hashes and an 8-to-5 grid, seen from the press box (Side 1 on the left), or a basketball court or custom floor for indoor shows, picked when you start the show.
 - Coordinates in standard drill language, like "2 steps outside the Side 2 45, 2 steps in front of Front Hash." Click a performer for their exact step size into the set, and the same move at half time.
-- Sections with letters and colors, a roster of names (paste it from a spreadsheet), and labels that stay out of each other's way.
+- Sections with letters and colors (type a new count to add players or pick who goes), a roster of names (paste it from a spreadsheet), and labels that stay out of each other's way.
 - Shapes: line, arc, curve, Bézier, circle, polygon, star, spiral, block, and letters (spell a word). Edit Bézier handles independently with touch or Apple Pencil. A picture under the field to trace. FreeFORM assigns spots by least total travel, so paths don't cross, or with **Closest dot**, to whoever stands nearest each spot.
 - Rotate and stretch a group by dragging handles on the field or with typed numbers, around its center or one performer (a gate turn). Flip across the 50 or front to back, or flip either way in place, or copy one side to the other (step-offs, turns, and follow-the-leader come along).
 - Paths: straight, follow the leader (with turns or a smooth curve, and counter-marches), or a custom path for one performer.
@@ -50,7 +50,7 @@ A note on where the ideas came from: FreeFORM is modeled on Pyware and the Ultim
 - Dark mode or light mode (the sun/moon button), following your computer's own setting until you choose.
 
 **Timing and music**
-- A timeline you can scrub count by count, play at any tempo (with a click if you like, on the computer or the phone), or loop over a range of sets.
+- A timeline you can scrub count by count, play at any tempo (with a click if you like, on the computer or the phone), or loop over a range of sets. A set can change the tempo from there on, and playback, videos, and phones follow it.
 - Lay out a show by counts first (one movement per tune), then add sets at any count.
 - Name sets yourself (write the closer first as set 12 and fill in before it), or renumber every set 1, 2, 3 in one click. Color-code sets to group them your own way.
 - Sync to a recording: preview how each set fits the score and choose any holds to add. MuseScore, MusicXML, and MIDI follow repeats and endings. A band or studio recording lines up with its score from a tap on beat 1 of each bar (the score fills in the rest). You can also tap the counts along with any mp3 or make a rehearsal track from the score, with dedicated marching percussion sounds.
@@ -117,7 +117,7 @@ node scripts/screenshots.mjs ftl print    # or just these
 
 | Path | What's there |
 |---|---|
-| `src/engine/` | The drill logic, with no UI: coordinates and readouts, the show model and the checks every show file goes through (`showFile.ts`), shapes, markup, undo, which versions to keep, music timing, share links and locked files, QR codes, the Pyware and OpenMarch readers (with a small SQLite reader), and the whole-show Review. Unit-tested. |
+| `src/engine/` | The drill logic, with no UI: coordinates and readouts, the show model and the checks every show file goes through (`showFile.ts`), shapes, markup, undo, which versions to keep, music timing and tempo changes (`tempo.ts`), share links and locked files, QR codes, the Pyware and OpenMarch readers (with a small SQLite reader), and the whole-show Review. Unit-tested. |
 | `src/field/` | Drawing the field, performers, shapes, and markup, plus dot-label placement and the rotate/stretch frame |
 | `src/ui/` | The toolbar, sidebar, the New show box and the field menu it shares (`FieldPicker.tsx`), Show settings (`ShowSettings.tsx`), Enter section counts (`SectionCounts.tsx`), the section list New show types (`SectionListEditor.tsx`), timeline, Review list, music menu (with the rehearsal track's worker, `rehearsalWorker.ts`), show list, color palette, the keyboard handling every dialog shares (`useDialog`), where the sidebar and timeline sit (`layout.ts`), and browser storage (`audioStore.ts`, `showStore.ts`: recordings, pictures, the show library, and versions in IndexedDB, plus the autosave in localStorage) |
 | `src/print/` | Dot sheets and drill charts |

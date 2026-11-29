@@ -1,4 +1,5 @@
 import { FIELD, PALETTE, useTheme } from '../ui/palette';
+import { DEFAULT_TEMPO, openingTempo, tempoMap } from '../engine/tempo';
 import { ThemeButton } from '../ui/ThemeButton';
 // Performer / staff view: read-only playback of a shared show, centered on "my" dot. Built for phones: upright, a performer
 // sees their dots as a list (My dots); sideways, the field and playback. A switch overrides the phone's orientation.
@@ -75,7 +76,7 @@ export function Perform() {
   const [error, setError] = useState('');
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [bpm, setBpm] = useState(120);
+  const [typedBpm, setBpm] = useState<number | null>(null); // the Tempo box, once the performer changes it; until then the show's opening tempo
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState<[number, number]>([0, 0]);
   const dpr = window.devicePixelRatio || 1;
@@ -175,6 +176,9 @@ export function Perform() {
   };
 
   const show = state?.show;
+  const bpm = typedBpm ?? (show ? openingTempo(show) : DEFAULT_TEMPO);
+  useEffect(() => setBpm(null), [lib.current]); // another show starts at its own tempo
+  const tempo = useMemo(() => (show ? tempoMap(show, bpm) : [0, 60 / bpm]), [show, bpm]); // the second each count falls on, with the show's tempo changes
   const starts = useMemo(() => (show ? setStarts(show) : [0]), [show]);
   const total = show ? showLength(show) : 0;
   // Practice a few sets over and over ("work 8–10 tonight"): set indexes, or null to play through the show.
@@ -197,7 +201,7 @@ export function Perform() {
   }, [audioId, audioVer]);
   const music = useMemo(() => (audio && useMusic && show?.music ? { audio, taps: show.music.taps } : null), [audio, useMusic, show?.music]);
   const [clickOn, setClickOn] = useState(clickWanted);
-  usePlayback(playing, setPlaying, t, setT, bpm, span, !!loop && watch == null, total, music, clickOn && !music ? starts : null);
+  usePlayback(playing, setPlaying, t, setT, tempo, span, !!loop && watch == null, total, music, clickOn && !music ? starts : null);
   useEffect(() => { if (!playing) setWatch(null); }, [playing]);
   // Count-in: COUNT_IN clicks (and 4-3-2-1 on the field) at the playing tempo before play starts.
   const [countIn, setCountIn] = useState(() => { try { return localStorage.getItem(COUNT_KEY) === '1'; } catch { return false; } });
@@ -224,7 +228,7 @@ export function Perform() {
       const a = music.audio; a.muted = true;
       a.play().then(() => { a.pause(); a.muted = false; }, () => { a.muted = false; });
     }
-    const beat = countInBeat(bpm, music?.taps ?? null, from), lead = 0.1, t0 = audioTime() + lead;
+    const beat = countInBeat(bpm, music?.taps ?? tempo, from), lead = 0.1, t0 = audioTime() + lead;
     countTimers.current = Array.from({ length: COUNT_IN + 1 }, (_, k) => {
       if (k < COUNT_IN) clickAt(t0 + k * beat, k === 0);
       return window.setTimeout(() => {

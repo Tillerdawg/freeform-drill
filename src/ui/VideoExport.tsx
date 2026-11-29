@@ -1,5 +1,6 @@
 // Export the show as an MP4 video: the whole field from the press box, with the music if the show has it, and the
 // title, piece, set, and count in a corner. Encoded in the browser (WebCodecs, through Mediabunny), faster than real time.
+import { openingTempo } from '../engine/tempo';
 import { useState } from 'react';
 import { useDialog } from './useDialog';
 import { colorOf, fieldOf, mark, positionsAt, propsAt, setAt, type Show } from '../engine/show';
@@ -35,7 +36,7 @@ async function audioWindow(blob: Blob, start: number, seconds: number): Promise<
   return out;
 }
 
-export function VideoDialog({ show, bpm, onClose }: { show: Show; bpm: number; onClose: () => void }) {
+export function VideoDialog({ show, tempo, onClose }: { show: Show; tempo: number[]; onClose: () => void }) {
   const last = show.sets.length - 1;
   const [from, setFrom] = useState(0), [to, setTo] = useState(last);
   const hasMusic = synced(show.music);
@@ -55,7 +56,7 @@ export function VideoDialog({ show, bpm, onClose }: { show: Show; bpm: number; o
       const { getFirstEncodableVideoCodec, getFirstEncodableAudioCodec, Output, Mp4OutputFormat, BufferTarget, CanvasSource, AudioBufferSource, QUALITY_HIGH } = await import('mediabunny');
       const music = withMusic && hasMusic ? await getAudio(show.music!.audioId) : undefined;
       if (withMusic && hasMusic && !music) throw new Error("The recording isn't in this browser, so the video can't have music. Add it again under Music, or uncheck With the music.");
-      const plan = videoFrames(show, range[0], range[1], bpm, music ? show.music!.taps : null);
+      const plan = videoFrames(show, range[0], range[1], tempo, music ? show.music!.taps : null);
       const vcodec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width: W, height: H });
       if (!vcodec) throw new Error("This browser can't make videos. Try a current Chrome, Edge, or Safari.");
       const audio = music ? await audioWindow(music, plan.start, plan.seconds) : null;
@@ -108,7 +109,7 @@ export function VideoDialog({ show, bpm, onClose }: { show: Show; bpm: number; o
         )}
         {hasMusic
           ? <label style={{ display: 'block', margin: '0 0 12px' }}><input type="checkbox" checked={withMusic} disabled={progress !== null} onChange={(e) => setWithMusic(e.target.checked)} /> With the music</label>
-          : <p style={{ margin: '0 0 12px', opacity: 0.8 }}>No recording with counts yet, so the video moves at the Tempo ({bpm} bpm), with no sound.</p>}
+          : <p style={{ margin: '0 0 12px', opacity: 0.8 }}>No recording with counts yet, so the video moves at the Tempo ({openingTempo(show)} bpm{show.sets.some((x) => x.tempo) ? ', with the tempo changes in your sets' : ''}), with no sound.</p>}
         {progress !== null && (
           <div style={{ margin: '0 0 12px' }}>
             <div role="progressbar" aria-label="Making the video" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}

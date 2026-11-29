@@ -9,6 +9,7 @@ import { fmtStep } from './format';
 import { IconNext, IconPause, IconPlay, IconPrev, IconStart, IconZoomIn, IconZoomOut } from './icons';
 import { coarse } from '../perform/device';
 import { NumberField } from './NumberField';
+import { MAX_TEMPO, MIN_TEMPO, openingTempo, setTempo, tempoFrom } from '../engine/tempo';
 
 const TOUCH = coarse();
 const ROW = TOUCH ? 46 : 26; // set-button rows: 44 px buttons on a touch screen
@@ -171,8 +172,8 @@ export function Timeline({ show, checked = show, setShow, t, setT, playing, setP
         <button aria-label={playing ? 'Pause' : 'Play'} onClick={() => { if (click.on) wakeClick(); setPlaying(!playing); }} disabled={!total || (!playing && !playPlan(t, span, total, range.loop))}
           title={!playing && t >= total ? 'End of the show: pick a set to play from there' : undefined}>{playing ? <IconPause /> : <IconPlay />}</button>
         <button aria-label="Next count" onClick={() => setT(Math.min(total, Math.floor(t) + 1))}><IconNext /></button>
-        <label>
-          Tempo <NumberField min={20} max={300} integer value={bpm} onValue={setBpm} style={{ width: 56 }} /> bpm
+        <label title="The opening tempo, kept with the show (phones start there too). A set can change it from there on: its Tempo in the sidebar.">
+          Tempo <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer value={bpm} onValue={setBpm} style={{ width: 56 }} /> bpm
         </label>
         <label title="A click on every count while playing at the tempo, higher where a set lands (with the recording, the music is the click)">
           <input type="checkbox" checked={click.on} onChange={(e) => click.set(e.target.checked)} /> Click
@@ -361,7 +362,25 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
         <input aria-label="Measures" placeholder={cur > 0 ? 'e.g. 9–12' : 'e.g. 1–4'} value={show.sets[cur].measures ?? ''} style={{ width: 64 }}
           onChange={(e) => setShow((s) => setMeasures(s, cur, e.target.value))} />
       </label>
+      <SetTempo show={show} setShow={setShow} i={cur} />
     </div>
+  );
+}
+
+/**
+ * A set's Tempo: a new tempo starting with the move out of this set (Dale Hallerberg asked, 2026-11-28). Blank shows
+ * the tempo it carries on from before, faintly; the × takes a change away.
+ */
+function SetTempo({ show, setShow, i }: { show: Show; setShow: (f: (s: Show) => Show) => void; i: number }) {
+  const own = show.sets[i].tempo, before = i > 0 ? tempoFrom(show, i - 1) : openingTempo(show), name = show.sets[i].name;
+  return (
+    <label title={`A new tempo starting with the move out of set ${name}, until a later set changes it. Blank: it stays ${before} bpm${i > 0 ? ' from before' : ', the Tempo beside Play'}. Playing with the recording, the music sets the pace.`}>
+      Tempo{' '}
+      <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone aria-label={`Tempo from set ${name}`} placeholder={String(before)}
+        value={own ?? ''} style={{ width: 46 }} onValue={(n) => setShow((s) => setTempo(s, i, n))} />
+      {own !== undefined && <button className="icon" aria-label={`No tempo change at set ${name}`} title={`Take away the tempo change: set ${name} goes back to ${before} bpm`}
+        onClick={() => setShow((s) => setTempo(s, i, undefined))}>×</button>}
+    </label>
   );
 }
 

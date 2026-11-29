@@ -59,7 +59,7 @@ From top to bottom:
 
   ![The sample show on a white field](img/white-field.png)
 - **The timeline** runs across the bottom. Each set has a numbered button, and each move between sets shows its counts, measures, and biggest step size. Movement names show on the moves, drawn over the recording's waveform so it never hides them.
-- **The sidebar** on the right (or the left, under **Layout**) is about what you're working on. With performers picked, they come first: their name, section, notes, and spot. Then the set you're on: its name (click it to rename it, or to renumber every set), **Counts**, **Measures**, **Ensemble notes**, and **Delete set**. Then the **Sections**, **Props**, **Picture to trace**, and **Roster** lists. The sidebar button (at the right end of the toolbar) shows and hides it.
+- **The sidebar** on the right (or the left, under **Layout**) is about what you're working on. With performers picked, they come first: their name, section, notes, and spot. Then the set you're on: its name (click it to rename it, or to renumber every set), **Counts**, **Measures**, **Tempo**, **Ensemble notes**, and **Delete set**. Then the **Sections**, **Props**, **Picture to trace**, and **Roster** lists. The sidebar button (at the right end of the toolbar) shows and hides it.
 
 ## Set up a new show
 
@@ -104,6 +104,7 @@ In the Sections list you can:
 
 - Rename a section or change its letter. Each section needs its own letter, since two sections with one letter would both have an A1. If you type a letter another section has, nothing changes: FreeFORM says which section has it, and the box goes back to the old letter when you click away. To swap two sections' letters, give one a spare letter first. A show from an older file can have two sections that share a letter; they're flagged in red, and **Review** lists them, until you give one its own.
 - Give a section a color with the swatch. Its dots show in that color on the field, on phones, and on printed charts. **Clear colors** goes back to plain dots.
+- Change how many are in a section with the number beside its name. Type a bigger number to add players: they get the next numbers and wait in a row on the front sideline, centered on the 50, in every set. They're picked when they arrive, so you can drag them right into place. Type a smaller number and FreeFORM asks which players go: pick them on the field (Shift-click for more than one), and the note under the section lists who you've picked. **Remove** takes them out of the whole show, drill and all, and Undo brings them back.
 - Delete a section. If it has performers, you pick where they go. (New sections are added from **Add**; see below.)
 - Move performers to another section: select them on the field, then pick the new section from **Section** in the sidebar's Selection area (see [Select and move performers](#select-and-move-performers)).
 - Reorder the list by dragging the dotted grip at the left of a row, or use **Sort** for score order, by letter, or by name. Dot sheets print in this order.
@@ -185,6 +186,7 @@ A set is one picture of the drill, and the move into it takes a number of counts
 
 - **+ Set**, at the right end of the timeline's top row, adds a set 16 counts after the one you're on, and the sets after it move along. (**Add Performer**'s **▾**, then **Set**, does the same.) The new set starts as a copy of the one you were on, so you only move the people who move.
 - Change a set's **Counts** and **Measures** at the top of the sidebar's set section, under its name. New counts take effect when you press Enter or tap away, so the set doesn't jump around while you type. Type measures the way the score numbers them (a pickup bar is m. 1).
+- Change the tempo partway through with the set's **Tempo**, next to **Measures**. The new tempo starts with the move *out of* that set and holds until another set changes it. So to speed up from set 5 on, type the new tempo on set 5: the move into set 5 stays at the old tempo. Blank means no change, and the box shows the tempo that carries on, grayed out. The **×** next to a tempo takes the change away. (See [Play it back](#play-it-back).)
 - **Delete set** (in the sidebar, under the set's notes) removes the set you're on, after asking. **Delete** on the toolbar deletes what you've picked: **Delete P4**, **Delete 6 performers**, **Delete prop**, or **Delete markup**. The Delete key never deletes a set. Until you name a set yourself (see below), the sets stay numbered in order: delete set 7 of 8 and the old 8 becomes 7. Adding a set in the middle moves the later ones up a number the same way. Sub-sets keep their place after the set before them and stay lettered in order (the old 8A becomes 7A).
 - **Click a set's button** on the timeline to go to it, or click any count to see where everyone is on that count.
 - **Drag a set's button** to move it to a different count. The sets around it stay where they are.
@@ -392,8 +394,8 @@ There are two kinds of written notes in the sidebar:
 The play controls are at the left end of the timeline: back to the start, back one count, play or pause, and forward one count.
 
 - Play starts where you are and goes forward. Pick a set, then press Play (or Space).
-- Set the speed with **Tempo**.
-- Check **Click** for a metronome: a click on every count, and a higher click where each set lands. It plays only at a tempo; when playback follows your recording, the music is the click.
+- **Tempo** is the show's opening tempo. It's saved with the show, and phones start there too. A set can change it from there on (its **Tempo** in the sidebar; see [Sets, counts, and the timeline](#sets-counts-and-the-timeline)), and playback, the click, videos, and phones all follow the changes. The **Tempo** box only sets the opening tempo: sets that change it play as written.
+- Check **Click** for a metronome: a click on every count, and a higher click where each set lands. It plays only at the tempos; when playback follows your recording, the music is the click (and sets the pace, so tempo changes in the sets don't apply).
 - **Play set … to …** limits playback to a range of sets. Check **Loop** to repeat it.
 - The left and right arrow keys step one count at a time (when no one is selected).
 
@@ -476,7 +478,7 @@ Check **Show the paths into each set** to add a thin dashed line from where each
 ![The Make a video dialog](img/video.png)
 
 1. Pick the sets with **Sets … to …** (**All** puts it back to the whole show).
-2. If the show has its recording and counts (see [Add your music](#add-your-music)), **With the music** puts the recording in the video, and the drill follows it. Without a recording, the video moves at the **Tempo** and has no sound.
+2. If the show has its recording and counts (see [Add your music](#add-your-music)), **With the music** puts the recording in the video, and the drill follows it. Without a recording, the video moves at the **Tempo**, with the tempo changes in your sets, and has no sound.
 3. Click **Make the video**. A bar shows how far along it is, usually much faster than the show plays. Keep the tab open until it's done. The file goes where your browser saves downloads.
 
 The video is 1920 by 1080 (full HD). It needs a current browser; one that can't make videos says so. The sound is saved as AAC, which plays everywhere, when the browser can; otherwise it's saved as Opus, which plays in browsers and most video players but not in some older Apple apps. If the sound matters, try Chrome or Edge on a Mac or Windows computer first, and check the file before you send it.
@@ -574,7 +576,7 @@ They can search by name, by dot (P4), or by section, and **Staff (whole band)** 
 - **Follow my dot** keeps their dot in the middle through each move. Tap it off to see the whole field. Pinch-zoom works either way. Zoomed out on the whole band, performers show as dots until a pinch makes room for their letters.
 - The field view button, next to the show's title, reads **Director view** when the field is drawn the way the editor shows it, from the press box. Tap it to switch to **My view**, which turns the field around to match what they see facing the front.
 - One line under the field (or at the top of the column) says the set and the spot they're standing on. On the field, the performers closest to them are drawn a little brighter and labeled.
-- They can play at any tempo, step count by count, scrub, or tap a set number to jump to it. If the show has music, Play follows it, and **♪ Music** switches back to a tempo.
+- They can play, step count by count, scrub, or tap a set number to jump to it. Play starts at the show's tempo and follows its tempo changes. The **bpm** box changes the opening tempo on their phone; sets that change the tempo still play as written. If the show has music, Play follows it, and **♪ Music** switches back to the tempos.
 - **White field**, next to **Follow my dot**, draws the field white with black lines and letters, for anyone who finds it easier to read. Tap it again for green. On a court or custom floor it's **White floor**. The phone remembers it.
 - **Staff (whole band)** always sees the field, upright or sideways.
 

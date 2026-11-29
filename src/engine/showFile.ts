@@ -1,6 +1,7 @@
 // Reading a show file: the checks every show from outside goes through (a file, a link, a phone's copy, the autosave),
 // and the small fixes that bring older files up to date. Files are untrusted, so anything new in a show is checked here.
 // Split out of show.ts (2026-11-16) so the show's model and its file checks are each easier to read and test.
+import { validTempo } from './tempo';
 import { HASHES, type Point } from './coords';
 import { validMusic } from './music';
 import { validMark } from './marks';
@@ -121,6 +122,7 @@ function checkShow(s: any): Show { // eslint-disable-line @typescript-eslint/no-
   if (s.surface !== undefined && (typeof s.surface !== 'object' || !validField(s.surface))) bad('surface');
   if (s.dismissed !== undefined && !(Array.isArray(s.dismissed) && s.dismissed.length <= 5000 && s.dismissed.every((k: unknown) => typeof k === 'string' && k.length <= 20_000))) bad('dismissed warnings');
   if (s.setNaming !== undefined && s.setNaming !== 'manual') bad('set naming');
+  if (s.tempo !== undefined && !validTempo(s.tempo)) bad('tempo');
   if (s.stepLimit !== undefined && !(Number.isFinite(s.stepLimit) && s.stepLimit >= MIN_STEP_LIMIT && s.stepLimit <= MAX_STEP_LIMIT)) bad('step limit');
   const propIds = new Set((s.props ?? []).map((p: Prop) => p.id));
   // Ids are how everything points at everything else, so each must be unique, and every reference must land on something.
@@ -141,6 +143,7 @@ function checkShow(s: any): Show { // eslint-disable-line @typescript-eslint/no-
         || (Array.isArray(g.turns) && g.turns.length <= MAX_TURNS && g.turns.every((p: Point) => Number.isFinite(p?.x) && Number.isFinite(p?.y))))))) bad('set follow-the-leader');
     if (set.marks !== undefined && (!Array.isArray(set.marks) || !set.marks.every(validMark))) bad('set markup');
     if (set.note !== undefined && !str(set.note)) bad('set note');
+    if (set.tempo !== undefined && !validTempo(set.tempo)) bad(`tempo in set ${set.name}`);
     if (set.color !== undefined && !(SET_COLOR_NAMES as readonly string[]).includes(set.color)) bad('set color');
     if (set.cues !== undefined && (typeof set.cues !== 'object' || !set.cues ||
       !Object.entries(set.cues).every(([id, c]) => own(set.pos, id) && str(c)))) bad('set cues');

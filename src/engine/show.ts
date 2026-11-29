@@ -1,5 +1,5 @@
 // Show data model and the pure operations on it. All positions are in steps (see coords.ts).
-import { HASHES, FIELD_WIDTH, STEP_LIMIT, distance, fieldDepth, ftlPositions, stepSize, type FieldSpec, type Floor, type HashPreset, type Point, type StepTier } from './coords';
+import { HASHES, FIELD_WIDTH, GOAL_LINE_X, STEP_LIMIT, distance, fieldDepth, ftlPositions, stepSize, type FieldSpec, type Floor, type HashPreset, type Point, type StepTier } from './coords';
 import { assign } from './shapes';
 import { validMusic, type Music } from './music';
 import { validMark, type Mark } from './marks';
@@ -65,6 +65,8 @@ export interface DrillSet {
   turning?: string[][];
   /** Where each prop is in this set (every prop has a spot in every set, like performers). */
   props?: Record<string, PropSpot>;
+  /** A new tempo (bpm) starting with the move out of this set, until a later set changes it (see tempo.ts). Missing = no change. */
+  tempo?: number;
 }
 
 /**
@@ -152,6 +154,8 @@ export interface Show {
   /** 'manual' once the director names a set by hand: adding or deleting a set then leaves every other set's name alone.
    * Missing = automatic (sets are renumbered 1, 1A, 2… as they're added and deleted). numberSetsInOrder turns it back on. */
   setNaming?: 'manual';
+  /** The opening tempo (bpm): the Tempo box beside Play, kept with the show so phones start there. Missing = DEFAULT_TEMPO (120). */
+  tempo?: number;
 }
 
 /** What the show is written on: its floor, or the football field with its hashes. */
@@ -287,6 +291,44 @@ export function placeSectionCounts(show: Show, counts: { section: string; n: num
       }
       y += 2;
     }
+  }
+  return { show, ids };
+}
+
+/**
+ * Spots for `n` new performers to wait on until they're placed: rows 2 steps apart along the front sideline (the
+ * first row 2 steps in), each spot 2 steps apart outward from the 50, skipping any spot within a step of someone in
+ * any set. Each row is returned Side 1 to Side 2, so the new players number left to right.
+ */
+export function waitingSpots(show: Show, n: number): Point[] {
+  const f = fieldOf(show), half = typeof f === 'string' ? GOAL_LINE_X : f.w / 2, depth = fieldDepth(f);
+  const taken = show.sets.flatMap((s) => Object.values(s.pos));
+  const free = (p: Point) => taken.every((q) => Math.abs(q.x - p.x) >= 1 || Math.abs(q.y - p.y) >= 1);
+  const out: Point[] = [];
+  for (let y = 2; out.length < n && y <= depth; y += 2) {
+    const row: Point[] = [];
+    for (let k = 0; out.length + row.length < n && k <= half; k += 2) {
+      for (const x of k ? [-k, k] : [0]) {
+        const p = { x, y };
+        if (out.length + row.length < n && free(p)) row.push(p);
+      }
+    }
+    out.push(...row.sort((a, b) => a.x - b.x));
+  }
+  while (out.length < n) out.push({ x: 0, y: 2 }); // a full field: they share the 50 until moved
+  return out;
+}
+
+/**
+ * Change how many performers a section has (Dale Hallerberg asked, 2026-11-28). More: the new ones get the next
+ * numbers and wait on the front sideline in every set (waitingSpots). Fewer is done by picking who goes
+ * (removePerformers), so this only adds. Returns the new performers' ids.
+ */
+export function growSection(show: Show, section: string, n: number): { show: Show; ids: string[] } {
+  const have = show.performers.filter((p) => p.section === section).length, ids: string[] = [];
+  for (const at of waitingSpots(show, Math.max(0, Math.floor(n) - have))) {
+    const r = addPerformer(show, section, at);
+    show = r.show; ids.push(r.id);
   }
   return { show, ids };
 }
