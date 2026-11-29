@@ -42,7 +42,7 @@
 - [x] A section's size from the **Sections** list (2026-11-29): each row's count is a box. A bigger number adds players waiting on the front sideline (picked, ready to drag); a smaller one asks which to remove, picked on the field (Jason's choice).
 - [x] A tempo per set without music (2026-11-29): a set's **Tempo** starts with the move out of it (Jason's choice) and holds until another set changes it. The Tempo box is the opening tempo, saved with the show (Jason: it sets only the opening tempo). Playback, the click, videos, the count-in, and phones follow it.
 - [ ] Maybe: read Pyware's per-set tempos (`PTBT`) on import, once we know whether Pyware's tempo is for the move into a set or out of it.
-- [ ] Ask: tell Dale both are in.
+- [x] Ask: tell Dale both are in. Sent 2026-11-29.
 
 ## Later milestones (rough order)
 - ✅ Shape tools: line, arc, curve, Bézier, circle, polygon, star, spiral, block (select, then shape; even or interval spacing; least-travel assignment).
