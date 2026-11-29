@@ -12,6 +12,11 @@ const server = await createServer({ server: { port: 5199, strictPort: true }, lo
 await server.listen();
 const URL_ = 'http://localhost:5199/app/'; // the editor; the front page is at /
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}); // CHROME: use an installed Chrome instead
+// Each shot opens its own contexts; they're closed when the shot is done. Left open, a full run piles up dozens of them
+// and the later shots (the print ones) time out.
+const contexts = [];
+const newContext = browser.newContext.bind(browser);
+browser.newContext = async (opts) => { const ctx = await newContext(opts); contexts.push(ctx); return ctx; };
 
 /** A fresh editor (1440 × 900, at 2× for sharp images) with the sample show loaded (`practice`: the practice show, for the warnings). */
 async function editor({ practice = false, ...opts } = {}) {
@@ -666,6 +671,7 @@ shot('drill-chart-paths', () => printed('charts', 'drill-chart-paths', { paths: 
 for (const [name, f] of Object.entries(shots)) {
   if (only.length && !only.includes(name)) continue;
   await f();
+  await Promise.all(contexts.splice(0).map((ctx) => ctx.close()));
   console.log('✓', name);
 }
 await browser.close();

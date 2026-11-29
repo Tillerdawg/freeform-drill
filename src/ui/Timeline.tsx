@@ -284,8 +284,9 @@ export function Timeline({ show, checked = show, setShow, t, setT, playing, setP
               <div key={s.id} style={{ ...box(starts[i - 1], s.counts), background: i === to && onSet < 0 && !past ? 'var(--surface-2)' : 'var(--surface)',
                 boxShadow: [stripe(i) && `inset 0 3px 0 ${stripe(i)}`, i === to && onSet < 0 && !past && 'inset 0 -3px 0 var(--gold)'].filter(Boolean).join(', ') || undefined }}>
                 <div style={{ padding: '2px 6px' }}>
-                  {/* Counts and measures; then the biggest step, on every move, with ⚠ only when it's too big. No dots between. */}
-                  <div title={`Set ${show.sets[i - 1].name} to set ${s.name}${colorWord(i)}`}>{mark(i)}{s.counts} counts{s.measures ? `, m. ${s.measures}` : ''}{s.ftl?.some((g) => g.order.length > 1) ? ', FTL' : s.ftl?.length ? ', custom path' : ''}
+                  {/* Counts, measures, and a tempo change where this move starts one (the set before it has a Tempo); then the biggest step,
+                      on every move, with ⚠ only when it's too big. No dots between. */}
+                  <div title={`Set ${show.sets[i - 1].name} to set ${s.name}${colorWord(i)}${show.sets[i - 1].tempo ? `. New tempo: ${show.sets[i - 1].tempo} bpm, from set ${show.sets[i - 1].name}` : ''}`}>{mark(i)}{s.counts} counts{s.measures ? `, m. ${s.measures}` : ''}{show.sets[i - 1].tempo ? `, tempo = ${show.sets[i - 1].tempo}` : ''}{s.ftl?.some((g) => g.order.length > 1) ? ', FTL' : s.ftl?.length ? ', custom path' : ''}
                     {big && short && <>, {maxStep(i, big.per5, big.tier)}</>}
                     {!!close[i] && short && <>, {tooClose(i)}</>}</div>
                   {big && !short && <div>{maxStep(i, big.per5, big.tier)}{!!close[i] && <>, {tooClose(i)}</>}</div>}

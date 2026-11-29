@@ -749,3 +749,14 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** **Enter section counts** works only on a blank show. After that, players were added one at a time with **Add Performer** and removed with **Delete**.
 - **Other options:** a smaller number removes the highest numbers after a check (Claude's suggestion).
 - **Decision:** The count on each row of **Sections** is a box. A bigger number adds players with the next numbers, waiting in a row on the front sideline in every set (2 steps in, 2 steps apart, outward from the 50, skipping spots anyone uses in any set; more rows behind if needed), and picks them so they can be dragged into place (Claude). A smaller number opens a note under the section: pick that many of its players on the field, and **Remove** (named with their labels once the right number is picked) takes them out, drill and all. One Undo brings them back. The box is narrow so the row still fits on one line; the section name gives up a little room.
+
+## 2026-11-29 11:30 EST: Tempo changes show on the timeline; none on paper
+- **Who:** Jason asked for the timeline, and decided there's no tempo on dot sheets or drill charts. The wording is Claude's (*Jason can veto*).
+- **Context:** The only way to find a show's tempo changes was to click through the sets.
+- **Other options:** "♩ = 132" (a band director's usual way to write it; in the screenshots' Chrome the ♩ came from a fallback font and left a gap, so it read worse); a mark on the set button.
+- **Decision:** The move where a new tempo starts adds ", tempo = 132" to its counts and measures, in the same line, so the timeline's height doesn't change; its tooltip says which set it starts from. The sample show (not the practice show) speeds up to 132 from set 3, so there's one to see. Paper gets no tempo: it's on the score, and staff know it from there.
+
+## 2026-11-29 11:30 EST: The screenshot script closes each shot's browser windows
+- **Who:** Claude (*Jason can veto*).
+- **Context:** A full run (`node scripts/screenshots.mjs`) stopped at the print shots with a timeout, so nothing after them was retaken; each shot ran fine alone. Every shot opened a new browser context and none were closed.
+- **Decision:** The script closes each shot's contexts when the shot finishes. A full run now completes. Shots retaken with it that had gone stale: phone-field and phone-loop (the phone's newer layout).
