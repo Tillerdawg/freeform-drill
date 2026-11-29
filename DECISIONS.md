@@ -767,3 +767,10 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** shift each tempo back one set to fit FreeFORM's meaning (Claude's suggestion); leave Pyware's tempos out; change FreeFORM's set Tempo to mean the move into a set.
 - **Decision:** Import them without shifting: each tempo stays on the set Pyware gives it. When the show has its recording or score, that wins for tempos, since the music stores and dictates them (Play with the recording already follows the music). FreeFORM's set Tempo keeps meaning the move out of the set.
   - **How (Claude):** set 1's tempo becomes the show's opening tempo (the Tempo box), and a later set gets a Tempo only where it changes, since Pyware writes one on every set. Numbers outside 20 to 300 are left out. The import summary lists the tempos, and says the music sets the pace when the recording came too.
+
+## 2026-11-29 12:05 EST: A set's Tempo is for the move into it, as in Pyware
+- **Who:** Jason. Reverses his "move out of the set" choice from this morning (2026-11-29 10:40), so imported Pyware shows play their tempo changes where Pyware does.
+- **Context:** Pyware's tempo on a set is for the move into it (see the 11:50 entry). With FreeFORM meaning the move out of it, and imports kept on the same sets, an imported change played one move late.
+- **Other options:** keep "out of" and shift each imported tempo back one set (Jason had ruled out shifting).
+- **Decision:** A set's **Tempo** is for the move into it, like **Counts** and **Measures**, and holds until another set changes it. Pyware's tempos come in on the same sets, unchanged. Set 1 has no move into it, so its Tempo is grayed out (a tempo on set 1 from a file is ignored); the Tempo beside Play is the opening tempo. The timeline's "tempo = 132" is on the move that has it. No saved shows had tempos yet, so nothing needed converting.
+- **Also (Jason):** the import summary names the step limit: "steps over 4-to-5" (or the show's own limit), not "steps over the limit."

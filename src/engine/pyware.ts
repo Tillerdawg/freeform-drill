@@ -22,8 +22,8 @@
 //         (title as the writer typed it, e.g. "A, 3 - 6" for rehearsal A, measures 3 to 6; the set's note; one more),
 //         then 10 bytes, the last 1 for a sub-set (2A after 2). Strings are UTF-8.
 //   PTBC, PTBT  u16 length, then text, one ";"-separated entry per set: its color ("255,0,0", or "." for none) and
-//         its tempo, when the writer typed one: a tempo for every set (in the one show checked, 2026-11-29, it matched the
-//         move into the set). Each comes in on the same set, not shifted (Jason); with the recording, the music wins.
+//         its tempo, when the writer typed one: a tempo for every set, for the move into it (in the one show checked,
+//         2026-11-29, the music changed there). Each comes in on the same set, as FreeFORM's set Tempo means the same.
 //   PRP7, PRPM  props, one pair per count when the show has props (not read yet).
 //   SYNC  the recording's name (u16 length, UTF-16), then u16 n and n doubles: the seconds where each count falls,
 //         count 0 first. Its stored length is too short, so it's read by what it holds.
@@ -248,8 +248,8 @@ export function parse3dj(data: ArrayBuffer, title = 'Imported show', notes?: str
     const guessed = sections.filter((x) => mine(x.letter) || LETTERS[x.letter]).map((x) => `${x.letter} = ${x.name}`);
     if (guessed.length) notes.push(`This file doesn't say which instrument each dot symbol is, so FreeFORM named the sections from ${own ? 'your section letters' : "FreeFORM's letters"}: ${guessed.join(', ')}. Rename any that are wrong under Sections in the sidebar.`);
   }
-  // Tempos stay on the set Pyware gives them (Jason, 2026-11-29: not shifted to fit FreeFORM's "move out of the set"). Set 1's is
-  // the opening tempo; a later set gets one only where it changes. With the recording, playback follows the music anyway.
+  // Tempos stay on the set Pyware gives them: both mean the move into the set (Jason, 2026-11-29). Set 1's is the opening
+  // tempo; a later set gets one only where it changes. With the recording, playback follows the music anyway.
   const opening = runs[0]?.tempo;
   let was = opening;
   runs.forEach((r, i) => { if (i && r.tempo && r.tempo !== was) { sets[i].tempo = r.tempo; was = r.tempo; } });

@@ -65,7 +65,7 @@ export interface DrillSet {
   turning?: string[][];
   /** Where each prop is in this set (every prop has a spot in every set, like performers). */
   props?: Record<string, PropSpot>;
-  /** A new tempo (bpm) starting with the move out of this set, until a later set changes it (see tempo.ts). Missing = no change. */
+  /** A new tempo (bpm) for the move into this set, until a later set changes it (see tempo.ts); ignored on set 1. Missing = no change. */
   tempo?: number;
 }
 

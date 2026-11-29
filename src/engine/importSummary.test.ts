@@ -31,6 +31,11 @@ describe('the summary after an import', () => {
     expect(s.issues.length).toBeGreaterThan(0);
   });
 
+  it('names the step limit: over 4-to-5, or the show\'s own', () => {
+    expect(importSummary(practiceShow(), { audio: false, notes: [] }).check.some((l) => /steps over 4-to-5\.$/.test(l))).toBe(true);
+    expect(importSummary({ ...practiceShow(), stepLimit: 3 }, { audio: false, notes: [] }).check.some((l) => /steps over 3-to-5\.$/.test(l))).toBe(true);
+  });
+
   it('has nothing to check for a clean show', () => {
     expect(importSummary(sampleShow(), { audio: false, notes: [] }).check).toEqual([]);
   });

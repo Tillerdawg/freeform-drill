@@ -40,8 +40,8 @@
 - [x] Ask: how to change the number of players in a section, and how to change tempo starting at a set. Answered 2026-11-29 (add with **Add Performer**, remove with **Delete**, move with the **Section** menu; tempo changes come from the score for now).
 - [x] The guide now explains the **Section** menu for moving performers to another section (it worked, but the guide never said so).
 - [x] A section's size from the **Sections** list (2026-11-29): each row's count is a box. A bigger number adds players waiting on the front sideline (picked, ready to drag); a smaller one asks which to remove, picked on the field (Jason's choice).
-- [x] A tempo per set without music (2026-11-29): a set's **Tempo** starts with the move out of it (Jason's choice) and holds until another set changes it. The Tempo box is the opening tempo, saved with the show (Jason: it sets only the opening tempo). Playback, the click, videos, the count-in, and phones follow it.
-- [x] Tempo changes on the timeline (2026-11-29): the move where a new tempo starts says "tempo = 132" after its counts and measures. The sample show has one, from set 3 on.
+- [x] A tempo per set without music (2026-11-29): a set's **Tempo** is for the move into it, like its **Counts** and **Measures** and as Pyware keeps them (Jason, changed from "out of" the same day so imports play like Pyware), and holds until another set changes it. The Tempo box is the opening tempo, saved with the show (Jason: it sets only the opening tempo). Playback, the click, videos, the count-in, and phones follow it.
+- [x] Tempo changes on the timeline (2026-11-29): a move with a new tempo says "tempo = 132" after its counts and measures. The sample show has one, on the move into set 3.
 - [x] Pyware tempos on import (Jason, 2026-11-29): each comes in on the same set Pyware gives it, not shifted. Set 1's is the opening tempo; later sets only where it changes. With the recording, the music wins.
 - No tempo on dot sheets or drill charts (Jason, 2026-11-29): the tempos are on the score, and staff know them from it.
 - [x] Ask: tell Dale both are in. Sent 2026-11-29.

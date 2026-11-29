@@ -15,8 +15,8 @@ describe('video export', () => {
     expect(v.counts.at(-1)).toBe(40);
     expect(v.start).toBe(0);
   });
-  it('at the tempos: a set that changes the tempo speeds up the moves after it', () => {
-    const fast = setTempo(show, 1, 240); // from set 2 on, twice as fast: 16 counts at 120 (8 s), then 24 at 240 (6 s)
+  it('at the tempos: a set that changes the tempo speeds up the move into it and the ones after', () => {
+    const fast = setTempo(show, 2, 240); // the move into set 3 on, twice as fast: 16 counts at 120 (8 s), then 24 at 240 (6 s)
     const v = videoFrames(fast, 0, 3, tempoMap(fast, 120));
     expect(v.seconds).toBeCloseTo(14 + TAIL);
     expect(v.counts[8 * FPS]).toBeCloseTo(16); // set 2 lands at 8 s

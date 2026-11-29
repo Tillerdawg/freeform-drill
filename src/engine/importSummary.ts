@@ -1,6 +1,7 @@
 // After a Pyware or OpenMarch import: what came in, and what to check before teaching it. A director can then decide
 // whether the converted show is ready, instead of finding a missing measure or a bad step at rehearsal.
 import { reviewShow, type Issue, type IssueKind } from './review';
+import { STEP_LIMIT } from './coords';
 import { totalCounts, type Show } from './show';
 
 export interface ImportSummary {
@@ -14,7 +15,7 @@ export interface ImportSummary {
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const KIND_WORDS: Record<IssueKind, [string, string]> = {
-  steps: ['move with steps over the limit', 'moves with steps over the limit'],
+  steps: ['move with steps over the limit', 'moves with steps over the limit'], // said with the show's own limit ("over 4-to-5") below
   close: ['place where performers come too close', 'places where performers come too close'],
   straight: ['set where imported paths went straight', 'sets where imported paths went straight'],
   missing: ['set with performers missing a spot', 'sets with performers missing a spot'],
@@ -48,6 +49,7 @@ export function importSummary(show: Show, opts: { audio: boolean; notes: string[
   const check = [...opts.notes];
   const byKind = new Map<IssueKind, number>();
   for (const x of issues) byKind.set(x.kind, (byKind.get(x.kind) ?? 0) + 1);
-  for (const [kind, n] of byKind) check.push(`Review finds ${n} ${n === 1 ? KIND_WORDS[kind][0] : KIND_WORDS[kind][1]}.`);
+  const limit = `${show.stepLimit ?? STEP_LIMIT}-to-5`; // Jason, 2026-11-29: name the limit, not "the limit"
+  for (const [kind, n] of byKind) check.push(`Review finds ${n} ${(n === 1 ? KIND_WORDS[kind][0] : KIND_WORDS[kind][1]).replace('the limit', limit)}.`);
   return { came, check, issues };
 }

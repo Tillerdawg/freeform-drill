@@ -9,7 +9,7 @@ import { fmtStep } from './format';
 import { IconNext, IconPause, IconPlay, IconPrev, IconStart, IconZoomIn, IconZoomOut } from './icons';
 import { coarse } from '../perform/device';
 import { NumberField } from './NumberField';
-import { MAX_TEMPO, MIN_TEMPO, openingTempo, setTempo, tempoFrom } from '../engine/tempo';
+import { MAX_TEMPO, MIN_TEMPO, openingTempo, setTempo, tempoInto } from '../engine/tempo';
 
 const TOUCH = coarse();
 const ROW = TOUCH ? 46 : 26; // set-button rows: 44 px buttons on a touch screen
@@ -172,7 +172,7 @@ export function Timeline({ show, checked = show, setShow, t, setT, playing, setP
         <button aria-label={playing ? 'Pause' : 'Play'} onClick={() => { if (click.on) wakeClick(); setPlaying(!playing); }} disabled={!total || (!playing && !playPlan(t, span, total, range.loop))}
           title={!playing && t >= total ? 'End of the show: pick a set to play from there' : undefined}>{playing ? <IconPause /> : <IconPlay />}</button>
         <button aria-label="Next count" onClick={() => setT(Math.min(total, Math.floor(t) + 1))}><IconNext /></button>
-        <label title="The opening tempo, kept with the show (phones start there too). A set can change it from there on: its Tempo in the sidebar.">
+        <label title="The opening tempo, kept with the show (phones start there too). A set can change it for the move into that set: its Tempo in the sidebar.">
           Tempo <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer value={bpm} onValue={setBpm} style={{ width: 56 }} /> bpm
         </label>
         <label title="A click on every count while playing at the tempo, higher where a set lands (with the recording, the music is the click)">
@@ -284,9 +284,9 @@ export function Timeline({ show, checked = show, setShow, t, setT, playing, setP
               <div key={s.id} style={{ ...box(starts[i - 1], s.counts), background: i === to && onSet < 0 && !past ? 'var(--surface-2)' : 'var(--surface)',
                 boxShadow: [stripe(i) && `inset 0 3px 0 ${stripe(i)}`, i === to && onSet < 0 && !past && 'inset 0 -3px 0 var(--gold)'].filter(Boolean).join(', ') || undefined }}>
                 <div style={{ padding: '2px 6px' }}>
-                  {/* Counts, measures, and a tempo change where this move starts one (the set before it has a Tempo); then the biggest step,
-                      on every move, with ⚠ only when it's too big. No dots between. */}
-                  <div title={`Set ${show.sets[i - 1].name} to set ${s.name}${colorWord(i)}${show.sets[i - 1].tempo ? `. New tempo: ${show.sets[i - 1].tempo} bpm, from set ${show.sets[i - 1].name}` : ''}`}>{mark(i)}{s.counts} counts{s.measures ? `, m. ${s.measures}` : ''}{show.sets[i - 1].tempo ? `, tempo = ${show.sets[i - 1].tempo}` : ''}{s.ftl?.some((g) => g.order.length > 1) ? ', FTL' : s.ftl?.length ? ', custom path' : ''}
+                  {/* Counts, measures, and a tempo change where this move has one (its set's Tempo); then the biggest step, on every
+                      move, with ⚠ only when it's too big. No dots between. */}
+                  <div title={`Set ${show.sets[i - 1].name} to set ${s.name}${colorWord(i)}${s.tempo ? `. New tempo: ${s.tempo} bpm` : ''}`}>{mark(i)}{s.counts} counts{s.measures ? `, m. ${s.measures}` : ''}{s.tempo ? `, tempo = ${s.tempo}` : ''}{s.ftl?.some((g) => g.order.length > 1) ? ', FTL' : s.ftl?.length ? ', custom path' : ''}
                     {big && short && <>, {maxStep(i, big.per5, big.tier)}</>}
                     {!!close[i] && short && <>, {tooClose(i)}</>}</div>
                   {big && !short && <div>{maxStep(i, big.per5, big.tier)}{!!close[i] && <>, {tooClose(i)}</>}</div>}
@@ -369,17 +369,19 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
 }
 
 /**
- * A set's Tempo: a new tempo starting with the move out of this set (Dale Hallerberg asked, 2026-11-28). Blank shows
- * the tempo it carries on from before, faintly; the × takes a change away.
+ * A set's Tempo: a new tempo for the move into this set, like its Counts and Measures, holding until a later set changes it
+ * (Dale Hallerberg asked, 2026-11-28; "into", as Pyware keeps them: Jason, 2026-11-29). Blank shows the tempo it carries
+ * on from before, faintly; the × takes a change away. The opening set has no move into it: the Tempo beside Play is its tempo.
  */
 function SetTempo({ show, setShow, i }: { show: Show; setShow: (f: (s: Show) => Show) => void; i: number }) {
-  const own = show.sets[i].tempo, before = i > 0 ? tempoFrom(show, i - 1) : openingTempo(show), name = show.sets[i].name;
+  const own = i > 0 ? show.sets[i].tempo : undefined, before = i > 1 ? tempoInto(show, i - 1) : openingTempo(show), name = show.sets[i].name;
   return (
-    <label title={`A new tempo starting with the move out of set ${name}, until a later set changes it. Blank: it stays ${before} bpm${i > 0 ? ' from before' : ', the Tempo beside Play'}. Playing with the recording, the music sets the pace.`}>
+    <label title={i === 0 ? 'The opening set has no move into it. The Tempo beside Play is the opening tempo.'
+      : `A new tempo for the move into set ${name}, until a later set changes it. Blank: it stays ${before} bpm from before. Playing with the recording, the music sets the pace.`}>
       Tempo{' '}
-      <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone aria-label={`Tempo from set ${name}`} placeholder={String(before)}
+      <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone aria-label={`Tempo into set ${name}`} placeholder={String(before)} disabled={i === 0}
         value={own ?? ''} style={{ width: 46 }} onValue={(n) => setShow((s) => setTempo(s, i, n))} />
-      {own !== undefined && <button className="icon" aria-label={`No tempo change at set ${name}`} title={`Take away the tempo change: set ${name} goes back to ${before} bpm`}
+      {own !== undefined && <button className="icon" aria-label={`No tempo change at set ${name}`} title={`Take away the tempo change: the move into set ${name} goes back to ${before} bpm`}
         onClick={() => setShow((s) => setTempo(s, i, undefined))}>×</button>}
     </label>
   );

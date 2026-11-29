@@ -66,7 +66,7 @@ function build(practice: boolean): Show {
   // A platform behind the battery that rolls toward Side 2 and turns for set 3.
   const stage = addProp(show, 'Platform', 12, 4, false, { x: 0, y: 66 });
   show = placeProp(stage.show, 2, stage.id, { x: 24, y: 66, angle: 90 });
-  if (!practice) return setTempo(show, 2, 132); // a tempo change to see: from set 3 on, a little faster ("tempo = 132" on the timeline)
+  if (!practice) return setTempo(show, 2, 132); // a tempo change to see: the move into set 3 is a little faster ("tempo = 132" on the timeline)
 
   // The practice show's problems, each told in its set's notes (the set where Review points).
   const [a, b] = winds.filter((id) => show.sections.find((x) => x.id === show.performers.find((p) => p.id === id)!.section)!.letter === 'P');
