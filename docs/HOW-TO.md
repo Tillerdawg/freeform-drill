@@ -207,7 +207,7 @@ The timeline scrolls sideways for a long show. Use the mouse wheel or a swipe ov
 
 ![The Movements menu](img/movements.png)
 
-The timeline then runs the full length, with the part you haven't written yet striped *Not written yet*. To add a set at a particular count, click that count on the timeline, then click **Add Set** (or **Add**'s **▾**, then **Set**). Or type the count in the **at count** box next to **Set**. No other set moves. A set added in the middle of a move splits it and gets a sub-set name (1A after 1), the way Pyware names them. You can rename it, or renumber all the sets, from the set's name on the toolbar.
+The timeline then runs the full length, with the part you haven't written yet striped *Not written yet*. To add a set at a particular count, click that count on the timeline, then click **Add Set** (or **Add**'s **▾**, then **Set**). Or type the count in the **at count** box next to **Set**. No other set moves. A set added in the middle of a move splits it and gets a sub-set name (1A after 1), the way Pyware names them. You can rename it, or renumber all the sets, from the set's name in the sidebar.
 
 ## Shapes: lines, arcs, curves, circles, polygons, stars, spirals, blocks, and letters
 
