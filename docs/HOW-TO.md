@@ -105,6 +105,7 @@ In the Sections list you can:
 - Rename a section or change its letter. Each section needs its own letter, since two sections with one letter would both have an A1. If you type a letter another section has, nothing changes: FreeFORM says which section has it, and the box goes back to the old letter when you click away. To swap two sections' letters, give one a spare letter first. A show from an older file can have two sections that share a letter; they're flagged in red, and **Review** lists them, until you give one its own.
 - Give a section a color with the swatch. Its dots show in that color on the field, on phones, and on printed charts. **Clear colors** goes back to plain dots.
 - Delete a section. If it has performers, you pick where they go. (New sections are added from **Add**; see below.)
+- Move performers to another section: select them on the field, then pick the new section from **Section** in the sidebar's Selection area (see [Select and move performers](#select-and-move-performers)).
 - Reorder the list by dragging the dotted grip at the left of a row, or use **Sort** for score order, by letter, or by name. Dot sheets print in this order.
 - Renumber a section with **#**: **Close the gaps** (X4, X5, X6 become X1, X2, X3), **Left to right** (Side 1 to Side 2), or **Front to back** (rank by rank), as they stand in the current set.
 
@@ -151,6 +152,8 @@ With **Select** on:
 On a touch screen there's no Shift key, so turn on **Add to selection** in the sidebar's Selection area. Every tap, box, or lasso then adds to what's already selected. There's no Option key either, so turn on **Lasso**, next to it, and dragging on open field draws a lasso instead of a box. (Shift and Option work together too: Shift-Option-drag adds a lasso's performers to the selection.)
 
 The Selection area also has **Select all** (⌘A, or Ctrl+A on Windows) and **Select a section…**, which picks every performer in that section. With two performers selected, it shows how many steps apart they are.
+
+**Moving performers to another section.** Select them, then pick the section from **Section** in the Selection area. They move to it for the whole show and keep their spots in every set. They're numbered after the section's performers, so with T1, T2, and T3 already there, two baritones become T4 and T5. (If you pick performers from more than one section, **Section** reads **Mixed** until you choose one.) To fill the gap they left, open **Sections** and use **#**, then **Close the gaps**, on their old section.
 
 **Copying spots from one set to another.** Select performers, click **Copy spots** (⌘C, or Ctrl+C), go to another set, and click **Paste spots** (⌘V, or Ctrl+V). The same performers go back to the same spots. This is handy for a picture that comes back later in the show.
 

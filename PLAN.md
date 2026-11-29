@@ -36,6 +36,12 @@
 - [ ] Maybe: a "half time" mark per move, so the writer says which moves are half time and phones and the warnings use that step.
 - [ ] Maybe: set colors on phones and printed chart headers.
 
+## From Dale Hallerberg's feedback (2026-11-28, through the feedback form)
+- [x] Ask: how to change the number of players in a section, and how to change tempo starting at a set. Answered 2026-11-29 (add with **Add Performer**, remove with **Delete**, move with the **Section** menu; tempo changes come from the score for now).
+- [x] The guide now explains the **Section** menu for moving performers to another section (it worked, but the guide never said so).
+- [ ] A simpler way to change a section's size after the show has started, like a count on each row of the **Sections** list (new players wait in rows on the sideline, as **Enter section counts** does; fewer removes the highest numbers).
+- [ ] A tempo per set without music: a set can start a new tempo for playback, video, the click, and phones. Pyware files already hold one per set (`PTBT`), so imports could keep them.
+
 ## Later milestones (rough order)
 - ✅ Shape tools: line, arc, curve, Bézier, circle, polygon, star, spiral, block (select, then shape; even or interval spacing; least-travel assignment).
 - ✅ Keyboard shortcuts for drill writing: one letter per shape, arrow-key nudges (1 step, Shift 4, Option/Alt half), ⌘/Ctrl +/− zoom the field, F or ⌘0 fit. ✅ A **?** cheat sheet (also **Help → Keyboard shortcuts**, 2026-11-16), kept in step with the guide by a test. Later: a customizable keymap.
