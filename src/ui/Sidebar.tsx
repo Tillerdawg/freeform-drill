@@ -303,7 +303,7 @@ function LetterField({ show, i, setShow, onProblem, dup }: { show: Show; i: numb
   const [draft, setDraft] = useState<string | null>(null);
   const bad = draft !== null || dup;
   return <input aria-label={`Letter for ${s.name}`} value={draft ?? s.letter} maxLength={MAX_LETTER} aria-invalid={bad}
-    style={{ width: 36, padding: '4px 2px', textAlign: 'center', borderColor: bad ? 'var(--danger)' : undefined }}
+    style={{ width: 30, padding: '4px 2px', textAlign: 'center', borderColor: bad ? 'var(--danger)' : undefined }}
     onChange={(e) => {
       const v = e.target.value, problem = letterProblem(show.sections, v, i);
       if (problem) { setDraft(v); onProblem(`${problem}${v.trim() ? ' To swap two letters, give one a spare letter first.' : ''} ${s.name} keeps ${s.letter} until then.`); return; }
@@ -352,7 +352,7 @@ function SectionsEditor({ show, setShow, cur, look, setLook, selected, setSelect
         const n = count(s.id), dup = dupes.has(s.letter.trim().toUpperCase()), last = show.sections.length - 1;
         return (
           <div key={s.id} ref={(el) => { rowEls.current[i] = el; }} style={{ boxShadow: landing(i), opacity: drag && drag.from === i && drag.to !== i ? 0.5 : 1 }}>
-            <div style={coarse() ? { ...row, flexWrap: 'wrap' } : row}>{/* touch: 44 px controls; the name wraps rather than shrink */}
+            <div style={coarse() ? { ...row, flexWrap: 'wrap' } : { ...row, gap: 4 }}>{/* touch: 44 px controls; the name wraps rather than shrink. Mouse: tighter gaps leave the name more room */}
               <button aria-label={`Move ${s.name} (drag up or down, or use the arrow keys)`} title="Drag up or down to reorder" className="icon"
                 style={{ cursor: drag ? 'grabbing' : 'grab', touchAction: 'none', padding: '4px 5px' }}
                 onPointerDown={(e) => {
@@ -382,7 +382,7 @@ function SectionsEditor({ show, setShow, cur, look, setLook, selected, setSelect
                 {look[s.id] === 'hide' ? 'Off' : look[s.id] === 'dim' ? 'Dim' : 'On'}</button>
               <LetterField show={show} i={i} setShow={setShow} dup={dup} onProblem={(text) => setLetterNote(text ? { id: s.id, text } : null)} />
               <input aria-label={`Name of section ${s.letter}`} value={s.name} style={{ flex: 1, minWidth: coarse() ? 120 : 0 }} onChange={(e) => edit(i, { name: e.target.value })} />
-              <NumberField min={0} max={500} integer whenDone aria-label={`How many in ${s.name}`} value={n} style={{ width: 32, boxSizing: 'border-box', flexShrink: 0, padding: '2px 3px', textAlign: 'right' }}
+              <NumberField min={0} max={500} integer whenDone aria-label={`How many in ${s.name}`} value={n} className="no-spin" style={{ width: 38, boxSizing: 'border-box', flexShrink: 0, padding: '2px 4px', textAlign: 'right' }}
                 title={`${n} performer${n === 1 ? '' : 's'}. Type a bigger number to add players, or a smaller one to pick who goes.`}
                 onValue={(m) => {
                   setRenumbering(null); setDeleting(null);

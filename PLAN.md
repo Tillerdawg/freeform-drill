@@ -44,6 +44,8 @@
 - [x] Tempo changes on the timeline (2026-11-29): a move with a new tempo says "tempo = 132" after its counts and measures. The sample show has one, on the move into set 3.
 - [x] Pyware tempos on import (Jason, 2026-11-29): each comes in on the same set Pyware gives it, not shifted. Set 1's is the opening tempo; later sets only where it changes. With the recording, the music wins.
 - [ ] Ask (sent 2026-11-29): Shubreet, which move a Pyware set's tempo changes (the move into the set, or out of it). FreeFORM uses "into" until she answers; if it's "out of", switch the set Tempo back (tempo.ts, the sidebar, the timeline label, the guide, and the screenshots).
+- [x] Dale, 2026-11-29: the section count box cut off a second digit. It has no up/down arrows now (they took most of its width in some browsers), and it's wide enough for three digits; the letter box and the gaps gave up the room, so section names keep theirs.
+- [x] Dale, 2026-11-29: panning the field with a mouse. Right-drag (or wheel-button drag) already did it; the guide's tour of the editor now says so. Plain drag on open field stays the selection box.
 - No tempo on dot sheets or drill charts (Jason, 2026-11-29): the tempos are on the score, and staff know them from it.
 - [x] Ask: tell Dale both are in. Sent 2026-11-29.
 

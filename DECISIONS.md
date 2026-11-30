@@ -774,3 +774,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** keep "out of" and shift each imported tempo back one set (Jason had ruled out shifting).
 - **Decision:** A set's **Tempo** is for the move into it, like **Counts** and **Measures**, and holds until another set changes it. Pyware's tempos come in on the same sets, unchanged. Set 1 has no move into it, so its Tempo is grayed out (a tempo on set 1 from a file is ignored); the Tempo beside Play is the opening tempo. The timeline's "tempo = 132" is on the move that has it. No saved shows had tempos yet, so nothing needed converting.
 - **Also (Jason):** the import summary names the step limit: "steps over 4-to-5" (or the show's own limit), not "steps over the limit."
+
+## 2026-11-30 10:55 EST: The section count box fits two and three digits; panning is right-drag
+- **Who:** Dale Hallerberg reported both (2026-11-29). The fixes are Claude's (*Jason can veto*).
+- **Context:** The count box in **Sections** was 32 pixels wide, and browsers that always show a number box's up/down arrows (Firefox, and Chrome on Windows on hover) left no room for a second digit. Dale also asked for a way to drag the field around with the mouse.
+- **Other options:** smaller numbers (harder to read); a wider sidebar; for panning, Space-drag (as in design apps) or plain drag on open field (taken by the selection box).
+- **Decision:** The count box has no arrows and is 38 pixels, room for 500. To keep section names readable, the letter box is narrower (it holds at most 3 letters) and the row's gaps are 4 pixels with a mouse (touch rows are unchanged). Panning stays as it was, right-drag or wheel-button drag; the guide's editor tour now says so, matching the shortcuts.

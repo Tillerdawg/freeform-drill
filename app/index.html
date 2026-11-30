@@ -46,6 +46,9 @@
       /* At least 24 by 24 px for anything you click (WCAG 2.2, target size); touch screens get 44 below. */
       @media (pointer: fine) { button { min-height: 24px; min-width: 24px; box-sizing: border-box; } }
       .sr-only:focus-visible + * { outline: 2px solid var(--gold); outline-offset: 1px; } /* a hidden control (the timeline's count) shows its focus on what it stands for */
+      /* A narrow number box (a section's count): no up/down arrows, which take most of its width in some browsers (Dale Hallerberg, 2026-11-29) */
+      input.no-spin { -moz-appearance: textfield; appearance: textfield; }
+      input.no-spin::-webkit-inner-spin-button, input.no-spin::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
       .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
       button > svg:only-child { margin: 0 auto; } /* icons are blocks: center them when the button is wider (44 px on touch) */
       button.primary { background: var(--green); border-color: var(--green-line); }

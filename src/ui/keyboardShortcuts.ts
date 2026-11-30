@@ -35,7 +35,7 @@ export const SHORTCUTS: ShortcutGroup[] = [
   { title: 'The field', rows: [
     ['Zoom the field in or out', '⌘+ or ⌘− (Ctrl on Windows), with the mouse over the field'],
     ['Fit the whole field', 'F, or ⌘0 (Ctrl+0) with the mouse over the field'],
-    ['Move around the field', 'Scroll, or right-drag'],
+    ['Move around the field', 'Scroll, or right-drag (or drag with the wheel button)'],
     ['Zoom', 'Pinch, or ⌘/Ctrl + scroll'],
   ] },
   { title: 'The show', rows: [
