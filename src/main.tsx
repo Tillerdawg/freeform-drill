@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './ui/palette'; // light or dark before either view loads, so the page doesn't flash
 import { AUTOSAVE, AUTOSAVE_ID } from './ui/showStore';
 import { isPhone } from './perform/device';
+import { tr } from './i18n';
 
 /** If the app crashes, show the error and keep the autosaved show recoverable (a bad save would otherwise crash every reload). */
 class Crash extends Component<{ children: ReactNode }, { error?: Error }> {
@@ -23,14 +24,24 @@ class Crash extends Component<{ children: ReactNode }, { error?: Error }> {
       try { localStorage.removeItem(AUTOSAVE); localStorage.removeItem(AUTOSAVE_ID); } catch { /* nothing to clear */ } // the show stays in the library (My shows)
       location.reload();
     };
+    // On a phone (the performer view) the editor's autosave doesn't apply: the shows are in the phone's own list.
+    if (perform) return (
+      <div role="alert" style={{ padding: 24, maxWidth: 720 }}>
+        <h1 style={{ fontSize: 20 }}>{tr('FreeFORM hit an error')}</h1>
+        <p>{tr('Your shows are still on this phone. Reload to open them again.')}</p>
+        <pre style={{ whiteSpace: 'pre-wrap', background: 'var(--bg-deep)', padding: 12, fontSize: 12 }}>{error.message}</pre>
+        <button onClick={() => location.reload()}>{tr('Reload')}</button>
+      </div>
+    );
     return (
       <div role="alert" style={{ padding: 24, maxWidth: 720 }}>
         <h1 style={{ fontSize: 20 }}>FreeFORM hit an error</h1>
         <pre style={{ whiteSpace: 'pre-wrap', background: 'var(--bg-deep)', padding: 12 }}>{error.message}{'\n\n'}{error.stack}</pre>
-        <p>Your show is still in this browser's autosave.</p>
+        {/* A show too big for the autosave isn't in it: it's in My shows, which Reload opens. */}
+        <p>{saved ? "Your show is still in this browser's autosave." : 'Your show is still in this browser, under My shows. Reload to open it again.'}</p>
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={() => location.reload()}>Reload</button>
-          <button onClick={download} disabled={!saved}>Download autosaved show</button>
+          {saved && <button onClick={download}>Download autosaved show</button>}
           <button onClick={reset}>Reset to a new show</button>
         </div>
       </div>

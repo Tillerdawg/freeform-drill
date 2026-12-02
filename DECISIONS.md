@@ -846,3 +846,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** The browser has one autosave, which holds whichever show was changed last. With the Opener in one tab and the Closer in another, reloading the Opener's tab opened the Closer. Nothing was lost (both are in **My shows**), but it was confusing.
 - **Other options:** an autosave per show (the phone view and the crash screen read the one autosave); asking which show to open on every reload.
 - **Decision:** Each tab remembers its own show in sessionStorage, which belongs to that tab and survives a reload. If the autosave holds another tab's show, this tab opens its own from the library, the same way a show too big for the autosave already reopens. A new browser check in `npm run journeys` covers it.
+
+## 2026-12-02 17:37 EST: The crash screen says where the show really is
+- **Who:** Found in Claude's code review (2026-12-02); Jason asked for the fix. The wording is Claude's (*Jason can veto*).
+- **Context:** The crash screen always said "Your show is still in this browser's autosave." For a show too big for the autosave, that wasn't true: the autosave was empty, and **Download autosaved show** was greyed out with no reason given. On a phone, the same editor screen appeared, with a download and a reset that don't apply to a performer.
+- **Other options:** download the library copy instead (the crash may come from the library code itself, so the screen should need as little as it can).
+- **Decision:** When the autosave has the show, nothing changes. When it doesn't, the screen says "Your show is still in this browser, under My shows. Reload to open it again," and the download button isn't shown. On a phone it says "Your shows are still on this phone. Reload to open them again," with the error and **Reload** only, in English or Spanish.
