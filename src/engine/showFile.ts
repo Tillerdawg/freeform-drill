@@ -109,6 +109,8 @@ function checkShow(s: any): Show { // eslint-disable-line @typescript-eslint/no-
   if (s.revisionSig !== undefined && !(typeof s.revisionSig === 'string' && /^[0-9a-f]{1,16}$/.test(s.revisionSig))) bad('revision fingerprint');
   if (s.symbols === 'icons') delete s.symbols; // equipment icons were a choice for a day (2026-11-05): such a show opens with letters
   if (s.symbols !== undefined && s.symbols !== 'dots') bad('symbols');
+  // Until 2026-12-02 the first movement took the show's whole title, past MAX_NAME: cut it so those drafts still open.
+  if (Array.isArray(s.movements)) for (const m of s.movements) if (typeof m?.name === 'string') m.name = m.name.slice(0, MAX_NAME);
   if (s.movements !== undefined && (!Array.isArray(s.movements) || s.movements.length > 100 || !s.movements.every((m: Movement) =>
     str(m?.id) && str(m.name) && m.name.length <= MAX_NAME && Number.isInteger(m.counts) && m.counts >= 1 && m.counts <= MAX_MOVEMENT))) bad('movements');
   for (const x of s.sections) if (!okId(x?.id) || !str(x.name) || !str(x.letter) || (x.color !== undefined && !COLOR_RE.test(x.color))) bad('section');

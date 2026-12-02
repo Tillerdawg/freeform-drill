@@ -48,7 +48,7 @@ function ladoAlLado(x: number, f: FieldSpec): string {
   if (typeof f !== 'string') return ax === 0 ? 'En el centro' : `${pasos(ax)} hacia el ${lado} del centro`;
   if (ax === 0) return 'Sobre la 50';
   const k = Math.min(Math.round(ax / YARDLINE_SPACING), 10), d = ax - k * YARDLINE_SPACING;
-  if (Math.abs(d) === 4) { const [a, b] = d > 0 ? [k + 1, k] : [k, k - 1]; return `Entre ${linea(a)} y ${linea(b)}, ${lado}`; }
+  if (Math.abs(d) === 4 && !(k === 10 && d > 0)) { const [a, b] = d > 0 ? [k + 1, k] : [k, k - 1]; return `Entre ${linea(a)} y ${linea(b)}, ${lado}`; }
   if (k === 0) return `${pasos(d)} afuera de la 50, ${lado}`;
   if (d === 0) return `Sobre ${linea(k)} del ${lado}`;
   return `${pasos(Math.abs(d))} ${d > 0 ? 'afuera' : 'adentro'} de ${linea(k)} del ${lado}`;
@@ -79,7 +79,7 @@ export function sideToSide(x: number, f: FieldSpec = 'highSchool', lang: 'en' | 
   // Nearest yard line (index from the 50), capped at the goal line.
   const k = Math.min(Math.round(ax / YARDLINE_SPACING), 10);
   const d = ax - k * YARDLINE_SPACING;
-  if (Math.abs(d) === 4) {
+  if (Math.abs(d) === 4 && !(k === 10 && d > 0)) { // past the goal line there's no line to split with
     const [a, b] = d > 0 ? [k + 1, k] : [k, k - 1];
     return `Splitting ${lineName(a)} and ${lineName(b)} on ${side}`;
   }

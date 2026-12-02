@@ -10,6 +10,11 @@ describe('readouts (IDEA.md examples)', () => {
   it('mid-sentence "on" is lowercase', () => expect(readout({ x: -8, y: HASHES.nfl }, 'nfl')).toBe('On the Side 1 45, on Front Hash'));
   it('splitting 40 and 45 on Side 1', () => {
     expect(sideToSide(-12)).toBe('Splitting 40 and 45 on Side 1');
+  });
+  it('4 steps into the end zone is outside the goal line, not splitting a line that isn\'t there', () => {
+    expect(sideToSide(84)).toBe('4 steps outside the Side 2 Goal Line');
+    expect(sideToSide(-84, 'highSchool', 'es')).toBe('4 pasos afuera de la línea de gol del Lado 1');
+    expect(sideToSide(76)).toBe('Splitting Goal Line and 5 on Side 2'); // 4 steps inside still splits
     expect(sideToSide(-20)).toBe('Splitting 35 and 40 on Side 1');
   });
   it('on the 50 has no side', () => expect(sideToSide(0)).toBe('On the 50'));

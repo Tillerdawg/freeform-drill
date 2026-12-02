@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { wakeClick } from './click';
 import { peakBetween, timeAt } from '../engine/music';
 import { chrome, SET_COLORS, setColorShade, useTheme } from './palette';
-import { addSetHere, biggestStep, closeCallsMemo, locate, MAX_MOVEMENT, movementAt, movementOfSet, movementStarts, moveSetTo, newId, numberSetsInOrder, renameSet, MAX_SET_NAME, SET_COLOR_NAMES, setAt, setColor, setCounts, setMeasures, playPlan, setStarts, showLength, totalCounts, type SetColor, type Show } from '../engine/show';
+import { addSetHere, biggestStep, closeCallsMemo, locate, MAX_MOVEMENT, MAX_NAME, movementAt, movementOfSet, movementStarts, moveSetTo, newId, numberSetsInOrder, renameSet, MAX_SET_NAME, SET_COLOR_NAMES, setAt, setColor, setCounts, setMeasures, playPlan, setStarts, showLength, totalCounts, type SetColor, type Show } from '../engine/show';
 import { Menu } from './Toolbar';
 import { STEP_TEXT } from '../field/drawField';
 import { fmtStep } from './format';
@@ -467,7 +467,7 @@ function Movements({ show, setShow }: { show: Show; setShow: (f: (s: Show) => Sh
             <button aria-label={`Remove movement ${m.name}`} onClick={() => edit((l) => l.filter((x) => x.id !== m.id))}>×</button>
           </div>
         ))}
-        <button onClick={() => edit((l) => [...l, { id: newId('mv'), name: l.length ? `Movement ${l.length + 1}` : show.title || 'Movement 1', counts: l.length ? 64 : Math.max(written, 64) }])}>+ Add movement</button>
+        <button onClick={() => edit((l) => [...l, { id: newId('mv'), name: l.length ? `Movement ${l.length + 1}` : (show.title || 'Movement 1').slice(0, MAX_NAME), counts: l.length ? 64 : Math.max(written, 64) }])}>+ Add movement</button>
         {list.length > 0 && <p style={{ margin: 0, fontSize: 12 }}>Total {total} counts · {written} written{written > total ? ` (the sets run ${written - total} past the total)` : ''}</p>}
       </>}
     </Menu>

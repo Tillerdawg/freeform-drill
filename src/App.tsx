@@ -10,7 +10,7 @@ import { colorOf,
   addPerformer, closeCalls, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
   rotateScale, setAt, setStarts, withShowId, type Show, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
   showLength,
-  revisionLabel,
+  revisionLabel, withRevisionOf,
 } from './engine/show';
 import { pinchView } from './perform/gestures';
 import { coarse } from './perform/device';
@@ -216,6 +216,7 @@ export function App() {
   /** The open show into the library now (before another one opens, or the library is listed). */
   const flush = async () => {
     clearTimeout(keepTimer.current);
+    if (otherRef.current) return true; // another tab saved this show: write nothing over it until the director chooses (the note)
     const s = showRef.current;
     // The blank show a first visit opens, untouched and still empty (then Try the sample or Import), isn't worth keeping in
     // the list. Only that one: a show opened from the library is never dropped, even a draft with no performers yet.
@@ -228,6 +229,11 @@ export function App() {
    */
   const [leaving, setLeaving] = useState<null | (() => Promise<void>)>(null);
   const leave = async (then: () => Promise<void>) => {
+    if (otherRef.current) { // opening another show would drop the choice: make it first
+      setLibrary(false); setNewing(false);
+      setFileError('First choose which version to keep, in the note above the field.');
+      return;
+    }
     if (await flush()) { await then(); return; }
     setLibrary(false); setNewing(false);
     setLeaving(() => then);
@@ -337,7 +343,7 @@ export function App() {
     fromHistory.current = true;
     setPlaying(false);
     setHist(r.h);
-    setShow(r.state);
+    setShow(withRevisionOf(r.state, show));
   };
 
   const span = useMemo(() => playRange(show, range.from, range.to), [show, range.from, range.to]);
@@ -483,7 +489,7 @@ export function App() {
   const today = (ms: number) => new Date(ms).toDateString() === new Date().toDateString();
   const whenLabel = (ms: number) => (today(ms) ? CLOCK : SHORT_DATE).format(ms);
   const saved = saveStatus({
-    browserOk: saveFailed === 'no', unexported, fileSavedAt, revision: show.revision, changedSincePublish: revisionLabel(show).endsWith('+ changes'),
+    browserOk: saveFailed === 'no', paused: !!otherTab, unexported, fileSavedAt, revision: show.revision, changedSincePublish: revisionLabel(show).endsWith('+ changes'),
     when: whenLabel,
   });
   // The FTL group the selection is, exactly, in the move into this set (where Add turns puts the leader's turning points).
@@ -1151,7 +1157,7 @@ export function App() {
     restore: async (version) => {
       if (!(await addVersion(show))) throw new Error("This browser couldn't keep a copy of the current show. Try restoring again after checking browser storage.");
       setShapeEdit(null);
-      setShow({ ...version, id: show.id }); // an ordinary change: Undo takes it back
+      setShow({ ...withRevisionOf(version, show), id: show.id }); // an ordinary change: Undo takes it back
     },
   };
   // A close call on the timeline: go to the count where the closest pair is nearest and select them.
@@ -1305,8 +1311,8 @@ export function App() {
         {otherTab && (
           <div role="alert" className="backup-note">
             <span>"{show.title || 'This show'}" was changed in another tab. Changes here aren't saved until you choose which version to keep.</span>
-            <button className="primary" onClick={() => { const s = otherTab; setOtherTab(null); setShapeEdit(null); setShow(s); }}>Load that version</button>
-            <button onClick={() => { setOtherTab(null); persist(show); }}>Keep this one</button>
+            <button className="primary" onClick={() => { const s = otherTab; setOtherTab(null); setFileError(''); setShapeEdit(null); setShow(s); }}>Load that version</button>
+            <button onClick={() => { setOtherTab(null); setFileError(''); persist(show); }}>Keep this one</button>
           </div>
         )}
         {backupCheck && (

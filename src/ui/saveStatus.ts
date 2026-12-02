@@ -4,6 +4,8 @@
 export interface SaveState {
   /** This browser's autosave worked on the last change. */
   browserOk: boolean;
+  /** Another tab saved this show, and nothing here is saved until the director chooses a version (App's two-tab note). */
+  paused?: boolean;
   /** When the show first changed after it was last saved to a file (or opened from one); null if no changes since. */
   unexported: number | null;
   /** When the show was last saved to a file from here, if ever. */
@@ -36,13 +38,16 @@ export function saveStatus(s: SaveState): SaveStatus {
   const file = s.unexported ? 'unsaved changes' : s.fileSavedAt ? s.when(s.fileSavedAt) : 'no changes';
   const phones = s.revision ? `rev ${s.revision}${s.changedSincePublish ? ' + changes' : ''}` : 'not published';
   return {
-    label: `${s.browserOk ? 'Browser ✓' : 'Browser: not saved'} · File: ${file} · Phones: ${phones}`,
-    attention: !s.browserOk || !!s.unexported || s.changedSincePublish,
-    short: !s.browserOk ? '⚠ Not saved' : s.unexported ? 'Unsaved changes' : s.changedSincePublish ? 'Phones behind' : '✓ Saved',
-    ...(!s.browserOk || s.unexported
+    label: `${s.paused ? 'Browser: not saving' : s.browserOk ? 'Browser ✓' : 'Browser: not saved'} · File: ${file} · Phones: ${phones}`,
+    attention: !!s.paused || !s.browserOk || !!s.unexported || s.changedSincePublish,
+    short: s.paused ? '⚠ Not saving' : !s.browserOk ? '⚠ Not saved' : s.unexported ? 'Unsaved changes' : s.changedSincePublish ? 'Phones behind' : '✓ Saved',
+    ...(s.paused ? {} // the fix is the choice in the two-tab note
+      : !s.browserOk || s.unexported
       ? { fix: 'save' as const, fixTitle: 'Save this show as a .freeform file (⌘S): the first time you choose where, then it saves to that same file' }
       : s.changedSincePublish ? { fix: 'publish' as const, fixTitle: 'Publish the changes to performers\' phones' } : {}),
-    browser: s.browserOk
+    browser: s.paused
+      ? 'Not saving: this show was changed in another tab. Choose which version to keep in the note above the field.'
+      : s.browserOk
       ? 'Saved in this browser as you work. It stays here until this browser\'s data is cleared, and only this computer has it.'
       : "This browser couldn't save your last changes (its storage may be full or turned off). Save a file now so you don't lose them.",
     file: s.unexported

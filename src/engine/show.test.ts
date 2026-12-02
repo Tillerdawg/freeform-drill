@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { COURT, DEFAULT_FLOOR, HASHES, readout } from './coords';
 import {
-  nextRevision, revisionLabel, setColor,
+  nextRevision, revisionLabel, setColor, withRevisionOf,
   addPerformer, placeSectionCounts, addSetAfter, advance, biggestStep, chainOrder, clearFtl, ftlTrail, moveSteps, normalizeFtl, flip, mirrorSides, moveSetTo, remapHash, rotateScale, setFtl, newShowId, parseShowFile, snapSelection, playRange, playPlan, label, locate, newShow, parseShow, placeInSet, positionsAt,
   removePerformers, renumberSets, scoreOrder, DEFAULT_SECTIONS, removeSet, setAt, setCounts, setStarts, totalCounts, xFrom, yFrom, insertSetAt, showLength, movementAt, movementOfSet, setFtlTurns,
   addSetHere, setCue, newPropSpot, setFtlSmooth, routeTurns, leaderDistance, setTiming, timingOf, fitTurn, setTurning, turnRoute, groupTurn, counterMarch, closeCalls, addProp, placeProp, propsAt, hitProp, removeProp, updateProp, propShape, shapePatch, triangleCorners, triangleSides, triangleFromSides, triangleWidth, fieldOf, moveSegments, withShowId, withField, validField, isBlankShow,
@@ -846,6 +846,20 @@ describe('delayed step-offs, turning moves, counter-march, close calls', () => {
     expect(revisionLabel(older)).toBe('rev 2');
     expect(parseShow(JSON.stringify(out)).revisionSig).toBe(out.revisionSig);
     expect(() => parseShow(JSON.stringify({ ...out, revisionSig: '<script>' }))).toThrow(/fingerprint/);
+  });
+
+  it('restoring earlier drill (or Undo) keeps the last published revision, so the next publish never reuses a number', () => {
+    const { show, id } = twoSetShow();
+    const rev1 = nextRevision(show), rev2 = nextRevision(placeInSet(rev1, 1, { [id]: { x: 3, y: 30 } }));
+    const restored = withRevisionOf(rev1, rev2); // the earlier drill, back
+    expect(restored.sets).toEqual(rev1.sets);
+    expect(revisionLabel(restored)).toBe('rev 2 + changes');
+    expect(nextRevision(restored).revision).toBe(3);
+  });
+
+  it('opens a file whose movement name took a title past the limit (cut, not refused)', () => {
+    const long = 'x'.repeat(150), s = { ...twoSetShow().show, title: long, movements: [{ id: 'm1', name: long, counts: 48 }] };
+    expect(parseShow(JSON.stringify(s)).movements![0].name).toHaveLength(100);
   });
 
   it('reads and checks timing and turning from files, and forgets removed performers', () => {

@@ -42,4 +42,11 @@ describe('the save status chip', () => {
     expect(saveStatus({ ...base, revision: 3, changedSincePublish: true }).fix).toBe('publish');
     expect(saveStatus({ ...base, unexported: 5 }).fixTitle).toMatch(/⌘S/);
   });
+  it('says "Not saving" while another tab\'s changes wait for a choice, with no Save button to click instead', () => {
+    const s = saveStatus({ ...base, paused: true, unexported: 5 });
+    expect(s.short).toBe('⚠ Not saving');
+    expect(s.attention).toBe(true);
+    expect(s.fix).toBeUndefined();
+    expect(s.label).toMatch(/^Browser: not saving/);
+  });
 });

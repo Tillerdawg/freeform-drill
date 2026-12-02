@@ -1157,6 +1157,11 @@ export function drillSig(show: Show): string {
 }
 
 /** The show with the next revision number and the drill's fingerprint, for a copy headed to phones. */
+/**
+ * `s` with `from`'s revision and its fingerprint. The last published revision isn't part of the drill: Undo, Redo, and
+ * restoring an earlier version bring back old drill, never an old revision number, so the next publish never reuses one.
+ */
+export const withRevisionOf = (s: Show, from: Show): Show => ({ ...s, revision: from.revision, revisionSig: from.revisionSig });
 export const nextRevision = (show: Show): Show => ({ ...show, revision: (show.revision ?? 0) + 1, revisionSig: drillSig(show) });
 
 /**
