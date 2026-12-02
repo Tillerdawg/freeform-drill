@@ -94,6 +94,15 @@ await journey("When this browser can't save, opening another show waits for the 
   check(await page.getByRole('button', { name: 'Show: Prop draft, edited' }).count() === 1, 'the show switched even though it could not be saved');
 });
 
+await journey("Two tabs with different shows: a reload opens each tab's own, not whichever saved last", async (ctx) => {
+  const a = await editorWith(ctx, draft);
+  await editorWith(ctx, withMusic); // the second tab's show is now the browser's autosave
+  await a.reload();
+  await a.waitForSelector('canvas');
+  await a.waitForTimeout(1500);
+  check(await a.locator('button', { hasText: 'Prop draft' }).count() > 0, "the first tab reopened the other tab's show");
+});
+
 await journey('Remove music, then Undo: the recording is still there to play', async (ctx) => {
   const page = await editorWith(ctx, withMusic, 'journey-audio');
   await page.getByRole('button', { name: /Music$/ }).first().click();

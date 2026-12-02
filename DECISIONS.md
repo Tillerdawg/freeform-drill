@@ -840,3 +840,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** One-click publishing to a director's own GitHub repository (2026-10-30) came before FreeFORM's own service, which replaced it on 2026-11-10 because the token setup was the biggest barrier for other directors. It was still about 125 lines to keep working and test, and it kept a GitHub token in the browser. Jason doesn't know of anyone using it.
 - **Other options:** keep it as a hidden option; keep it but stop offering the setup to new directors.
 - **Decision:** It's gone from the Share dialog, along with `src/engine/github.ts` and its tests. **Other ways to host it** still downloads the locked file to put anywhere with a direct link (including a GitHub repository, by hand), and links to files already hosted that way keep working. Opening the Share dialog clears any GitHub token the old option left in the browser. The guide, the README, and both front pages' privacy sections no longer mention it.
+
+## 2026-12-02 17:19 EST: A reload reopens this tab's own show
+- **Who:** Found in Claude's code review (2026-12-02); Jason asked for the fix. How it's fixed is Claude's (*Jason can veto*).
+- **Context:** The browser has one autosave, which holds whichever show was changed last. With the Opener in one tab and the Closer in another, reloading the Opener's tab opened the Closer. Nothing was lost (both are in **My shows**), but it was confusing.
+- **Other options:** an autosave per show (the phone view and the crash screen read the one autosave); asking which show to open on every reload.
+- **Decision:** Each tab remembers its own show in sessionStorage, which belongs to that tab and survives a reload. If the autosave holds another tab's show, this tab opens its own from the library, the same way a show too big for the autosave already reopens. A new browser check in `npm run journeys` covers it.

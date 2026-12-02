@@ -70,8 +70,13 @@ const TAB = Math.random().toString(36).slice(2);
  * localStorage, where the two-tab warning can't watch the full autosave. */
 const EDITED = 'freeform:edited';
 
-/** Set by loadAutosave when the open show was too big for localStorage: its library id, opened once the editor is up. */
+/** Set by loadAutosave when the open show was too big for localStorage, or another tab saved its show over this tab's
+ * autosave: its library id, opened once the editor is up. */
 let restoreFromLibrary: string | null = null;
+/** The show open in this tab (sessionStorage is per tab, and a reload keeps it). There's one autosave for the browser, so
+ * with the Opener in one tab and the Closer in another, a reload would otherwise open whichever was saved last. */
+const TAB_SHOW = 'freeform:tab-show';
+const tabShow = () => { try { return sessionStorage.getItem(TAB_SHOW); } catch { return null; } };
 
 function loadAutosave(): Show {
   const saved = readAutosave();
@@ -81,8 +86,9 @@ function loadAutosave(): Show {
     if (raw) {
       // An older autosave gets its id now (the autosave then puts it in the library). From before the library, the one
       // backup-reminder date belongs to this show.
-      const s = withShowId(parseShow(raw)), old = readTime(UNEXPORTED);
+      const s = withShowId(parseShow(raw)), old = readTime(UNEXPORTED), mine = tabShow();
       if (old) { writeTime(unexportedKey(s.id), old); writeTime(UNEXPORTED, null); }
+      if (mine && mine !== s.id) restoreFromLibrary = mine; // another tab's show: this tab's own opens from the library
       return s;
     }
   } catch {
@@ -293,7 +299,9 @@ export function App() {
     firstShow.current = s; disposable.current = false; setUnexported(readTime(unexportedKey(s.id))); setFileSavedAt(readTime(fileSavedKey(s.id))); fileHandle.current = null; // a different show: ⌘S mustn't write over the last one's file
   };
   const fileHandle = useRef<FileSystemFileHandle | null>(null); // where Save last put this show (Chrome, Edge), for ⌘S
-  // The show was too big for localStorage last time: open the library copy (the blank field shows only for a moment).
+  useEffect(() => { try { sessionStorage.setItem(TAB_SHOW, show.id!); } catch { /* storage blocked */ } }, [show.id]);
+  // The show was too big for localStorage last time, or another tab's is in the autosave: open this tab's own from the
+  // library (what the autosave held shows only for a moment, and stays if the library doesn't have it).
   useEffect(() => {
     const id = restoreFromLibrary;
     if (!id) return;
