@@ -17,3 +17,9 @@ export function halfTime(per5: number, limit = STEP_LIMIT): { per5: number; tier
   const h = per5 / 2, EPS = 1e-9;
   return { per5: h, tier: h < limit - EPS ? 'red' : h < 6 - EPS ? 'yellow' : 'ok' };
 }
+
+/**
+ * A count in a move as Review and the close-call notes give it ("count 7.5"): a whole count, or a quarter when the playhead
+ * stopped exactly there. Mid-playback it's rarely on a quarter, so it stays whole and doesn't flicker.
+ */
+export const countShown = (count: number) => { const q = Math.round(count * 4) / 4; return Math.abs(count - q) < 1e-9 ? q : Math.floor(count); };

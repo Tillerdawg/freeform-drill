@@ -822,3 +822,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** The QR scanner is its own download, fetched on the first tap of **Scan QR code**. If the site was updated since the page opened, the old file is gone, and offline it may never have been fetched. The failure reached the app's crash screen, which replaced the whole performer view with an error and a stack trace.
 - **Other options:** an error catcher around the scanner (more code for the same result); retrying the download (it fails the same way until the page reloads).
 - **Decision:** If the scanner can't load, a small box says so ("The scanner didn't load. Reload the page to use it, or open the link from your messages instead.") with **Cancel** and **Reload**, in English and Spanish. Everything else on the phone keeps working.
+
+## 2026-12-02 17:01 EST: The sidebar gives the same count Review does
+- **Who:** Found in ChatGPT's review (2026-12-02); Jason asked for the fix. How it's fixed is Claude's (*Jason can veto*).
+- **Context:** Clicking "F1 and P1 0.5 steps apart on count 7.5" in **Review** went to count 7.5, but the sidebar said **Ct 7 of 16**, so the two disagreed about where you were.
+- **Other options:** send Review to the whole count (the pair isn't at its closest there); always show quarters (during playback the count would flicker through 7.25, 7.5, 7.75).
+- **Decision:** The sidebar (and the timeline's spoken status) shows a quarter count when the playhead stopped exactly on one, like **Ct 7.5**, and whole counts otherwise, so playback still reads 7, 8, 9. The rest of ChatGPT's point, a smaller Review panel that covers less of the field, is still open.

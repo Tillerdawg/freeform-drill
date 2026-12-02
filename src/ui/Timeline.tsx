@@ -5,7 +5,7 @@ import { chrome, SET_COLORS, setColorShade, useTheme } from './palette';
 import { addSetHere, biggestStep, closeCallsMemo, locate, MAX_MOVEMENT, MAX_NAME, movementAt, movementOfSet, movementStarts, moveSetTo, newId, numberSetsInOrder, renameSet, MAX_SET_NAME, SET_COLOR_NAMES, setAt, setColor, setCounts, setMeasures, playPlan, setStarts, showLength, totalCounts, type SetColor, type Show } from '../engine/show';
 import { Menu } from './Toolbar';
 import { STEP_TEXT } from '../field/drawField';
-import { fmtStep } from './format';
+import { countShown, fmtStep } from './format';
 import { IconNext, IconPause, IconPlay, IconPrev, IconStart, IconZoomIn, IconZoomOut } from './icons';
 import { coarse } from '../perform/device';
 import { NumberField } from './NumberField';
@@ -82,7 +82,7 @@ export function Timeline({ show, checked = show, setShow, t, setT, playing, setP
   const mv = onSet >= 0 ? movementOfSet(show, onSet) : movementAt(show, t);
   const status = (mv ? `${mv.name}, ` : '') + (onSet >= 0 ? `Set ${show.sets[onSet].name}`
     : past ? `After set ${show.sets.at(-1)!.name}, not written yet`
-    : `Set ${show.sets[to - 1].name} to ${show.sets[to].name}, count ${Math.floor(count)} of ${show.sets[to].counts}`);
+    : `Set ${show.sets[to - 1].name} to ${show.sets[to].name}, count ${countShown(count)} of ${show.sets[to].counts}`);
 
   const strip = useRef<HTMLDivElement>(null);
   // Which edges of the control row have controls scrolled past them (for the fade).
@@ -349,11 +349,12 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
   const onSet = setAt(show, t);
   const { to, count } = locate(show, t), cur = onSet >= 0 ? onSet : to;
   const mid = onSet < 0 && t < totalCounts(show); // between two sets: what's on the field is a preview, and edits go to a set
+  const shown = countShown(count);
   return (
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-      {mid ? <button onClick={() => setT(setStarts(show)[cur])} title={`The field shows count ${Math.floor(count)} of the move into set ${show.sets[cur].name}. Performers are moved and added on a set: click to go to set ${show.sets[cur].name}.`}
-        aria-label={`Previewing count ${Math.floor(count)} of ${show.sets[cur].counts}. Go to set ${show.sets[cur].name}`}>
-        Ct {Math.floor(count)} of {show.sets[cur].counts}<span className="tb-long-sm">, go to</span> Set {show.sets[cur].name}</button>
+      {mid ? <button onClick={() => setT(setStarts(show)[cur])} title={`The field shows count ${shown} of the move into set ${show.sets[cur].name}. Performers are moved and added on a set: click to go to set ${show.sets[cur].name}.`}
+        aria-label={`Previewing count ${shown} of ${show.sets[cur].counts}. Go to set ${show.sets[cur].name}`}>
+        Ct {shown} of {show.sets[cur].counts}<span className="tb-long-sm">, go to</span> Set {show.sets[cur].name}</button>
         : <SetNameMenu show={show} setShow={setShow} i={cur} />}
       <label title={cur > 0 ? `Counts in the move into set ${show.sets[cur].name}, from set ${show.sets[cur - 1].name}` : undefined}>Counts{' '}
         <NumberField min={1} integer whenDone aria-label="Counts" disabled={cur === 0} title={cur === 0 ? 'The opening set has no move into it' : undefined}
