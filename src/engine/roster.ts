@@ -23,7 +23,6 @@ export interface Step {
  */
 export interface Plan { roles: Role[]; header: boolean; steps: Step[]; unknown: { key: string; instrument: string; rows: number; note: string; choice?: string }[] }
 export type Choices = Record<string, string>; // instrument key → section id, or 'skip' to leave those rows off
-export const instrumentKey = (cell: string) => norm(cell);
 
 const MAX_ROWS = 2000;
 

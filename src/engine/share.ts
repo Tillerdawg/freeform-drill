@@ -27,12 +27,12 @@ export async function pipe(bytes: Uint8Array<ArrayBuffer>, stream: CompressionSt
   return out;
 }
 
-const toB64url = (b: Uint8Array) => {
+export const toB64url = (b: Uint8Array) => {
   let s = '';
   for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
-const fromB64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+export const fromB64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
 /** The part after "#show=": the show as compressed, URL-safe text. Positions keep 3 decimals (1/1000 step). */
 export async function encodeShow(show: Show): Promise<string> {

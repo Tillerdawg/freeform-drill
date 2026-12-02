@@ -2,6 +2,8 @@
 // What's uploaded is the locked show file, already encrypted in this browser; the key stays in the link (after the #),
 // which browsers never send to any server. The service keeps an edit token so only this browser can update or remove it.
 
+import { fromB64url, toB64url } from './share';
+
 export const API = 'https://api.freeformdrill.org';
 /** `audioId`: the recording last stored beside the show (the show's music.audioId), so it's uploaded only when it changes. */
 export interface CloudShow { id: string; token: string; audioId?: string }
@@ -64,8 +66,8 @@ export interface Publishing { link: string; cloud?: CloudShow; show?: { id?: str
 
 const PREFIX = 'FREEFORM-PUBLISHING-1.';
 const ID_RE = /^[A-Za-z0-9_-]{22}$/, TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
-const b64url = (t: string) => { let bin = ''; for (const b of new TextEncoder().encode(t)) bin += String.fromCharCode(b); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-const unb64url = (t: string) => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
+const b64url = (t: string) => toB64url(new TextEncoder().encode(t));
+const unb64url = (t: string) => new TextDecoder().decode(fromB64url(t));
 
 /** Checked publishing info from a file or code (they come from outside), or null. The link must be a hosted (#load=) link with a key. */
 export function readPublishing(x: unknown): Publishing | null {
