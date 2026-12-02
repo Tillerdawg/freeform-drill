@@ -30,9 +30,10 @@ describe('the save status chip', () => {
     expect(s.browser).toMatch(/Save a file now/);
   });
   it('gives the top bar a word or two: the most urgent thing first', () => {
-    expect(saveStatus(base).short).toBe('✓ Saved');
+    expect(saveStatus(base).short).toBe('✓ Saved in browser'); // says where, not just "Saved"
+    expect(saveStatus({ ...base, fileSavedAt: 1 }).short).toBe('✓ Saved to file');
     expect(saveStatus({ ...base, revision: 3, changedSincePublish: true }).short).toBe('Phones behind');
-    expect(saveStatus({ ...base, unexported: 5, revision: 3, changedSincePublish: true }).short).toBe('Unsaved changes');
+    expect(saveStatus({ ...base, unexported: 5, revision: 3, changedSincePublish: true }).short).toBe('File needs saving');
     expect(saveStatus({ ...base, browserOk: false, unexported: 5 }).short).toBe('⚠ Not saved');
   });
   it('says what clicking the top bar\'s words fixes', () => {

@@ -618,13 +618,13 @@ With a keyboard attached, the [keyboard shortcuts](#keyboard-shortcuts) work too
 
 ![Get a show back](img/recover.png)
 
-**Is my work saved?** The word or two beside the show's name, in the top bar, answers that: **✓ Saved**, **Unsaved changes**, **Phones behind**, or **⚠ Not saved** (the most urgent one shows). Click the show's name for a line about each place your show can be:
+**Is my work saved?** The word or two beside the show's name, in the top bar, answers that, and says where: **✓ Saved in browser**, **✓ Saved to file** (the browser has it too), **File needs saving**, **Phones behind**, or **⚠ Not saved** (the most urgent one shows). Click the show's name for a line about each place your show can be:
 
 - **Browser**: every change is saved in this browser as you go. If the browser can't save (its storage is full), it says **Browser: not saved**.
 - **File**: when you last saved a .freeform file, or **unsaved changes** if you've changed the show since.
 - **Phones**: the revision your performers have, **rev 6 + changes** if you've changed the drill since you published, or **not published**.
 
-When something isn't saved somewhere it could be, the words turn yellow with a dotted underline, and you can click them to fix it: **Unsaved changes** and **⚠ Not saved** do the same as **Save** (⌘S), and **Phones behind** opens **Publish update…**. The show menu has **Save**, **Save As…**, and **Full backup…** (when the show has music, a tracing picture, or a phone link) right under them, and **Share…** or **Publish update…** is in the top bar.
+When something isn't saved somewhere it could be, the words turn yellow with a dotted underline, and you can click them to fix it: **File needs saving** and **⚠ Not saved** do the same as **Save** (⌘S), and **Phones behind** opens **Publish update…**. The show menu has **Save**, **Save As…**, and **Full backup…** (when the show has music, a tracing picture, or a phone link) right under them, and **Share…** or **Publish update…** is in the top bar.
 
 ![The show menu, with the save status](img/save-status.png)
 

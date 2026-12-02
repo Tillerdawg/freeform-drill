@@ -852,3 +852,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** The crash screen always said "Your show is still in this browser's autosave." For a show too big for the autosave, that wasn't true: the autosave was empty, and **Download autosaved show** was greyed out with no reason given. On a phone, the same editor screen appeared, with a download and a reset that don't apply to a performer.
 - **Other options:** download the library copy instead (the crash may come from the library code itself, so the screen should need as little as it can).
 - **Decision:** When the autosave has the show, nothing changes. When it doesn't, the screen says "Your show is still in this browser, under My shows. Reload to open it again," and the download button isn't shown. On a phone it says "Your shows are still on this phone. Reload to open them again," with the error and **Reload** only, in English or Spanish.
+
+## 2026-12-02 17:47 EST: The top bar's save status says where
+- **Who:** Found in ChatGPT's review (2026-12-02); Jason asked for the fix. The wording is Claude's (*Jason can veto*).
+- **Context:** The top bar said **✓ Saved** even when the show had never been saved to a file or sent to phones, and **Unsaved changes** didn't say unsaved where. The show menu had the full story, but the top bar is where people look.
+- **Other options:** show all three places in the top bar (too long for an iPad); an icon for each place (a picture still needs words, under "Color is never the only signal").
+- **Decision:** The words name the place: **✓ Saved in browser**, **✓ Saved to file** (when a file has it too), **File needs saving** (was **Unsaved changes**), **Phones behind**, **⚠ Not saved**, and **⚠ Not saving**. The most urgent one still shows, and clicking it still fixes it. They fit on one line on an upright iPad mini. The guide and the screenshots are updated.

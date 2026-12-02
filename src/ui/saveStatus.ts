@@ -23,7 +23,7 @@ export interface SaveStatus {
   label: string;
   /** True when something isn't saved somewhere it could be (the box gets an outline as well as its words). */
   attention: boolean;
-  /** A word or two for the top bar, next to the show's name: the most urgent thing, or "Saved". The menu has the rest. */
+  /** A few words for the top bar, next to the show's name: the most urgent thing, and where ("Saved in browser", "File needs saving"). The menu has the rest. */
   short: string;
   /** What clicking `short` does, when there's something to fix: 'save' (Save, the same as ⌘S) or 'publish' (Publish update…). None when all is saved. */
   fix?: 'save' | 'publish';
@@ -40,7 +40,7 @@ export function saveStatus(s: SaveState): SaveStatus {
   return {
     label: `${s.paused ? 'Browser: not saving' : s.browserOk ? 'Browser ✓' : 'Browser: not saved'} · File: ${file} · Phones: ${phones}`,
     attention: !!s.paused || !s.browserOk || !!s.unexported || s.changedSincePublish,
-    short: s.paused ? '⚠ Not saving' : !s.browserOk ? '⚠ Not saved' : s.unexported ? 'Unsaved changes' : s.changedSincePublish ? 'Phones behind' : '✓ Saved',
+    short: s.paused ? '⚠ Not saving' : !s.browserOk ? '⚠ Not saved' : s.unexported ? 'File needs saving' : s.changedSincePublish ? 'Phones behind' : s.fileSavedAt ? '✓ Saved to file' : '✓ Saved in browser',
     ...(s.paused ? {} // the fix is the choice in the two-tab note
       : !s.browserOk || s.unexported
       ? { fix: 'save' as const, fixTitle: 'Save this show as a .freeform file (⌘S): the first time you choose where, then it saves to that same file' }
