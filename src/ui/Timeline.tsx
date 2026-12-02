@@ -173,7 +173,7 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
           title={!playing && t >= total ? 'End of the show: pick a set to play from there' : undefined}>{playing ? <IconPause /> : <IconPlay />}</button>
         <button aria-label="Next count" onClick={() => setT(Math.min(total, Math.floor(t) + 1))}><IconNext /></button>
         <label title="The opening tempo, kept with the show (phones start there too). A set can change it for the move into that set: its Tempo in the sidebar.">
-          Tempo <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer value={bpm} onValue={setBpm} style={{ width: 56 }} /> bpm
+          Opening tempo <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer value={bpm} onValue={setBpm} style={{ width: 56 }} /> bpm
         </label>
         <label title="A click on every count while playing at the tempo, higher where a set lands (with the recording, the music is the click)">
           <input type="checkbox" checked={click.on} onChange={(e) => click.set(e.target.checked)} /> Click
@@ -383,12 +383,12 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
 /**
  * A set's Tempo: a new tempo for the move into this set, like its Counts and Measures, holding until a later set changes it
  * (Dale Hallerberg asked, 2026-11-28; "into", as Pyware keeps them: Jason, 2026-11-29). Blank shows the tempo it carries
- * on from before, faintly; the × takes a change away. The opening set has no move into it: the Tempo beside Play is its tempo.
+ * on from before, faintly; the × takes a change away. The opening set has no move into it: Opening tempo, beside Play, is its tempo.
  */
 function SetTempo({ show, setShow, i }: { show: Show; setShow: (f: (s: Show) => Show) => void; i: number }) {
   const own = i > 0 ? show.sets[i].tempo : undefined, before = i > 1 ? tempoInto(show, i - 1) : openingTempo(show), name = show.sets[i].name;
   return (
-    <label title={i === 0 ? 'The opening set has no move into it. The Tempo beside Play is the opening tempo.'
+    <label title={i === 0 ? 'The opening set has no move into it. Its tempo is Opening tempo, beside Play on the timeline.'
       : `A new tempo for the move into set ${name}, until a later set changes it. Blank: it stays ${before} bpm from before. Playing with the recording, the music sets the pace.`}>
       Tempo{' '}
       <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone aria-label={`Tempo into set ${name}`} placeholder={String(before)} disabled={i === 0}

@@ -870,3 +870,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** After you clicked a warning, the whole **Review** list (up to the field's full height) stayed over the field, often over the performers you were sent to fix.
 - **Other options:** close Review on a click (you'd reopen it for every warning); move the list into the sidebar (it already holds the set and selection); make the panel draggable (one more thing to manage).
 - **Decision:** Clicking a warning shrinks the panel to that warning alone, with **‹ Previous**, **Next ›**, "1 of 4", and **Show list**. Fixing the problem takes it off the list, and the panel shows the list again. The step limit and dismissing are in the list view. A new screenshot (`review-one`) and the guide show it.
+
+## 2026-12-02 18:23 EST: The timeline's tempo box is labeled Opening tempo
+- **Who:** Found in Claude's design critique (2026-12-02); Jason asked for the fix. The wording is Claude's (*Jason can veto*).
+- **Context:** Two boxes were both labeled **Tempo**: the timeline's (the show's opening tempo, where phones start) and the sidebar's (a tempo change for the move into the set you're on). They mean different things, and set 1's sidebar box is grayed out because the timeline's is its tempo.
+- **Other options:** rename the sidebar's **Tempo change** (Pyware and the guide call it a set's Tempo, and it's what directors type most); one box that changes meaning with the set (a moving target).
+- **Decision:** The timeline's box says **Opening tempo**. The sidebar's stays **Tempo**, and set 1's grayed-out box says where its tempo is. **Play all** still fits in full view at 820 px (touch), on an iPad on its side, and at 1280 px. The guide and the screenshots that show the timeline are updated.
