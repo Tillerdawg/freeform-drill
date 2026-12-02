@@ -7,15 +7,12 @@ import { FIELD, QR_LOGO } from '../ui/palette'; // the QR code's white: scanners
 import { synced } from '../engine/music';
 import { getAudio } from '../ui/audioStore';
 import { useDialog } from '../ui/useDialog';
-import { checkRepo, fileNameFor, publishFile, REPO_RE, type GitHubTarget } from '../engine/github';
 import { cloudUrl, publishCloud, publishingMessage, readPublishingCode, unpublishCloud, type CloudShow } from '../engine/cloud';
 import { getPublishing, loadCloud, loadLinks, saveCloud, saveLink, setPublishing } from '../ui/publishing';
 import { personCheck } from '../ui/turnstile';
 
-// The director's GitHub repository and token for one-click publishing, kept only in this browser.
-const GH = 'freeform:github';
-const loadGh = (): GitHubTarget | null => { try { const g = JSON.parse(localStorage.getItem(GH) ?? 'null'); return g && typeof g.token === 'string' && REPO_RE.test(g.repo) ? g : null; } catch { return null; } };
-const saveGh = (g: GitHubTarget | null) => { try { if (g) localStorage.setItem(GH, JSON.stringify(g)); else localStorage.removeItem(GH); } catch { /* not remembered */ } };
+// Publishing to a director's own GitHub repository was removed (2026-12-02): clear any token it left in this browser.
+try { localStorage.removeItem('freeform:github'); } catch { /* storage blocked */ }
 
 // The key of a locked file downloaded but not yet linked: kept from the moment it's made, so closing the dialog to upload
 // the file doesn't lose it (a lost key leaves the uploaded file unopenable).
@@ -39,9 +36,8 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
   const sid = show.id ?? show.title, saveKey = (k: string | null) => saveKeyFor(sid, k);
   const [field, setField] = useState(() => loadLinks()[sid] ?? loadLinks()[show.title] ?? '');
   const [madeKey, setMadeKey] = useState<string | null>(() => loadKeys()[sid] ?? loadKeys()[show.title] ?? null);
-  const [gh, setGh] = useState(loadGh);
   const [cloud, setCloud] = useState<CloudShow | null>(() => loadCloud()[sid] ?? null);
-  const [mode, setMode] = useState<'send' | 'live'>(field || gh || cloud ? 'live' : 'send'); // starts on Keep phones up to date once it's in use
+  const [mode, setMode] = useState<'send' | 'live'>(field || cloud ? 'live' : 'send'); // starts on Keep phones up to date once it's in use
   const pasted = (() => { const h = linkHash(field); return h ? parseHosted(h) : null; })();
   const fileUrl = pasted ? pasted.url : field.trim();
   const key = pasted ? pasted.key : madeKey;
@@ -78,19 +74,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
     a.click();
     URL.revokeObjectURL(a.href);
   };
-  // One click: lock (with this link's key, so the link stays the same), upload to the director's repository, show the link.
   const [busy, setBusy] = useState('');
-  const publish = async () => {
-    if (!gh) return;
-    setBusy('Publishing…');
-    try {
-      const k = key ?? newKey();
-      const s = next();
-      const fileAt = await publishFile(gh, fileNameFor(show.title), await lockShow(s, k, withMusic && audio ? audio : undefined));
-      setField(hostedLink(base, fileAt, k)); saveKey(null); published(s);
-      setBusy(`Published revision ${s.revision}, ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Phones that already have the show get this version the next time they open it (GitHub can take a few minutes to serve it).`);
-    } catch (e) { setBusy(`✗ ${e instanceof Error ? e.message : String(e)}`); }
-  };
   // One click with FreeFORM's own service: lock (with this link's key), upload, show the link. No account or setup.
   const onService = !!cloud && fileUrl === cloudUrl(cloud.id);
   const publishFF = async () => {
@@ -241,26 +225,18 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
           <details style={{ margin: '10px 0' }}>
             <summary>Other ways to host it</summary>
             <p style={small}>The same locked file, kept somewhere of your own instead of FreeFORM's service.</p>
-            {gh ? <div style={{ ...small, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                <button disabled={busy === 'Publishing…'} onClick={publish}>Publish to {gh.repo} on GitHub</button>
-                <button style={{ fontSize: 12 }} onClick={() => { saveGh(null); setGh(null); setBusy(''); }}>Disconnect GitHub</button>
-              </div>
-              : <ConnectGitHub onConnected={(g) => { saveGh(g); setGh(g); }} />}
-            <details style={{ margin: '8px 0 0', fontSize: 12 }}>
-              <summary>Or host the file yourself</summary>
-              <ol style={{ margin: '6px 0', paddingLeft: 20, fontSize: 12 }}>
-                <li><button onClick={download}>Download locked show file</button></li>
-                <li>Put it online. On GitHub: in a repository (public is fine: the file is encrypted), <em>Add file → Upload files</em>,
-                  then open the file and copy its <em>Raw</em> link. Uploading again with the same name updates it at the same address.
-                  (Gists work for files without music, but fail on big files.)</li>
-                <li>Paste that address here.</li>
-              </ol>
-              <input aria-label="Show file address" placeholder="https://raw.githubusercontent.com/…/main/show.freeform-locked" value={field}
-                onChange={(e) => { setField(e.target.value); if (!e.target.value.trim()) { setMadeKey(null); saveKey(null); } /* cleared = start over with a new key */ }} style={{ width: '100%', boxSizing: 'border-box', font: 'inherit', fontSize: 12 }} />
-              {badUrl && <p role="alert" style={{ fontSize: 12 }}>That isn't a web address starting with https://</p>}
-              {!badUrl && fileUrl && !key && <p role="alert" style={{ fontSize: 12 }}>
-                {pasted ? "That link isn't locked. Download a locked file (step 1), upload it, and paste its address." : 'Download the locked file first (step 1), then upload that file and paste its address.'}</p>}
-            </details>
+            <ol style={{ margin: '6px 0', paddingLeft: 20, fontSize: 12 }}>
+              <li><button onClick={download}>Download locked show file</button></li>
+              <li>Put it online. On GitHub: in a repository (public is fine: the file is encrypted), <em>Add file → Upload files</em>,
+                then open the file and copy its <em>Raw</em> link. Uploading again with the same name updates it at the same address.
+                (Gists work for files without music, but fail on big files.)</li>
+              <li>Paste that address here.</li>
+            </ol>
+            <input aria-label="Show file address" placeholder="https://raw.githubusercontent.com/…/main/show.freeform-locked" value={field}
+              onChange={(e) => { setField(e.target.value); if (!e.target.value.trim()) { setMadeKey(null); saveKey(null); } /* cleared = start over with a new key */ }} style={{ width: '100%', boxSizing: 'border-box', font: 'inherit', fontSize: 12 }} />
+            {badUrl && <p role="alert" style={{ fontSize: 12 }}>That isn't a web address starting with https://</p>}
+            {!badUrl && fileUrl && !key && <p role="alert" style={{ fontSize: 12 }}>
+              {pasted ? "That link isn't locked. Download a locked file (step 1), upload it, and paste its address." : 'Download the locked file first (step 1), then upload that file and paste its address.'}</p>}
           </details>
         </>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
@@ -268,35 +244,6 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
           <button onClick={onClose}>Close</button>
         </div>
       </div>
-    </div>
-  );
-}
-
-/** One-time setup for one-click publishing: the director's public repository and a token that can write only to it. */
-function ConnectGitHub({ onConnected }: { onConnected: (g: GitHubTarget) => void }) {
-  const [repo, setRepo] = useState('');
-  const [token, setToken] = useState('');
-  const [msg, setMsg] = useState('');
-  const connect = async () => {
-    const g = { repo: repo.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, ''), token: token.trim() };
-    setMsg('Checking…');
-    try { await checkRepo(g); setMsg(''); onConnected(g); } catch (e) { setMsg(`✗ ${e instanceof Error ? e.message : String(e)}`); }
-  };
-  return (
-    <div style={{ fontSize: 12, border: '1px solid var(--line)', padding: 8 }}>
-      <strong>Publish to your own GitHub repository</strong> (one-time setup):
-      <ol style={{ margin: '4px 0', paddingLeft: 20 }}>
-        <li>Make a <em>public</em> repository for your shows (e.g. freeform-shows), with a README so it isn't empty.</li>
-        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer" style={{ color: 'var(--blue)' }}>Make a fine-grained token</a>:
-          Repository access → <em>Only select repositories</em> → that repository; under Permissions, add <em>Contents</em> and change its access to <em>Read and write</em>. Generate the token and copy it (GitHub shows it once).</li>
-        <li>Type the repository as <em>owner/name</em> in the first box and paste the token in the second. The token stays in this browser and is sent only to GitHub; it can't touch anything else in your account.</li>
-      </ol>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <input aria-label="GitHub repository" title="Your GitHub name / the repository, e.g. Tillerdawg/freeform-shows" placeholder="owner/freeform-shows" value={repo} onChange={(e) => setRepo(e.target.value)} style={{ flex: 1, minWidth: 140, font: 'inherit' }} />
-        <input aria-label="GitHub token" type="password" placeholder="github_pat_…" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" style={{ flex: 1, minWidth: 140, font: 'inherit' }} />
-        <button disabled={!repo.trim() || !token.trim()} onClick={connect}>Connect</button>
-      </div>
-      {msg && <p role="alert" style={{ margin: '4px 0 0' }}>{msg}</p>}
     </div>
   );
 }

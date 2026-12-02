@@ -530,10 +530,7 @@ If the old device is gone and you have no file, the drill isn't lost: paste a li
 
 Without the recovery code (or a Full backup), publishing from the new device makes a new link, so send students the new one. To check a copy before you need it, **Import…** it (or open it from the link) and look for the names, play the music, and see whether **Share…** says **Publish update**.
 
-**Other ways to host it**, at the bottom of the dialog, are for directors who'd rather keep the file themselves. It's the same locked file either way:
-
-- **Publish to your own GitHub repository** in one click, once you connect FreeFORM to a public repository of your own. (Public is fine, since the file is encrypted.) You'll need the repository's name and a fine-grained GitHub token that can write only to that repository (*Contents: Read and write*). Both stay in your browser.
-- **Host the file yourself**: download the locked file and upload it anywhere that gives you a direct link to it. Paste that address into the box, and FreeFORM makes your short link.
+**Other ways to host it**, at the bottom of the dialog, is for directors who'd rather keep the file themselves. It's the same locked file: download it and upload it anywhere that gives you a direct link to it. Paste that address into the box, and FreeFORM makes your short link.
 
 **Revision numbers.** Each time you click **Publish to phones** (or **Publish update**), or download a locked file, the show's revision number goes up by one. Phones show it under the set ("Revision 6"), and so do printed charts and dot sheets. If you change the drill after publishing, paper you print says "rev 6 + changes" until you publish again, so a newer chart can't pass for what's on the phones. **Share** says so too. At rehearsal, "Does everyone have revision 6?" is a quick check. Share links don't change the number.
 
