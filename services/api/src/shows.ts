@@ -7,6 +7,9 @@ export const SEEN_EVERY_DAYS = 7; // "last opened" is noted at most weekly: plen
 const B64URL = /^[A-Za-z0-9_-]+$/;
 const AUDIO_TYPE = /^audio\/[\w.+-]{1,40}$/;
 
+const sealed = (x: unknown) => !!x && typeof x === 'object' && typeof (x as Record<string, unknown>).iv === 'string' && B64URL.test((x as Record<string, string>).iv)
+  && typeof (x as Record<string, unknown>).data === 'string' && B64URL.test((x as Record<string, string>).data);
+
 /**
  * Only locked FreeFORM show files (encrypted in the director's browser) are stored: the right shape and nothing else,
  * so the service can't be used to host arbitrary files. It can't check what's inside: it can't decrypt them.
@@ -16,11 +19,22 @@ export function checkLocked(text: string): string | null {
   let f: Record<string, unknown>;
   try { f = JSON.parse(text); } catch { return 'That isn’t a locked FreeFORM show file.'; }
   if (!f || typeof f !== 'object' || f.format !== 'freeform-locked' || f.version !== 1) return 'That isn’t a locked FreeFORM show file.';
-  const sealed = (x: unknown) => !!x && typeof x === 'object' && typeof (x as Record<string, unknown>).iv === 'string' && B64URL.test((x as Record<string, string>).iv)
-    && typeof (x as Record<string, unknown>).data === 'string' && B64URL.test((x as Record<string, string>).data);
   if (!sealed(f)) return 'That isn’t a locked FreeFORM show file.';
   if (f.audio !== undefined && !(sealed(f.audio) && typeof (f.audio as Record<string, unknown>).type === 'string' && AUDIO_TYPE.test((f.audio as Record<string, string>).type))) return 'That isn’t a locked FreeFORM show file.';
-  if (Object.keys(f).some((k) => !['format', 'version', 'iv', 'data', 'audio'].includes(k))) return 'That isn’t a locked FreeFORM show file.';
+  if (f.audioSeparate !== undefined && f.audioSeparate !== true) return 'That isn’t a locked FreeFORM show file.'; // its recording is stored beside it (checkLockedAudio)
+  if (Object.keys(f).some((k) => !['format', 'version', 'iv', 'data', 'audio', 'audioSeparate'].includes(k))) return 'That isn’t a locked FreeFORM show file.';
+  return null;
+}
+
+/**
+ * A show's recording, stored beside it (PUT /shows/<id>/audio) so an update to the drill doesn't send the music again:
+ * encrypted with the show's key, so again only the right shape is checked.
+ */
+export function checkLockedAudio(text: string): string | null {
+  if (text.length > MAX_BYTES) return 'That recording is too big to publish (the limit is 24 MB). Try it without the music.';
+  let f: Record<string, unknown>;
+  try { f = JSON.parse(text); } catch { return 'That isn’t a locked FreeFORM recording.'; }
+  if (!sealed(f) || typeof f.type !== 'string' || !AUDIO_TYPE.test(f.type) || Object.keys(f).some((k) => !['iv', 'data', 'type'].includes(k))) return 'That isn’t a locked FreeFORM recording.';
   return null;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkLocked, day, hashToken, ID_RE, KEEP_DAYS, MAX_BYTES, newId, newToken, sameHash, seenDue, stale } from './src/shows';
+import { checkLocked, checkLockedAudio, day, hashToken, ID_RE, KEEP_DAYS, MAX_BYTES, newId, newToken, sameHash, seenDue, stale } from './src/shows';
 
 const locked = (extra: Record<string, unknown> = {}) => JSON.stringify({ format: 'freeform-locked', version: 1, iv: 'abc_-1', data: 'QUJD', ...extra });
 
@@ -11,6 +11,17 @@ describe('the upload service', () => {
       locked({ audio: { iv: 'x', data: 'y', type: 'text/html' } }), locked({ note: 'anything else' }), JSON.stringify({ format: 'freeform-locked', version: 1, iv: 'a' })])
       expect(checkLocked(bad), bad.slice(0, 40)).toMatch(/locked FreeFORM show file/);
     expect(checkLocked('x'.repeat(MAX_BYTES + 1))).toMatch(/too big/);
+  });
+  it('stores only locked recordings beside a show, and lets a show say its recording is stored there', () => {
+    const rec = { iv: 'abc_-1', data: 'QUJD', type: 'audio/mpeg' };
+    expect(checkLockedAudio(JSON.stringify(rec))).toBeNull();
+    expect(checkLockedAudio(JSON.stringify({ ...rec, type: 'text/html' }))).not.toBeNull();
+    expect(checkLockedAudio(JSON.stringify({ ...rec, extra: 1 }))).not.toBeNull();
+    expect(checkLockedAudio(JSON.stringify({ ...rec, data: 'not base64!' }))).not.toBeNull();
+    expect(checkLockedAudio('nope')).not.toBeNull();
+    const show = { format: 'freeform-locked', version: 1, iv: 'abc', data: 'QUJD' };
+    expect(checkLocked(JSON.stringify({ ...show, audioSeparate: true }))).toBeNull();
+    expect(checkLocked(JSON.stringify({ ...show, audioSeparate: 'yes' }))).not.toBeNull();
   });
   it('makes ids that can’t be guessed and tokens it keeps only a hash of', async () => {
     const a = newId(), b = newId();

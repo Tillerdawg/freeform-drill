@@ -94,6 +94,26 @@ describe('published shows', () => {
     expect((await r.json() as { error: string }).error).toMatch(/out of room/);
   });
 
+  it('keeps a show’s recording beside it: stored only with the token, downloaded by anyone, removed with the show', async () => {
+    const { env, kv } = fakeEnv();
+    const { id, token } = await publish(env);
+    const rec = JSON.stringify({ iv: 'abc_-1', data: 'QUJD', type: 'audio/mpeg' });
+    expect((await call(env, `/shows/${id}/audio`, { method: 'PUT', body: rec })).status).toBe(403);
+    expect((await call(env, `/shows/${id}/audio`, { method: 'PUT', body: rec, headers: { Authorization: 'Bearer nope' } })).status).toBe(403);
+    expect((await call(env, `/shows/${id}/audio`, { method: 'PUT', body: '{"not":"audio"}', headers: { Authorization: `Bearer ${token}` } })).status).toBe(400);
+    expect((await call(env, `/shows/${id}/audio`, { method: 'POST', body: rec, headers: { Authorization: `Bearer ${token}` } })).status).toBe(405);
+    expect((await call(env, `/shows/${id}/audio`, { method: 'PUT', body: rec, headers: { Authorization: `Bearer ${token}` } })).status).toBe(200);
+    const r = await call(env, `/shows/${id}/audio`, { origin: null });
+    expect(r.status).toBe(200);
+    expect(r.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(await r.text()).toBe(rec);
+    expect((await call(env, `/shows/${id}/audio`, { origin: null, headers: { 'If-None-Match': r.headers.get('ETag')! } })).status).toBe(304);
+    expect((await call(env, `/shows/${id}`, { method: 'PUT', body: JSON.stringify({ ...JSON.parse(locked()), audioSeparate: true }), headers: { Authorization: `Bearer ${token}` } })).status).toBe(200);
+    expect((await call(env, `/shows/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })).status).toBe(204);
+    expect(kv.has(`audio:${id}`)).toBe(false);
+    expect((await call(env, `/shows/${id}/audio`, { origin: null })).status).toBe(404);
+  });
+
   it('gives 404 for ids that aren’t ids, and for other paths', async () => {
     const { env } = fakeEnv();
     expect((await call(env, '/shows/../../etc', { origin: null })).status).toBe(404);
@@ -106,8 +126,11 @@ describe('published shows', () => {
     const old = await publish(env), fresh = await publish(env);
     const meta = kv.get(`show:${old.id}`)!.metadata as { updated: number };
     meta.updated = Date.now() - 200 * 86_400_000;
+    kv.set(`audio:${old.id}`, { value: 'rec' }); kv.set(`audio:${fresh.id}`, { value: 'rec' });
     await worker.scheduled(undefined, env as never);
     expect(kv.has(`show:${old.id}`)).toBe(false);
+    expect(kv.has(`audio:${old.id}`)).toBe(false); // its recording goes with it
+    expect(kv.has(`audio:${fresh.id}`)).toBe(true);
     expect(kv.has(`show:${fresh.id}`)).toBe(true);
   });
 });

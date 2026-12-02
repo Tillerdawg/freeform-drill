@@ -3,12 +3,13 @@
 //    Jason), with a short "we got it" note back to the sender. If Resend can't take it, Email Routing's own sending is the
 //    fallback (to FEEDBACK_TO, a Cloudflare secret).
 //  - /shows: Publish to phones. A director's browser uploads a show file it has already encrypted (the key is only in the
-//    link it gives performers), and phones download it. The service stores only the encrypted file: it can't read it.
+//    link it gives performers), and phones download it. Its recording, encrypted the same way, is stored beside it
+//    (/shows/<id>/audio), so an update to the drill doesn't send the music again. The service can't read either.
 // Guardrails: only the site may send (CORS and Origin), per-visitor limits a minute, size caps, only locked show files,
 // an edit token (hashed) to update or remove a show, and a daily cleanup of shows unused for six months.
 import { EmailMessage } from 'cloudflare:email';
 import { ackEmail, checkFeedback, feedbackEmail, mimeMessage, ORIGINS } from './feedback';
-import { checkLocked, day, hashToken, ID_RE, MAX_BYTES, newId, newToken, sameHash, seenDue, stale } from './shows';
+import { checkLocked, checkLockedAudio, day, hashToken, ID_RE, MAX_BYTES, newId, newToken, sameHash, seenDue, stale } from './shows';
 
 interface Limiter { limit(o: { key: string }): Promise<{ success: boolean }> }
 interface KV {
@@ -45,19 +46,20 @@ const showUrl = (req: Request, id: string) => `https://${new URL(req.url).host}/
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url), origin = req.headers.get('Origin') ?? '', ip = req.headers.get('CF-Connecting-IP') ?? 'unknown';
-    const m = url.pathname.match(/^\/shows(?:\/([^/]+))?$/);
+    const m = url.pathname.match(/^\/shows(?:\/([^/]+)(\/audio)?)?$/), audio = !!m?.[2];
 
-    // Phones download a show: anyone with the link may (the file is encrypted), from any page. Unchanged files aren't re-sent.
+    // Phones download a show, or its recording (/audio): anyone with the link may (both are encrypted), from any page.
+    // Unchanged files aren't re-sent.
     if (m && m[1] && req.method === 'GET') {
       const id = m[1];
       const open = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-cache' };
       if (!ID_RE.test(id)) return new Response('Not found', { status: 404, headers: open });
-      const { value, metadata } = await env.SHOWS.getWithMetadata<Meta>(`show:${id}`);
-      if (value === null || !metadata) return new Response('This show isn’t online anymore.', { status: 404, headers: open });
+      const { value, metadata } = await env.SHOWS.getWithMetadata<Meta>(`${audio ? 'audio' : 'show'}:${id}`);
+      if (value === null || !metadata) return new Response(audio ? 'This show’s recording isn’t online.' : 'This show isn’t online anymore.', { status: 404, headers: open });
       const etag = `"${metadata.updated}-${metadata.size}"`;
       // When it was last opened, at most once a week, so the cleanup knows it's still in use.
       const now = Date.now();
-      if (seenDue(now, await env.SHOWS.get(`seen:${id}`, { cacheTtl: 3600 }))) await env.SHOWS.put(`seen:${id}`, day(now)).catch(() => {});
+      if (!audio && seenDue(now, await env.SHOWS.get(`seen:${id}`, { cacheTtl: 3600 }))) await env.SHOWS.put(`seen:${id}`, day(now)).catch(() => {});
       if (req.headers.get('If-None-Match') === etag) return new Response(null, { status: 304, headers: { ...open, ETag: etag } });
       return new Response(value, { headers: { ...open, ETag: etag, 'Content-Type': 'application/json' } });
     }
@@ -67,7 +69,7 @@ export default {
     const cors = SITE_ONLY(origin);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
-    if (m) return shows(req, env, m[1], ip, cors);
+    if (m) return shows(req, env, m[1], audio, ip, cors);
 
     if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405, cors);
     if (!(await env.LIMITER.limit({ key: ip })).success) return json({ error: 'Too many messages at once. Please wait a minute and try again.' }, 429, cors);
@@ -120,7 +122,7 @@ export default {
       for (const k of page.keys) {
         const id = k.name.slice(5), seen = await env.SHOWS.get(`seen:${id}`);
         if (k.metadata && stale(now, k.metadata.updated, seen ? Date.parse(seen) : undefined)) {
-          await env.SHOWS.delete(k.name); await env.SHOWS.delete(`seen:${id}`);
+          await env.SHOWS.delete(k.name); await env.SHOWS.delete(`seen:${id}`); await env.SHOWS.delete(`audio:${id}`);
         }
       }
       cursor = page.list_complete ? undefined : page.cursor;
@@ -128,8 +130,11 @@ export default {
   },
 };
 
-/** Publish (POST), update (PUT), or remove (DELETE) a show. Updates and removals need the token the first publish returned. */
-async function shows(req: Request, env: Env, id: string | undefined, ip: string, cors: Record<string, string>): Promise<Response> {
+/**
+ * Publish (POST), update (PUT), or remove (DELETE) a show, or store its recording (PUT /shows/<id>/audio). Everything but
+ * the first publish needs the token that publish returned.
+ */
+async function shows(req: Request, env: Env, id: string | undefined, audio: boolean, ip: string, cors: Record<string, string>): Promise<Response> {
   if (!(await env.UPLOADS.limit({ key: ip })).success) return json({ error: 'Too many publishes at once. Please wait a minute and try again.' }, 429, cors);
   const auth = (req.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
   const owned = async (): Promise<Meta | Response> => {
@@ -139,9 +144,23 @@ async function shows(req: Request, env: Env, id: string | undefined, ip: string,
     if (!auth || !sameHash(await hashToken(auth), metadata.hash)) return json({ error: 'This browser can’t change that show.' }, 403, cors);
     return metadata;
   };
+  if (audio) {
+    if (req.method !== 'PUT') return json({ error: 'Not allowed.' }, 405, cors);
+    const o = await owned(); if (o instanceof Response) return o;
+    if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BYTES) return json({ error: 'That recording is too big to publish (the limit is 24 MB). Try it without the music.' }, 413, cors);
+    const text = await req.text(), bad = checkLockedAudio(text);
+    if (bad) return json({ error: bad }, text.length > MAX_BYTES ? 413 : 400, cors);
+    try {
+      await env.SHOWS.put(`audio:${id}`, text, { metadata: { hash: '', updated: Date.now(), size: text.length } satisfies Meta });
+    } catch (e) {
+      console.error('store failed', (e as Error).message);
+      return json({ error: 'FreeFORM’s service couldn’t store the recording. It may be out of room. Try again tomorrow, or publish without the music for now.' }, 503, cors);
+    }
+    return json({ ok: true }, 200, cors);
+  }
   if (req.method === 'DELETE') {
     const o = await owned(); if (o instanceof Response) return o;
-    await env.SHOWS.delete(`show:${id}`); await env.SHOWS.delete(`seen:${id}`);
+    await env.SHOWS.delete(`show:${id}`); await env.SHOWS.delete(`seen:${id}`); await env.SHOWS.delete(`audio:${id}`);
     return new Response(null, { status: 204, headers: cors });
   }
   if (req.method !== 'POST' && req.method !== 'PUT') return json({ error: 'Not allowed.' }, 405, cors);
