@@ -14,6 +14,8 @@ export const ES: Record<string, string> = {
   'Paste a share link': 'Pega un enlace del show',
   'Open': 'Abrir',
   'Scan QR code': 'Escanear código QR',
+  'The scanner didn’t load. Reload the page to use it, or open the link from your messages instead.': 'El escáner no se cargó. Vuelve a cargar la página para usarlo, o abre el enlace desde tus mensajes.',
+  'Reload': 'Volver a cargar',
   "That doesn't look like a FreeFORM share link.": 'Eso no parece un enlace de FreeFORM.',
   'Starting the camera…': 'Encendiendo la cámara…',
   "That QR code isn't a FreeFORM show link.": 'Ese código QR no es un enlace de un show de FreeFORM.',

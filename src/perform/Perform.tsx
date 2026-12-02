@@ -6,7 +6,24 @@ import { ThemeButton } from '../ui/ThemeButton';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { STEP_LIMIT, fieldDepth, readout, type Point } from '../engine/coords';
 import { decodeShow, fetchHosted, LOAD_PREFIX, linkHash, parseHosted, SHARE_PREFIX } from '../engine/share';
-const Scanner = lazy(() => import('./Scanner').then((m) => ({ default: m.Scanner }))); // the QR reader is big; only a scan loads it
+// The QR reader is big; only a scan loads it. If that fails (offline, or a site update since this page opened removed the
+// old file), the phone says so instead of the whole view crashing.
+const Scanner = lazy(() => import('./Scanner').then((m) => ({ default: m.Scanner }), () => ({ default: ScannerGone })));
+function ScannerGone({ onClose }: { onClose: () => void }) {
+  const dialog = useDialog(onClose);
+  return (
+    <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tr('Scan QR code')}
+      style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', zIndex: 20, display: 'grid', placeItems: 'center', padding: 16 }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 16, maxWidth: 360, display: 'grid', gap: 12 }}>
+        <p role="alert" style={{ margin: 0 }}>{tr('The scanner didn’t load. Reload the page to use it, or open the link from your messages instead.')}</p>
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <button onClick={onClose}>{tr('Cancel')}</button>
+          <button className="primary" onClick={() => location.reload()}>{tr('Reload')}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 import { isPhone } from './device';
 import { colorOf, fieldOf, propsAt, locate, mark, parseShow, positionsAt, setAt, setStarts, showLength, type Show } from '../engine/show';
 import { drawField, drawGlyph, drawLabels, drawMarks, drawPerformers, drawProps, fitView, INK, STEP_TEXT, toScreen, type View } from '../field/drawField';
