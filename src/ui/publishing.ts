@@ -10,7 +10,7 @@ const write = (k: string, v: Record<string, unknown>) => { try { localStorage.se
 export const loadLinks = () => read<string>(LINKS);
 export const saveLink = (id: string, link: string | null) => { const all = loadLinks(); if (link) all[id] = link; else delete all[id]; write(LINKS, all); };
 export const loadCloud = () => read<CloudShow>(CLOUD);
-export const saveCloud = (id: string, c: CloudShow | null) => { const all = loadCloud(); if (c) all[id] = { id: c.id, token: c.token }; else delete all[id]; write(CLOUD, all); };
+export const saveCloud = (id: string, c: CloudShow | null) => { const all = loadCloud(); if (c) all[id] = { id: c.id, token: c.token, ...(c.audioId ? { audioId: c.audioId } : {}) }; else delete all[id]; write(CLOUD, all); };
 
 /** This show's publishing, to carry to another device, or null if it hasn't been published from here. */
 export function getPublishing(sid: string, title?: string): Publishing | null {

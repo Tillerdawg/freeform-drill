@@ -73,18 +73,29 @@ async function seal(bytes: Uint8Array<ArrayBuffer>, key: CryptoKey) {
 /**
  * The file to upload: the show compressed, then encrypted with `key`. Same key = same link, so phones pick up updates.
  * `audio`: the show's recording, encrypted with the same key, so phones can play along (the show's taps place the counts).
+ * `separate`: the recording isn't in the file but stored beside it (FreeFORM's service, `lockAudio`), and the file says so,
+ * so a phone that already has this recording (the show's audioId) doesn't download it again with every update.
  */
-export async function lockShow(show: Show, key: string, audio?: Blob): Promise<string> {
+export async function lockShow(show: Show, key: string, audio?: Blob, separate = false): Promise<string> {
   const k = await importKey(key);
   const packed = await pipe(new TextEncoder().encode(JSON.stringify(show, tidy)), new CompressionStream('deflate-raw'));
-  const music = audio && show.music ? { ...(await seal(new Uint8Array(await audio.arrayBuffer()), k)), type: audio.type } : undefined;
-  return JSON.stringify({ format: LOCKED, version: 1, ...(await seal(packed, k)), ...(music ? { audio: music } : {}) });
+  const with_ = !!audio && !!show.music;
+  const music = with_ && !separate ? { ...(await seal(new Uint8Array(await audio.arrayBuffer()), k)), type: audio.type } : undefined;
+  return JSON.stringify({ format: LOCKED, version: 1, ...(await seal(packed, k)), ...(music ? { audio: music } : {}), ...(with_ && separate ? { audioSeparate: true } : {}) });
+}
+
+/** A show's recording on its own, encrypted with the show's key: what's stored beside the show (`lockShow`'s `separate`). */
+export async function lockAudio(audio: Blob, key: string): Promise<string> {
+  return JSON.stringify({ ...(await seal(new Uint8Array(await audio.arrayBuffer()), await importKey(key))), type: audio.type });
 }
 
 const AUDIO_TYPE = /^audio\/[\w.+-]{1,40}$/;
 
-async function unlockShow(text: string, key: string | null): Promise<Hosted> {
-  let f: { format?: unknown; iv?: unknown; data?: unknown; audio?: { iv?: unknown; data?: unknown; type?: unknown } };
+/** Where to get a recording stored beside its show, and whether this device already has it (the show's audioId). */
+interface Beside { url: string; fetcher: typeof fetch; has?: (audioId: string) => Promise<boolean> }
+
+async function unlockShow(text: string, key: string | null, beside?: Beside): Promise<Hosted> {
+  let f: { format?: unknown; iv?: unknown; data?: unknown; audio?: { iv?: unknown; data?: unknown; type?: unknown }; audioSeparate?: unknown };
   try { f = JSON.parse(text); } catch { return { show: parseShow(text) }; } // parseShow gives the usual "not a show file" message
   if (f?.format !== LOCKED) return { show: parseShow(text) }; // an unlocked show file still works
   if (!key) throw new Error('This link is missing its key. Ask for the link again.');
@@ -96,6 +107,17 @@ async function unlockShow(text: string, key: string | null): Promise<Hosted> {
     }
   };
   const show = parseShow(new TextDecoder().decode(await pipe(await open(f.iv, f.data), new DecompressionStream('deflate-raw'))));
+  if (f.audioSeparate === true && show.music && beside && f.audio === undefined) {
+    if (await beside.has?.(show.music.audioId)) return { show }; // already on this device: not downloaded again
+    // The music is a bonus: if it can't be had right now, the drill still opens, and the next check tries again.
+    try {
+      const r = await beside.fetcher(beside.url + '/audio', { cache: 'no-cache' });
+      if (!r.ok || Number(r.headers.get('Content-Length') ?? 0) > MAX_BYTES) return { show };
+      const raw = await r.text();
+      if (raw.length > MAX_BYTES) return { show };
+      f.audio = JSON.parse(raw);
+    } catch { return { show }; }
+  }
   const a = f.audio;
   if (a === undefined || !show.music) return { show };
   if (!a || typeof a.iv !== 'string' || typeof a.data !== 'string' || typeof a.type !== 'string' || !AUDIO_TYPE.test(a.type)) throw new Error('That show file is damaged.');
@@ -127,8 +149,12 @@ export function parseHosted(hash: string): { url: string; key: string | null } |
   } catch { return null; }
 }
 
-/** Download and unlock a hosted show (and its recording, if included). It comes from anywhere, so it's size-capped and checked like any file. */
-export async function fetchHosted(hash: string, fetcher: typeof fetch = fetch): Promise<Hosted> {
+/**
+ * Download and unlock a hosted show (and its recording, if included). It comes from anywhere, so it's size-capped and
+ * checked like any file. `has`: whether this device already has a recording, so one stored beside the show isn't
+ * downloaded again (without it, the recording is always fetched: the Share dialog's check).
+ */
+export async function fetchHosted(hash: string, fetcher: typeof fetch = fetch, has?: (audioId: string) => Promise<boolean>): Promise<Hosted> {
   const h = parseHosted(hash);
   if (!h) throw new Error('This link is damaged or incomplete. Ask for the link again.');
   let res: Response;
@@ -140,7 +166,7 @@ export async function fetchHosted(hash: string, fetcher: typeof fetch = fetch): 
   if (Number(res.headers.get('Content-Length') ?? 0) > MAX_BYTES) throw new Error('That file is too big to be a show.'); // don't download it first
   const text = await res.text();
   if (text.length > MAX_BYTES) throw new Error('That file is too big to be a show.');
-  return unlockShow(text, h.key);
+  return unlockShow(text, h.key, { url: h.url, fetcher, has });
 }
 
 export const fetchShow = (hash: string, fetcher: typeof fetch = fetch) => fetchHosted(hash, fetcher).then((r) => r.show);

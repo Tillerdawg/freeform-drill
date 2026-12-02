@@ -3,7 +3,8 @@
 // which browsers never send to any server. The service keeps an edit token so only this browser can update or remove it.
 
 export const API = 'https://api.freeformdrill.org';
-export interface CloudShow { id: string; token: string }
+/** `audioId`: the recording last stored beside the show (the show's music.audioId), so it's uploaded only when it changes. */
+export interface CloudShow { id: string; token: string; audioId?: string }
 
 /** The address phones download a published show from. */
 export const cloudUrl = (id: string) => `${API}/shows/${id}`;
@@ -19,19 +20,31 @@ async function why(r: Response): Promise<string> {
 /**
  * Upload `locked` (from lockShow): a new show the first time, or an update when this browser published it before
  * (`prev`). If the service no longer has it or won't let this browser change it, it's published as a new show.
- * Returns the id and token to keep, and `fresh` when the address (and so the link) is new.
+ * `audio`: the show's recording (its audioId, and `file` to lock it, from lockAudio), stored beside the show only when
+ * the service doesn't have that one yet. Returns the id and token to keep, `fresh` when the address (and so the link) is
+ * new, and `audioFailed` (why) when the show went up but its recording didn't.
  */
-export async function publishCloud(locked: string, prev: CloudShow | null, fetcher: typeof fetch = fetch): Promise<CloudShow & { fresh: boolean }> {
+export async function publishCloud(locked: string, prev: CloudShow | null, fetcher: typeof fetch = fetch,
+  audio?: { id: string; file: () => Promise<string> }): Promise<CloudShow & { fresh: boolean; audioFailed?: string }> {
   const body = { body: locked, headers: { 'Content-Type': 'application/json' } };
+  const sendAudio = async (c: CloudShow): Promise<CloudShow & { audioFailed?: string }> => {
+    if (!audio || c.audioId === audio.id) return c;
+    try {
+      const r = await call(`/shows/${c.id}/audio`, { method: 'PUT', body: await audio.file(), headers: { ...body.headers, Authorization: `Bearer ${c.token}` } }, fetcher);
+      return r.ok ? { ...c, audioId: audio.id } : { ...c, audioFailed: await why(r) };
+    } catch (e) { return { ...c, audioFailed: e instanceof Error ? e.message : String(e) }; }
+  };
   if (prev) {
+    // The recording first, so a phone that gets the update finds its music already there.
+    const withAudio = await sendAudio(prev);
     const r = await call(`/shows/${prev.id}`, { method: 'PUT', ...body, headers: { ...body.headers, Authorization: `Bearer ${prev.token}` } }, fetcher);
-    if (r.ok) return { ...prev, fresh: false };
+    if (r.ok) return { ...withAudio, fresh: false };
     if (r.status !== 404 && r.status !== 403) throw new Error(await why(r)); // gone (cleaned up or removed) or not ours: publish anew
   }
   const r = await call('/shows', { method: 'POST', ...body }, fetcher);
   if (!r.ok) throw new Error(await why(r));
   const j = await r.json();
-  return { id: j.id, token: j.token, fresh: true };
+  return { ...(await sendAudio({ id: j.id, token: j.token })), fresh: true };
 }
 
 /** Take a published show off the service: its link stops working (phones keep the copy they have). */

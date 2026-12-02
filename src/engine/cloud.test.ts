@@ -3,7 +3,7 @@ import { cloudUrl, publishCloud, unpublishCloud } from './cloud';
 
 /** A stand-in for the service, answering like services/api does. */
 function fakeService() {
-  const shows = new Map<string, { body: string; token: string }>(), calls: string[] = [];
+  const shows = new Map<string, { body: string; token: string }>(), audio = new Map<string, string>(), calls: string[] = [];
   let n = 0;
   const fetcher = (async (url: string, init: RequestInit) => {
     const path = new URL(url).pathname, auth = String((init.headers as Record<string, string>)?.Authorization ?? '').replace('Bearer ', '');
@@ -13,11 +13,12 @@ function fakeService() {
     if (init.method === 'POST') { const nid = `id${++n}`; shows.set(nid, { body: String(init.body), token: `tok${n}` }); return res(201, { id: nid, token: `tok${n}`, url: cloudUrl(nid) }); }
     if (!s) return res(404, { error: 'This show isn’t online anymore.' });
     if (auth !== s.token) return res(403, { error: 'This browser can’t change that show.' });
+    if (init.method === 'PUT' && path.endsWith('/audio')) { audio.set(id, String(init.body)); return res(200, { ok: true }); }
     if (init.method === 'PUT') { s.body = String(init.body); return res(200, { id }); }
     if (init.method === 'DELETE') { shows.delete(id); return res(204); }
     return res(405);
   }) as unknown as typeof fetch;
-  return { shows, calls, fetcher };
+  return { shows, audio, calls, fetcher };
 }
 
 describe('publishing through FreeFORM’s service', () => {
@@ -34,6 +35,25 @@ describe('publishing through FreeFORM’s service', () => {
     const svc = fakeService();
     expect(await publishCloud('v', { id: 'cleaned-up', token: 'x' }, svc.fetcher)).toMatchObject({ id: 'id1', fresh: true });
     expect(await publishCloud('v', { id: 'id1', token: 'wrong' }, svc.fetcher)).toMatchObject({ id: 'id2', fresh: true });
+  });
+  it('sends the recording only when it\'s new, before the drill on an update', async () => {
+    const svc = fakeService();
+    let locked = 0;
+    const rec = (id: string) => ({ id, file: async () => { locked++; return `rec-${id}`; } });
+    const first = await publishCloud('v1', null, svc.fetcher, rec('a1'));
+    expect(first).toMatchObject({ id: 'id1', audioId: 'a1', fresh: true });
+    expect(svc.audio.get('id1')).toBe('rec-a1');
+    svc.calls.length = 0;
+    const same = await publishCloud('v2', first, svc.fetcher, rec('a1'));
+    expect(svc.calls).toEqual(['PUT /shows/id1']); // the music isn't sent again
+    expect(locked).toBe(1);
+    svc.calls.length = 0;
+    expect(await publishCloud('v3', same, svc.fetcher, rec('a2'))).toMatchObject({ audioId: 'a2' });
+    expect(svc.calls).toEqual(['PUT /shows/id1/audio', 'PUT /shows/id1']);
+    const down = (async (url: string, init: RequestInit) => (String(url).endsWith('/audio') ? new Response(JSON.stringify({ error: 'out of room' }), { status: 503 }) : svc.fetcher(url, init))) as unknown as typeof fetch;
+    const r = await publishCloud('v4', null, down, rec('a3'));
+    expect(r).toMatchObject({ fresh: true, audioFailed: 'out of room' });
+    expect(r.audioId).toBeUndefined(); // so the next publish tries the music again
   });
   it('removes a show, and says why when the service turns something down', async () => {
     const svc = fakeService();

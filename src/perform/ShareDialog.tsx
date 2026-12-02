@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { encodeShow, fetchHosted, hostedLink, linkHash, lockShow, newKey, parseHosted, SHARE_PREFIX } from '../engine/share';
+import { encodeShow, fetchHosted, hostedLink, linkHash, lockAudio, lockShow, newKey, parseHosted, SHARE_PREFIX } from '../engine/share';
 import { qrSvg } from '../engine/qr';
 import { QrExport } from './QrExport';
 import { nextRevision, revisionLabel, type Show } from '../engine/show';
@@ -97,13 +97,16 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
     try {
       const k = key ?? newKey();
       const s = next();
-      const r = await publishCloud(await lockShow(s, k, withMusic && audio ? audio : undefined), cloud);
+      // The recording is stored beside the show, and sent only when it's new, so a drill update doesn't send the music again.
+      const music = withMusic && audio && s.music ? { id: s.music.audioId, file: () => lockAudio(audio, k) } : undefined;
+      const r = await publishCloud(await lockShow(s, k, music ? audio! : undefined, true), cloud, fetch, music);
       const replaced = r.fresh && !!hosted; // a new address: the link they had stops updating
       saveCloud(sid, r); setCloud(r); setField(hostedLink(base, cloudUrl(r.id), k)); saveKey(null); published(s);
       const at = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      setBusy(r.fresh
+      setBusy((r.fresh
         ? `Published revision ${s.revision}, ${at}. Send this link to your band.${replaced ? ' It’s a new link: phones with the old one keep their copy but won’t get updates.' : ''}`
-        : `Published revision ${s.revision}, ${at}. Phones that already have the show get this version the next time they open it (within a minute or so).`);
+        : `Published revision ${s.revision}, ${at}. Phones that already have the show get this version the next time they open it (within a minute or so).`)
+        + (r.audioFailed ? ` The music didn't go up (${r.audioFailed}), so phones get the drill without it for now. Publish again to try the music again.` : ''));
     } catch (e) { setBusy(`✗ ${e instanceof Error ? e.message : String(e)}`); }
   };
   // Moving to another device: the recovery code carries the link and the edit token (Full backup carries them too).

@@ -91,6 +91,8 @@ export function Perform() {
   // Recordings nothing uses any more are cleared by the editor's own cleanup, which also checks the editor's shows and
   // versions: a director testing their own link shares this storage, so the phone never deletes one by itself.
   useEffect(() => { const t = setTimeout(() => sweepFiles([]), 10_000); return () => clearTimeout(t); }, []);
+  // A recording kept beside a published show is downloaded only when this phone doesn't have it yet (see fetchHosted).
+  const hasAudio = (id: string) => getAudio(id).then(Boolean);
   // Keep a newly arrived show in the phone's list and open it (the same show again replaces itself; see addShow).
   // An update to a show already here: what changed for this phone's performer is kept with it until they tap Got it.
   const adopt = (show: Show, source: string | undefined, fresh: boolean, audio?: Blob): Changes | null => {
@@ -115,7 +117,7 @@ export function Perform() {
     if (!navigator.onLine) { setCheck('offline'); return; }
     setCheck('checking');
     // An unchanged file isn't downloaded again: the fetch revalidates (cache: 'no-cache'), and GitHub answers 304 for the same ETag.
-    fetchHosted(saved.source).then(({ show, audio }) => {
+    fetchHosted(saved.source, fetch, hasAudio).then(({ show, audio }) => {
       if (libRef.current.shows[libRef.current.current]?.source !== saved.source) return; // switched to another show meanwhile
       if (JSON.stringify(show) !== JSON.stringify(saved.show)) {
         const c = adopt(show, saved.source, false, audio);
@@ -158,7 +160,7 @@ export function Perform() {
     }
     if (location.hash.startsWith(LOAD_PREFIX)) {
       const hash = location.hash;
-      fetchHosted(hash).then((r) => { adopt(r.show, hash, true, r.audio); markChecked(hash); done(); }).catch(fail);
+      fetchHosted(hash, fetch, hasAudio).then((r) => { adopt(r.show, hash, true, r.audio); markChecked(hash); done(); }).catch(fail);
       return;
     }
     checkHosted();

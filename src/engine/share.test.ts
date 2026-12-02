@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeShow, encodeShow, fetchHosted, fetchShow, hostedLink, linkHash, pipe, lockShow, newKey, parseHosted } from './share';
+import { decodeShow, encodeShow, fetchHosted, fetchShow, hostedLink, linkHash, pipe, lockAudio, lockShow, newKey, parseHosted } from './share';
 import { qrSvg } from './qr';
 import { addPerformer, addSetAfter, newShow, placeInSet, setCue, setNames } from './show';
 
@@ -85,6 +85,27 @@ describe('hosted links', () => {
     expect(JSON.parse(await lockShow(band(4, 2).s, key, sound)).audio).toBeUndefined(); // no taps: the recording isn't sent
     const bad = JSON.stringify({ ...JSON.parse(file), audio: { ...JSON.parse(file).audio, type: 'text/html' } });
     await expect(fetchHosted(link, serve(bad))).rejects.toThrow(/damaged/);
+  });
+  it('keeps the recording beside the show, and a phone that has it doesn\'t download it again', async () => {
+    const show = { ...band(4, 2).s, music: { name: 'opener.mp3', audioId: 'a1', taps: [0, 0.5, 1] } };
+    const sound = new Blob([new Uint8Array([73, 68, 51, 4])], { type: 'audio/mpeg' });
+    const file = await lockShow(show, key, sound, true);
+    expect(JSON.parse(file).audio).toBeUndefined();
+    expect(JSON.parse(file).audioSeparate).toBe(true);
+    const rec = await lockAudio(sound, key), asked: string[] = [];
+    const site = (async (url: string) => { asked.push(url); return new Response(url.endsWith('/audio') ? rec : file); }) as unknown as typeof fetch;
+    const link = hashOf(hostedLink('x/', 'https://api.freeformdrill.org/shows/abc', key));
+    const got = await fetchHosted(link, site, async () => false);
+    expect([...new Uint8Array(await got.audio!.arrayBuffer())]).toEqual([73, 68, 51, 4]);
+    expect(asked).toEqual(['https://api.freeformdrill.org/shows/abc', 'https://api.freeformdrill.org/shows/abc/audio']);
+    asked.length = 0;
+    expect((await fetchHosted(link, site, async (id) => id === 'a1')).audio).toBeUndefined(); // already here
+    expect(asked).toHaveLength(1);
+    const gone = (async (url: string) => new Response(url.endsWith('/audio') ? 'nope' : file, { status: url.endsWith('/audio') ? 404 : 200 })) as unknown as typeof fetch;
+    const noMusic = await fetchHosted(link, gone, async () => false); // the drill still opens without it
+    expect(noMusic.show.music?.audioId).toBe('a1');
+    expect(noMusic.audio).toBeUndefined();
+    expect(JSON.parse(await lockShow(show, key, undefined, true)).audioSeparate).toBeUndefined(); // without the music: nothing to point at
   });
   it('keeps names out of plain share links, but in the encrypted hosted file', async () => {
     const { s, ids } = band(3, 2);

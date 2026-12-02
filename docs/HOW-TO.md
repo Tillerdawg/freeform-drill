@@ -499,7 +499,7 @@ Click **Share…** in the top bar. The dialog has two choices at the top, and ea
 - A link can't carry audio, so the music isn't included. Phones can still play at a tempo.
 - Changes you make later aren't sent. After you edit, share a new link.
 
-**Keep phones up to date** is better for a real season. Click **Publish to phones**, and you get one short link (and a QR code that scans easily) that keeps working when you change the show: after an edit, click **Publish update**, and performers' phones pick up your latest version the next time they open it online, within a minute or so. There's no account and no setup. A published show carries performers' names and, if you check the box, the music.
+**Keep phones up to date** is better for a real season. Click **Publish to phones**, and you get one short link (and a QR code that scans easily) that keeps working when you change the show: after an edit, click **Publish update**, and performers' phones pick up your latest version the next time they open it online, within a minute or so. There's no account and no setup. A published show carries performers' names and, if you check the box, the music. The music goes up once: an update that doesn't change the recording sends only the drill, so phones don't download the music again (and students don't use up their data on it).
 
 ![Keep phones up to date](img/share-update.png)
 
