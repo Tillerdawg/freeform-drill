@@ -7,7 +7,7 @@ import { emptyHistory, record, redo, undo } from './engine/history';
 import { addInk, hitMark, moveMark, type Mark } from './engine/marks';
 import { dealShape, fitShape, fitText, handleName, isControl, moveHandle, samplePath, slots, type Shape, type ShapeKind } from './engine/shapes';
 import { colorOf,
-  addPerformer, closeCalls, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
+  addPerformer, closeCalls, closeCallsMemo, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
   rotateScale, setAt, setStarts, withShowId, type Show, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
   showLength,
   revisionLabel, withRevisionOf,
@@ -434,7 +434,27 @@ export function App() {
   const pathSet = onSet >= 0 ? onSet : t < starts.at(-1)! ? locate(show, t).to : -1;
   const paths: Path[] = useMemo(() => (pathSet < 1 ? [] : moveSegments(show, pathSet, (id) => !faded.has(id))), [show, pathSet, faded]);
   const warn = useMemo(() => new Set(pathSet < 1 ? [] : overLimit(show, pathSet)), [show, pathSet]); // ringed: over the step limit in this move
-  const allIssues = useMemo(() => reviewShow(checked), [checked]);
+  // Review and the timeline's close calls check every move, which takes a second or more for a big band with many sets.
+  // For a big show just opened, the moves are checked a slice at a time after the editor is up (warming the per-move
+  // memo, closeCallsMemo), so the field shows at once and stays usable; Review's count and the warnings follow. Later
+  // edits recheck only the moves they change. A small show is checked at once, as before.
+  const [warmId, setWarmId] = useState<string | null>(null);
+  const small = (s: Show) => s.performers.length * s.sets.length <= 4000;
+  useEffect(() => {
+    const s = checkedRef.current, id = s.id ?? '';
+    if (small(s) || warmId === id) return;
+    let i = 1, stop = false;
+    const slice = () => {
+      if (stop) return;
+      const end = performance.now() + 12;
+      while (i < s.sets.length && performance.now() < end) closeCallsMemo(s, i++);
+      if (i < s.sets.length) setTimeout(slice); else setWarmId(id);
+    };
+    setTimeout(slice);
+    return () => { stop = true; };
+  }, [show.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const reviewed = small(checked) || warmId === checked.id ? checked : null;
+  const allIssues = useMemo(() => (reviewed ? reviewShow(reviewed) : []), [reviewed]);
   const { open: issues, dismissed } = useMemo(() => splitDismissed(checked, allIssues), [checked, allIssues]);
   // The getting-started checklist: turned on for a show with Getting started, step by step (on a blank field's Start note,
   // or Help), and off with its Close (Jason: it's chosen, not pushed). Per show, what the show can't tell by itself
@@ -1366,7 +1386,7 @@ export function App() {
             doneText={<>Your band has the show. Each time you change the drill, publish again: the save status at the bottom of the sidebar says when phones are behind. <strong>Close</strong> puts this list away.</>} />
           : gsSteps && show.performers.length > 0 && <GettingStarted steps={gsSteps} onHide={hideGs}
             doneText={<>All five done: you've written your first move and checked it. When you're ready for your band to learn it: <button onClick={() => { hideGs(); startSb(); }}>Send it to your band</button></>} />)}
-        {reviewing && <ReviewPanel show={checked} setShow={setShow} issues={issues} all={allIssues} dismissed={dismissed} onGo={goToIssue} onClose={() => setReviewing(false)} />}
+        {reviewing && <ReviewPanel show={checked} setShow={setShow} checking={!reviewed} issues={issues} all={allIssues} dismissed={dismissed} onGo={goToIssue} onClose={() => setReviewing(false)} />}
         {/* Floats over the field so its changing length can't move the layout. */}
         {(notice?.t === t || hover) && (
           <div role={notice?.t === t ? 'status' : undefined} style={{ position: 'absolute', left: 8, bottom: 8, maxWidth: 'calc(100% - 16px)', padding: '4px 8px', borderRadius: 4,
@@ -1375,7 +1395,7 @@ export function App() {
         </div>
         {/* Hidden, not unmounted, like the sidebar: its zoom and menus survive. */}
         <section aria-label="Timeline" style={timelineOpen ? { [timelineTop ? 'borderBottom' : 'borderTop']: '1px solid var(--line)' } : { display: 'none' }}>
-        <Timeline click={{ on: clickOn, set: (on) => { setClickOn(on); setClickWanted(on); if (on) wakeClick(); } }} wave={wave && show.music && show.music.taps.length >= 2 ? { peaks: wave, taps: show.music.taps } : undefined} show={show} checked={checked} setShow={setShow} t={t} setT={(x) => { setPlaying(false); setT(x); }} playing={playing} setPlaying={setPlaying} bpm={bpm} setBpm={setBpm}
+        <Timeline click={{ on: clickOn, set: (on) => { setClickOn(on); setClickWanted(on); if (on) wakeClick(); } }} wave={wave && show.music && show.music.taps.length >= 2 ? { peaks: wave, taps: show.music.taps } : undefined} show={show} checked={reviewed ?? undefined} setShow={setShow} t={t} setT={(x) => { setPlaying(false); setT(x); }} playing={playing} setPlaying={setPlaying} bpm={bpm} setBpm={setBpm}
           range={range} setRange={setRange} span={span} onCloseCall={showCloseCall} onOverLimit={showOverLimit}
           music={<MusicMenu key={show.id} show={show} setShow={setShow} audio={audio} onAudio={() => setAudioTick((n) => n + 1)} useMusic={useMusic} setUseMusic={setUseMusic} />} />
         </section>

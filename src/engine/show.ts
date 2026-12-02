@@ -856,28 +856,32 @@ export function closeCalls(show: Show, i: number): { a: string; b: string; count
   const n = i > 0 ? show.sets[i].counts : 0, from = i > 0 ? setStarts(show)[i - 1] : 0;
   const per = i > 0 && (show.sets[i].turning?.length || show.sets[i].ftl?.length) ? 8 : 2; // samples per count
   let prev = i > 0 ? positionsAt(show, from) : show.sets[0].pos;
+  // Numbers, not text, for cells and pairs: a big band's check builds these thousands of times a count (2026-12-02).
+  const ids = Object.keys(prev), index = new Map(ids.map((id, k) => [id, k])), N = 1 << 20; // N: more than any band's size
+  const cells = new Map<number, number[]>(), seen = new Set<number>(), r = TOO_CLOSE / 2;
   for (let h = i > 0 ? 1 : 0; h <= per * n; h++) {
     const pos = i > 0 ? positionsAt(show, from + h / per) : prev;
     // Bucket each performer's straight stretch (padded half a step) into 1-step cells; pairs sharing a cell are checked.
-    const cells = new Map<string, string[]>(), seen = new Set<string>(), r = TOO_CLOSE / 2;
+    cells.clear(); seen.clear();
     for (const [id, q] of Object.entries(pos)) {
+      let a = index.get(id);
+      if (a === undefined) { a = ids.length; ids.push(id); index.set(id, a); } // placed partway through the move
       const p = prev[id] ?? q;
       const x0 = Math.floor((Math.min(p.x, q.x) - r) / TOO_CLOSE), x1 = Math.floor((Math.max(p.x, q.x) + r) / TOO_CLOSE);
       const y0 = Math.floor((Math.min(p.y, q.y) - r) / TOO_CLOSE), y1 = Math.floor((Math.max(p.y, q.y) + r) / TOO_CLOSE);
       for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) {
-        const k = `${cx},${cy}`, here = cells.get(k) ?? [];
-        for (const o of here) {
-          const pk = id < o ? `${id} ${o}` : `${o} ${id}`;
+        const k = cx * 100_003 + cy, here = cells.get(k); // cells are within a few hundred steps of the 50: no two collide
+        if (here) for (const b of here) {
+          const pk = a < b ? a * N + b : b * N + a;
           if (seen.has(pk)) continue;
           seen.add(pk);
-          const op = prev[o] ?? pos[o], oq = pos[o];
+          const o = ids[b], op = prev[o] ?? pos[o], oq = pos[o];
           // Relative position goes from r0 to r1 in a straight line; its closest point to zero is at t (0..1).
           const r0x = op.x - p.x, r0y = op.y - p.y, dx = oq.x - q.x - r0x, dy = oq.y - q.y - r0y, vv = dx * dx + dy * dy;
           const t = vv > 0 ? Math.min(1, Math.max(0, -(r0x * dx + r0y * dy) / vv)) : 1;
           note(id, o, Math.hypot(r0x + dx * t, r0y + dy * t), i > 0 ? (h - 1 + t) / per : 0);
         }
-        here.push(id);
-        cells.set(k, here);
+        if (here) here.push(a); else cells.set(k, [a]);
       }
     }
     prev = pos;

@@ -14,8 +14,9 @@ const KIND: Record<IssueKind, [string, string]> = {
  * field (so opening it can't resize the field) and isn't a dialog, so keyboard shortcuts keep working while it's open.
  * Warnings that are fine as written can be checked off and dismissed (saved with the show), and brought back the same way.
  */
-export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClose }: {
+export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClose, checking }: {
   show: Show; setShow: (f: (s: Show) => Show) => void; issues: Issue[]; all: Issue[]; dismissed: Issue[]; onGo: (x: Issue) => void; onClose: () => void;
+  checking?: boolean; // a big show just opened, still being checked a move at a time: say so, not "Nothing to fix"
 }) {
   const [viewDismissed, setViewDismissed] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -79,7 +80,7 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClo
             </li>
           ))}
         </ul>
-      ) : <p style={{ margin: 0, padding: 10 }}>{dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : 'Nothing to fix: no steps over the limit, nobody too close, every imported path still fits, every performer has a spot in every set, and every count is written.'}</p>}
+      ) : <p style={{ margin: 0, padding: 10 }}>{checking ? 'Checking the show…' : dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : 'Nothing to fix: no steps over the limit, nobody too close, every imported path still fits, every performer has a spot in every set, and every count is written.'}</p>}
     </section>
   );
 }
