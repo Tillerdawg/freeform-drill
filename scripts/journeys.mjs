@@ -39,6 +39,7 @@ async function editorWith(ctx, show, audio) {
   await page.goto(`${BASE}app/`);
   await page.evaluate(async ({ show, audio }) => {
     localStorage.clear();
+    sessionStorage.clear(); // this tab opened the blank first-visit show: open `show`, not that one, after the reload
     localStorage.setItem('freeform:autosave', JSON.stringify(show));
     if (audio) await new Promise((ok, fail) => {
       const r = indexedDB.open('freeform', 2);

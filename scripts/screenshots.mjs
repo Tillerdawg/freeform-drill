@@ -16,7 +16,13 @@ const browser = await chromium.launch(process.env.CHROME ? { executablePath: pro
 // and the later shots (the print ones) time out.
 const contexts = [];
 const newContext = browser.newContext.bind(browser);
-browser.newContext = async (opts) => { const ctx = await newContext(opts); contexts.push(ctx); return ctx; };
+browser.newContext = async (opts) => {
+  const ctx = await newContext(opts); contexts.push(ctx);
+  // Shots put a show straight into the autosave and reload: forget the show this tab had, so the autosave's opens (in the
+  // app, a reload reopens the tab's own show from the library, which a shot's freshly made show isn't in).
+  await ctx.addInitScript(() => { try { sessionStorage.removeItem('freeform:tab-show'); } catch { /* storage blocked */ } });
+  return ctx;
+};
 
 /** A fresh editor (1440 × 900, at 2× for sharp images) with the sample show loaded (`practice`: the practice show, for the warnings). */
 async function editor({ practice = false, ...opts } = {}) {
