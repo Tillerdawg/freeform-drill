@@ -27,6 +27,9 @@
 //   PRP7, PRPM  props, one pair per count when the show has props (not read yet).
 //   SYNC  the recording's name (u16 length, UTF-16), then u16 n and n doubles: the seconds where each count falls,
 //         count 0 first. Its stored length is too short, so it's read by what it holds.
+// Pyware 11 (Shubreet's file, 2026-12-01) renames the blocks (PRF3, GRD1, CST7, PTB7, PG15) and stores each page's dot
+//   positions as Base64 of data that looks encrypted (about 8 bits per byte, a multiple of 16 bytes). FreeFORM doesn't
+//   decrypt, so these files get PYWARE11_MESSAGE. The Base64 text hides the noise from looksScrambled, hence the own check.
 // Locked or encrypted files: FreeFORM never unlocks or decrypts drill (DECISIONS.md, 2026-11-16). A file whose bytes look
 // like noise (encrypted or compressed) gets LOCKED_MESSAGE instead of "damaged" or "not a Pyware file".
 import { FIELD_WIDTH, ftlPositions } from './coords';
@@ -54,6 +57,8 @@ const PY_SIDES: LabelSide[] = ['below', 'below-right', 'right', 'above-right', '
 const fail = (msg: string): never => { throw new Error(msg); };
 
 /** What a director sees when a .3dj is locked, encrypted, or saved in a scrambled newer format. */
+/** Pyware 11 (Shubreet Kaur's file, 2026-12-01): sets, counts, and timing are plain, but every page's dot positions are encrypted. */
+export const PYWARE11_MESSAGE = "FreeFORM can't open shows saved in Pyware 11. Pyware 11 saves the drill's dot positions encrypted, and FreeFORM doesn't unlock or decrypt drill. Pyware 10 shows open fine. If your copy of Pyware can save the show for an older version, FreeFORM may be able to open that copy.";
 export const LOCKED_MESSAGE = "FreeFORM can't open this Pyware file because it looks locked or encrypted. Drill writers can lock a show they sell, and FreeFORM doesn't unlock or decrypt drill. If you bought this show, ask the drill writer for an unlocked copy. If it's your own show and it still won't open, please tell me which version of Pyware saved it (Help → Send feedback).";
 
 /**
@@ -89,6 +94,7 @@ export function parse3dj(data: ArrayBuffer, title = 'Imported show', notes?: str
   const known = /^(PREF|PRF2|GRID|CAST|CST2|CST3|CST6|COLR|PLST|PLS1|PTAB|PTB2|PTB5|PTB6|PTBC|PTBT|PTBI|PTL1|FACE|PAGE|PROP|PRP7|PRPM|SEL1|VIS1|VsD1|TxD1|FAB1|SYNC|END\.)$/;
   const validAt = (o: number) => known.test(tagAt(o)) && o + 8 + v.getUint32(o + 4) <= b.length;
   let o = indexOf(b, 'PREF', 0);
+  if (o < 0 && indexOf(b, 'PG15', 0) >= 0) fail(PYWARE11_MESSAGE); // Pyware 11's renamed blocks: PRF3 for PREF, PG15 for PAGE
   if (o < 0) cant("That Pyware file looks damaged (no settings block found).");
   while (o >= 0 && o + 8 <= b.length) {
     const tag = tagAt(o), len = v.getUint32(o + 4);

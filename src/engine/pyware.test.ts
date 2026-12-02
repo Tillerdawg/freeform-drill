@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOCKED_MESSAGE, importPyware, looksScrambled, parse3dj, readSync, setColorOf } from './pyware';
+import { LOCKED_MESSAGE, PYWARE11_MESSAGE, importPyware, looksScrambled, parse3dj, readSync, setColorOf } from './pyware';
 import { addSetAfter, moveSteps, positionsAt, setStarts } from './show';
 
 // A tiny synthetic .3dj built from the layout parse3dj documents (no real show files in the repo).
@@ -126,6 +126,13 @@ describe('Locked or encrypted Pyware files', () => {
     const f = file([page(at(0, 0)), prop('Set 1'), ...Array.from({ length: 40 }, (_, i) => page(at(i / 10, 0))), prop('Set 2')]);
     expect(looksScrambled(new Uint8Array(f))).toBe(false);
     expect(parse3dj(f).sets).toHaveLength(2);
+  });
+  it('names Pyware 11, whose dot positions are encrypted inside plain blocks', () => {
+    const b64 = enc.encode(btoa(String.fromCharCode(...noise(64)))); // Base64 text: looks plain to looksScrambled
+    const f = buf([...block('3DJV', [0, 0, 0, 26]), ...block('PRP1', Array(10).fill(0)), ...block('PRF3', [0]), ...block('PG15', [...u16(b64.length), ...b64])]);
+    expect(() => parse3dj(f)).toThrow(PYWARE11_MESSAGE);
+    expect(PYWARE11_MESSAGE).toMatch(/doesn't unlock or decrypt/);
+    expect(PYWARE11_MESSAGE).not.toMatch(/\u2014/);
   });
   it('says so in plain words: no unlocking, and what to do instead', () => {
     expect(LOCKED_MESSAGE).toMatch(/doesn't unlock or decrypt/);
