@@ -284,9 +284,10 @@ export function Timeline({ show, checked = show, setShow, t, setT, playing, setP
               <div key={s.id} style={{ ...box(starts[i - 1], s.counts), background: i === to && onSet < 0 && !past ? 'var(--surface-2)' : 'var(--surface)',
                 boxShadow: [stripe(i) && `inset 0 3px 0 ${stripe(i)}`, i === to && onSet < 0 && !past && 'inset 0 -3px 0 var(--gold)'].filter(Boolean).join(', ') || undefined }}>
                 <div style={{ padding: '2px 6px' }}>
-                  {/* Counts, measures, and a tempo change where this move has one (its set's Tempo); then the biggest step, on every
-                      move, with ⚠ only when it's too big. No dots between. */}
-                  <div title={`Set ${show.sets[i - 1].name} to set ${s.name}${colorWord(i)}${s.tempo ? `. New tempo: ${s.tempo} bpm` : ''}`}>{mark(i)}{s.counts} counts{s.measures ? `, m. ${s.measures}` : ''}{s.tempo ? `, tempo = ${s.tempo}` : ''}{s.ftl?.some((g) => g.order.length > 1) ? ', FTL' : s.ftl?.length ? ', custom path' : ''}
+                  {/* Which set the move goes to (the box starts at the set it leaves, so it says), counts, measures, and a tempo
+                      change where this move has one (its set's Tempo); then the biggest step, on every move, with ⚠ only when it's
+                      too big. No dots between. */}
+                  <div title={`Set ${show.sets[i - 1].name} to set ${s.name}${colorWord(i)}${s.tempo ? `. New tempo: ${s.tempo} bpm` : ''}`}>{mark(i)}<strong>To {s.name}:</strong> {s.counts} counts{s.measures ? `, m. ${s.measures}` : ''}{s.tempo ? `, tempo = ${s.tempo}` : ''}{s.ftl?.some((g) => g.order.length > 1) ? ', FTL' : s.ftl?.length ? ', custom path' : ''}
                     {big && short && <>, {maxStep(i, big.per5, big.tier)}</>}
                     {!!close[i] && short && <>, {tooClose(i)}</>}</div>
                   {big && !short && <div>{maxStep(i, big.per5, big.tier)}{!!close[i] && <>, {tooClose(i)}</>}</div>}

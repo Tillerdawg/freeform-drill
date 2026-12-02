@@ -58,7 +58,7 @@ From top to bottom:
 - **A white field.** If you'd rather write on paper colors, choose **Layout → White field**. The turf turns white with black lines, letters, and labels. Selected performers keep their gold, with a dark ring, and step warnings keep their colors on a dark edge. **Layout → Green field** switches back. On a basketball court or a custom floor, the same choice says **White floor** and **Colored floor**. It only changes what you see on this computer or iPad: printed charts are always black on white, and videos stay green. Phones have their own **White field** button.
 
   ![The sample show on a white field](img/white-field.png)
-- **The timeline** runs across the bottom. Each set has a numbered button, and each move between sets shows its counts, measures, and biggest step size, plus the new tempo where one starts (**tempo = 132**). Movement names show on the moves, drawn over the recording's waveform so it never hides them.
+- **The timeline** runs across the bottom. Each set has a numbered button, and each move between sets starts with the set it goes to (**To 3:**), then shows its counts, measures, and biggest step size, plus the new tempo where one starts (**tempo = 132**). Movement names show on the moves, drawn over the recording's waveform so it never hides them.
 - **The sidebar** on the right (or the left, under **Layout**) is about what you're working on. With performers picked, they come first: their name, section, notes, and spot. Then the set you're on: its name (click it to rename it, or to renumber every set), **Counts**, **Measures**, **Tempo**, **Ensemble notes**, and **Delete set**. Then the **Sections**, **Props**, **Picture to trace**, and **Roster** lists. The sidebar button (at the right end of the toolbar) shows and hides it.
 
 ## Set up a new show
@@ -199,7 +199,7 @@ Once you name a set yourself, FreeFORM stops renumbering sets for you. Adding or
 
 **Coloring sets.** The same menu has a row of colors: **Blue**, **Purple**, **Pink**, **Orange**, **Teal**, and **Gray**, or **No color**. Use them to group sets your own way, like one color per tune, per phrase, or for sets that are finished. Each color has its own shape too (Blue ●, Purple ▲, Pink ✚, Orange ■, Teal ◆, Gray ★), so a colored set stands out even for someone who can't tell the colors apart. On the timeline, the shape comes before the set's name on its button and before the counts on the move into it, with a stripe in the color along each, and the color's name is in the tooltip. Colors are only for you in the editor: phones and printouts don't show them.
 
-Each move on the timeline shows its counts, measures, and the biggest step anyone takes, like **Max 8-to-5** (colored, with ⚠ in front, if it's too big; see [Step-size warnings](#step-size-and-too-close-warnings)).
+Each move on the timeline starts at the set it leaves and says which set it goes to (**To 3:**). Then it shows its counts, measures, and the biggest step anyone takes, like **Max 8-to-5** (colored, with ⚠ in front, if it's too big; see [Step-size warnings](#step-size-and-too-close-warnings)).
 
 In a narrow window, the row of play controls at the top of the timeline scrolls sideways too: a faded edge means there's more past it.
 
