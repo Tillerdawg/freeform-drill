@@ -22,10 +22,11 @@ async function why(r: Response): Promise<string> {
  * (`prev`). If the service no longer has it or won't let this browser change it, it's published as a new show.
  * `audio`: the show's recording (its audioId, and `file` to lock it, from lockAudio), stored beside the show only when
  * the service doesn't have that one yet. Returns the id and token to keep, `fresh` when the address (and so the link) is
- * new, and `audioFailed` (why) when the show went up but its recording didn't.
+ * new, and `audioFailed` (why) when the show went up but its recording didn't. `person`: the Turnstile check (src/ui/turnstile.ts),
+ * asked only when a new show goes up, since an update has its edit token.
  */
 export async function publishCloud(locked: string, prev: CloudShow | null, fetcher: typeof fetch = fetch,
-  audio?: { id: string; file: () => Promise<string> }): Promise<CloudShow & { fresh: boolean; audioFailed?: string }> {
+  audio?: { id: string; file: () => Promise<string> }, person?: () => Promise<string | undefined>): Promise<CloudShow & { fresh: boolean; audioFailed?: string }> {
   const body = { body: locked, headers: { 'Content-Type': 'application/json' } };
   const sendAudio = async (c: CloudShow): Promise<CloudShow & { audioFailed?: string }> => {
     if (!audio || c.audioId === audio.id) return c;
@@ -41,7 +42,8 @@ export async function publishCloud(locked: string, prev: CloudShow | null, fetch
     if (r.ok) return { ...withAudio, fresh: false };
     if (r.status !== 404 && r.status !== 403) throw new Error(await why(r)); // gone (cleaned up or removed) or not ours: publish anew
   }
-  const r = await call('/shows', { method: 'POST', ...body }, fetcher);
+  const token = await person?.();
+  const r = await call('/shows', { method: 'POST', ...body, headers: { ...body.headers, ...(token ? { 'X-Turnstile': token } : {}) } }, fetcher);
   if (!r.ok) throw new Error(await why(r));
   const j = await r.json();
   return { ...(await sendAudio({ id: j.id, token: j.token })), fresh: true };

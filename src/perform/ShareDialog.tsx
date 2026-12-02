@@ -10,6 +10,7 @@ import { useDialog } from '../ui/useDialog';
 import { checkRepo, fileNameFor, publishFile, REPO_RE, type GitHubTarget } from '../engine/github';
 import { cloudUrl, publishCloud, publishingMessage, readPublishingCode, unpublishCloud, type CloudShow } from '../engine/cloud';
 import { getPublishing, loadCloud, loadLinks, saveCloud, saveLink, setPublishing } from '../ui/publishing';
+import { personCheck } from '../ui/turnstile';
 
 // The director's GitHub repository and token for one-click publishing, kept only in this browser.
 const GH = 'freeform:github';
@@ -99,7 +100,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
       const s = next();
       // The recording is stored beside the show, and sent only when it's new, so a drill update doesn't send the music again.
       const music = withMusic && audio && s.music ? { id: s.music.audioId, file: () => lockAudio(audio, k) } : undefined;
-      const r = await publishCloud(await lockShow(s, k, music ? audio! : undefined, true), cloud, fetch, music);
+      const r = await publishCloud(await lockShow(s, k, music ? audio! : undefined, true), cloud, fetch, music, () => personCheck());
       const replaced = r.fresh && !!hosted; // a new address: the link they had stops updating
       saveCloud(sid, r); setCloud(r); setField(hostedLink(base, cloudUrl(r.id), k)); saveKey(null); published(s);
       const at = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });

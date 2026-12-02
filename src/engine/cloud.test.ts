@@ -55,6 +55,16 @@ describe('publishing through FreeFORM’s service', () => {
     expect(r).toMatchObject({ fresh: true, audioFailed: 'out of room' });
     expect(r.audioId).toBeUndefined(); // so the next publish tries the music again
   });
+  it('asks for the person check only when a new show goes up', async () => {
+    const svc = fakeService(), sent: (string | null)[] = [];
+    const watch = (async (url: string, init: RequestInit) => { sent.push(new Headers(init.headers).get('X-Turnstile')); return svc.fetcher(url, init); }) as unknown as typeof fetch;
+    let asked = 0;
+    const person = async () => { asked++; return 'tok'; };
+    const c = await publishCloud('v1', null, watch, undefined, person);
+    await publishCloud('v2', c, watch, undefined, person);
+    expect(asked).toBe(1);
+    expect(sent).toEqual(['tok', null]);
+  });
   it('removes a show, and says why when the service turns something down', async () => {
     const svc = fakeService();
     const c = await publishCloud('v', null, svc.fetcher);

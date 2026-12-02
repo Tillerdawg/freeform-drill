@@ -2,6 +2,7 @@
 // No account and no email address on show; the sender's email is optional, for a reply.
 import { useState } from 'react';
 import { useDialog } from './useDialog';
+import { personCheck } from './turnstile';
 
 export const FEEDBACK_API = 'https://api.freeformdrill.org/feedback';
 export const ISSUES = 'https://github.com/Tillerdawg/freeform-drill/issues/new/choose';
@@ -17,8 +18,9 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
   const send = async () => {
     setState('sending'); setError('');
     try {
+      const turnstile = await personCheck(); // that a person is sending it (off until the site key is set)
       const res = await fetch(FEEDBACK_API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind, message, name, email, page: 'editor', lang: 'en', website: '' }) });
+        body: JSON.stringify({ kind, message, name, email, page: 'editor', lang: 'en', website: '', ...(turnstile ? { turnstile } : {}) }) });
       const r = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(r.error || `The message couldn't be sent (${res.status}).`);
       setState('sent');
