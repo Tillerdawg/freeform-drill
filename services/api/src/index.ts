@@ -5,7 +5,8 @@
 //  - /shows: Publish to phones. A director's browser uploads a show file it has already encrypted (the key is only in the
 //    link it gives performers), and phones download it. Its recording, encrypted the same way, is stored beside it
 //    (/shows/<id>/audio), so an update to the drill doesn't send the music again. The service can't read either.
-// Guardrails: only the site may send (CORS and Origin), per-visitor limits a minute, size caps, only locked show files,
+// Guardrails: only the site may send (CORS and Origin), a Turnstile check that a person sent a new show or a message
+// (once TURNSTILE_SECRET is set), per-visitor limits a minute, size caps, only locked show files,
 // an edit token (hashed) to update or remove a show, and a daily cleanup of shows unused for six months.
 import { EmailMessage } from 'cloudflare:email';
 import { ackEmail, checkFeedback, feedbackEmail, mimeMessage, ORIGINS } from './feedback';
@@ -26,6 +27,7 @@ interface Env {
   SHOWS: KV;
   FEEDBACK_TO: string;
   RESEND_API_KEY?: string; // a sending-only Resend key for freeformdrill.org; without it, feedback goes the old way and nobody gets a note back
+  TURNSTILE_SECRET?: string; // Cloudflare Turnstile's secret: with it, a new publish and feedback need a token showing a person sent them
 }
 
 const INBOX = 'feedback@freeformdrill.org';
@@ -36,10 +38,23 @@ async function resend(key: string, idem: string, email: Record<string, unknown>)
   });
   if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
 }
+/**
+ * Whether a Turnstile token says a person (not a program) sent this: the Origin header only stops other websites, and any
+ * script can fake it. No secret set: the check is off. Cloudflare's answer is the only proof, so if it can't be asked, no.
+ */
+async function isPerson(env: Env, token: string, ip: string): Promise<boolean> {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (!token) return false;
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, remoteip: ip }) });
+    return ((await r.json()) as { success?: boolean }).success === true;
+  } catch { return false; }
+}
+const NOT_A_PERSON = 'FreeFORM couldn’t check that you’re a person (it does that to stop programs flooding its service). Reload the page and try again.';
 const sha256 = async (t: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 interface Meta { hash: string; updated: number; size: number }
 
-const SITE_ONLY = (origin: string) => ({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400', Vary: 'Origin' });
+const SITE_ONLY = (origin: string) => ({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Turnstile', 'Access-Control-Max-Age': '86400', Vary: 'Origin' });
 const json = (body: unknown, status: number, headers: Record<string, string>) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
 const showUrl = (req: Request, id: string) => `https://${new URL(req.url).host}/shows/${id}`; // phones need https
 
@@ -79,6 +94,8 @@ export default {
     try { body = JSON.parse(raw); } catch { return json({ error: 'Nothing was sent.' }, 400, cors); }
     const r = checkFeedback(body);
     if (!r.ok) return r.quiet ? json({ ok: true }, 200, cors) : json({ error: r.error }, 400, cors);
+    const token = (body as { turnstile?: unknown }).turnstile;
+    if (!(await isPerson(env, typeof token === 'string' ? token : '', ip))) return json({ error: NOT_A_PERSON }, 403, cors);
     const { subject, text } = feedbackEmail(r.feedback), id = crypto.randomUUID(), replyTo = r.feedback.email || undefined;
     // To Jason: through Resend, from form@ and to feedback@, so it arrives the way any other mail to feedback@ does
     // (Gmail then answers from feedback@ on its own). If Resend can't take it, Email Routing's free sending to FEEDBACK_TO.
@@ -174,6 +191,8 @@ async function shows(req: Request, env: Env, id: string | undefined, audio: bool
     hash = o.hash;
   } else {
     if (id) return json({ error: 'Not allowed.' }, 405, cors);
+    // A new show takes room on the service, so only a person may add one (an update needs the edit token instead).
+    if (!(await isPerson(env, req.headers.get('X-Turnstile') ?? '', ip))) return json({ error: NOT_A_PERSON }, 403, cors);
     showId = newId(); token = newToken(); hash = await hashToken(token);
   }
   try {

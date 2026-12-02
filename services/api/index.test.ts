@@ -135,6 +135,41 @@ describe('published shows', () => {
   });
 });
 
+describe('the person check (Turnstile)', () => {
+  const checked: string[] = [];
+  const turnstile = () => vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (!String(url).includes('siteverify')) return new Response('{}');
+    const token = new URLSearchParams(String(init.body)).get('response') ?? '';
+    checked.push(token);
+    return new Response(JSON.stringify({ success: token === 'good' }));
+  });
+  const withSecret = () => { const f = fakeEnv(); return { ...f, env: { ...f.env, TURNSTILE_SECRET: 's3cret' } }; };
+
+  it('is off until the secret is set', async () => {
+    expect((await call(fakeEnv().env, '/shows', { method: 'POST', body: locked() })).status).toBe(201);
+  });
+  it('lets only a person publish a new show; updates need the edit token instead', async () => {
+    turnstile();
+    const { env } = withSecret();
+    expect((await call(env, '/shows', { method: 'POST', body: locked() })).status).toBe(403);
+    expect((await call(env, '/shows', { method: 'POST', body: locked(), headers: { 'X-Turnstile': 'bad' } })).status).toBe(403);
+    const r = await call(env, '/shows', { method: 'POST', body: locked(), headers: { 'X-Turnstile': 'good' } });
+    expect(r.status).toBe(201);
+    const { id, token } = await r.json() as { id: string; token: string };
+    expect((await call(env, `/shows/${id}`, { method: 'PUT', body: locked(), headers: { Authorization: `Bearer ${token}` } })).status).toBe(200);
+    expect((await call(env, '/shows', { method: 'OPTIONS' })).headers.get('Access-Control-Allow-Headers')).toContain('X-Turnstile');
+  });
+  it('sends a message only from a person', async () => {
+    turnstile();
+    const { env, sent } = withSecret();
+    const msg = (extra = {}) => JSON.stringify({ message: 'Hello', ...extra });
+    expect((await call(env, '/feedback', { method: 'POST', body: msg() })).status).toBe(403);
+    expect((await call(env, '/feedback', { method: 'POST', body: msg({ turnstile: 'good' }) })).status).toBe(200);
+    expect(sent).toHaveLength(1);
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('feedback', () => {
   it('emails Jason a message from the site, and nothing from elsewhere', async () => {
     const { env, sent } = fakeEnv();
