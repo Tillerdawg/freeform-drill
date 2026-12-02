@@ -13,6 +13,8 @@ const KIND: Record<IssueKind, [string, string]> = {
  * Every problem in the show, in show order: click one to go to its count with its performers selected. Floats over the
  * field (so opening it can't resize the field) and isn't a dialog, so keyboard shortcuts keep working while it's open.
  * Warnings that are fine as written can be checked off and dismissed (saved with the show), and brought back the same way.
+ * Once one is picked, the panel shrinks to just that warning, with Previous and Next, so it covers little of the field
+ * while it's being fixed; Show list brings the list back, and so does fixing it (it leaves the list).
  */
 export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClose, checking }: {
   show: Show; setShow: (f: (s: Show) => Show) => void; issues: Issue[]; all: Issue[]; dismissed: Issue[]; onGo: (x: Issue) => void; onClose: () => void;
@@ -20,6 +22,7 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClo
 }) {
   const [viewDismissed, setViewDismissed] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [at, setAt] = useState<string | null>(null); // the warning gone to: the panel shows only it
   const showingDismissed = viewDismissed && dismissed.length > 0;
   const list = showingDismissed ? dismissed : issues;
   const keys = list.map((x) => issueKey(show, x));
@@ -34,6 +37,8 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClo
   };
   const where = (x: Issue) => x.kind === 'letters' ? 'Sections' : x.kind === 'unwritten' ? `After set ${show.sets[x.set].name}`
     : x.set && x.kind !== 'missing' ? `${show.sets[x.set - 1].name} → ${show.sets[x.set].name}` : `Set ${show.sets[x.set].name}`;
+  const here = at ? keys.indexOf(at) : -1;
+  const go = (k: number) => { setAt(keys[k]); onGo(list[k]); };
   const tab = (on: boolean) => ({ flex: 1, border: 'none', borderBottom: `2px solid ${on ? 'var(--gold)' : 'transparent'}`, background: 'none', color: 'var(--text)', borderRadius: 0, fontWeight: on ? 700 : 400, padding: '6px 4px' }); // a tab, not a toggle: not the gold pressed style, which made it dark on dark
   return (
     <section aria-label="Review" style={{ position: 'absolute', top: 8, right: 8, width: 360, maxWidth: 'calc(100% - 16px)', maxHeight: 'calc(100% - 16px)', zIndex: 5,
@@ -42,6 +47,20 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClo
         <strong style={{ flex: 1 }}>Review · {issues.length ? `${issues.length} to check` : 'all clear'}</strong>
         <button onClick={onClose} aria-label="Close Review">Close</button>
       </div>
+      {here >= 0 ? (
+        <div style={{ padding: '6px 10px', display: 'grid', gap: 6 }}>
+          <div>
+            <span style={{ color: KIND[list[here].kind][1], fontWeight: 700 }}>{KIND[list[here].kind][0]}</span> <span style={{ opacity: 0.8 }}>· {where(list[here])}</span>
+            <div>{list[here].text}</div>
+          </div>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <button disabled={here === 0} onClick={() => go(here - 1)}>‹ Previous</button>
+            <span style={{ flex: 1, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>{here + 1} of {list.length}</span>
+            <button disabled={here === list.length - 1} onClick={() => go(here + 1)}>Next ›</button>
+          </div>
+          <button onClick={() => setAt(null)}>Show list</button>
+        </div>
+      ) : <>
       <label style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderBottom: '1px solid var(--line)' }}>
         <span style={{ flex: 1 }}>Step size limit: warn above a</span>
         <NumberField aria-label="Step size limit, as N-to-5" min={MIN_STEP_LIMIT} max={MAX_STEP_LIMIT} step={0.5} value={show.stepLimit ?? STEP_LIMIT} style={{ width: 52, flex: 'none' }}
@@ -73,7 +92,7 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClo
             <li key={keys[k]} style={{ display: 'flex', gap: 4, alignItems: 'stretch', margin: '2px 0', background: 'var(--surface)' }}>
               <input type="checkbox" checked={picked.has(keys[k])} onChange={() => toggle(keys[k])} style={{ margin: '6px 2px 6px 8px' }}
                 aria-label={`Select: ${KIND[x.kind][0]}, ${where(x)}, ${x.text}`} />
-              <button onClick={() => onGo(x)} style={{ display: 'block', flex: 1, textAlign: 'left', padding: '4px 6px', border: 'none', background: 'none', opacity: showingDismissed ? 0.75 : 1 }}>
+              <button onClick={() => go(k)} style={{ display: 'block', flex: 1, textAlign: 'left', padding: '4px 6px', border: 'none', background: 'none', opacity: showingDismissed ? 0.75 : 1 }}>
                 <span style={{ color: KIND[x.kind][1], fontWeight: 700 }}>{KIND[x.kind][0]}</span> <span style={{ opacity: 0.8 }}>· {where(x)}</span>
                 <div>{x.text}</div>
               </button>
@@ -81,6 +100,7 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClo
           ))}
         </ul>
       ) : <p style={{ margin: 0, padding: 10 }}>{checking ? 'Checking the show…' : dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : 'Nothing to fix: no steps over the limit, nobody too close, every imported path still fits, every performer has a spot in every set, and every count is written.'}</p>}
+      </>}
     </section>
   );
 }

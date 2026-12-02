@@ -358,7 +358,9 @@ The warnings on the timeline cover one move at a time. **Review**, in the top ba
 - **Not written**: counts in your **Movements** that don't have sets yet.
 - **Same letter**: two sections that share a letter (only in a show from an older file, since FreeFORM won't let you make them), so their labels clash.
 
-Click an item to go there: the playhead moves to that set or count, the performers are selected, and a note at the bottom of the field says what's wrong. The list stays open while you fix things and updates as you go (while you drag, it waits until you let go, so a big band drags smoothly), and it says "Nothing to fix" when none of those problems are left. That covers only the checks above (and leaves out anything you dismissed), so still watch the show through before you send it. **Close** puts it away.
+Click an item to go there: the playhead moves to that set or count, the performers are selected, and a note at the bottom of the field says what's wrong. The panel then shrinks to just that warning, so it covers less of the field while you fix it. **Previous** and **Next** go through the others, and **Show list** brings the whole list back. Fix the problem and it leaves the list, and the panel shows the list again. The list updates as you go (while you drag, it waits until you let go, so a big band drags smoothly), and it says "Nothing to fix" when none of those problems are left. That covers only the checks above (and leaves out anything you dismissed), so still watch the show through before you send it. **Close** puts it away.
+
+![One warning, with Previous and Next](img/review-one.png)
 
 **Practice first.** **Help**, then **Try the practice show**, opens the sample show with three problems left in: two trumpets who cut through the line and pass too close in the move to set 3, a move into set 4 that's too fast for its 8 counts, and counts in the Opener with no sets yet. Each set's notes say what's wrong and how to fix it. Open **Review**, fix all three, and watch it say "Nothing to fix." It opens as a show of its own, so yours stays under **My shows…**. (The plain sample show is finished, so Review has nothing to say about it.)
 
