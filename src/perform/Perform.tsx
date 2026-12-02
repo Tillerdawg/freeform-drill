@@ -16,7 +16,7 @@ import { usePlayback } from '../ui/usePlayback';
 import { audioTime, clickAt, clickWanted, setClickWanted, wakeClick } from '../ui/click';
 import { COUNT_IN, countInBeat } from './countIn';
 import { synced } from '../engine/music';
-import { deleteAudio, getAudio, putAudio } from '../ui/audioStore';
+import { getAudio, putAudio } from '../ui/audioStore';
 import { IconNext, IconPause, IconPlay, IconPrev } from '../ui/icons';
 import { nearest, yardLabel } from './neighbors';
 import { panCenter, pinchZoom, ZOOM_MAX } from './gestures';
@@ -27,7 +27,7 @@ import { statusParts, type Check } from './status';
 import { lang, setLang, tr } from '../i18n';
 import { NumberField } from '../ui/NumberField';
 import { useDialog } from '../ui/useDialog';
-import { loadShow, readAutosave } from '../ui/showStore';
+import { loadShow, readAutosave, sweepFiles } from '../ui/showStore';
 import { addShow, readLibrary, removeShow, STAFF, type Library, type Saved } from './library';
 
 /** "3:42 PM" today, "Nov 5" before that. */
@@ -84,17 +84,13 @@ export function Perform() {
   const [notice, setNotice] = useState('');
   const [audioVer, setAudioVer] = useState(0); // bumped when a recording arrives, to (re)load it
   // The show's recording from a hosted file goes in this phone's storage (too big for localStorage), under the show's audio id.
-  const keepAudio = async (show: Show, audio: Blob | undefined, prev: Show | undefined) => {
+  const keepAudio = async (show: Show, audio: Blob | undefined) => {
     if (!audio || !show.music) return;
     if (await putAudio(show.music.audioId, audio)) { setAudioVer((v) => v + 1); setMusicUnsaved(false); } else setMusicUnsaved(true);
-    const old = prev?.music?.audioId;
-    if (old && old !== show.music.audioId) deleteAudio(old);
   };
-  // A recording no show on the phone uses any more goes too.
-  const dropAudio = (gone: Saved | undefined, l: Library) => {
-    const id = gone?.show.music?.audioId;
-    if (id && !l.shows.some((s) => s.show.music?.audioId === id)) deleteAudio(id);
-  };
+  // Recordings nothing uses any more are cleared by the editor's own cleanup, which also checks the editor's shows and
+  // versions: a director testing their own link shares this storage, so the phone never deletes one by itself.
+  useEffect(() => { const t = setTimeout(() => sweepFiles([]), 10_000); return () => clearTimeout(t); }, []);
   // Keep a newly arrived show in the phone's list and open it (the same show again replaces itself; see addShow).
   // An update to a show already here: what changed for this phone's performer is kept with it until they tap Got it.
   const adopt = (show: Show, source: string | undefined, fresh: boolean, audio?: Blob): Changes | null => {
@@ -104,8 +100,7 @@ export function Perform() {
     const changed = found ? mergeChanges(old!.changed, found, show.sets.map((x) => x.id)) : old?.changed;
     const lib = changed ? { ...r.lib, shows: r.lib.shows.map((x, i) => (i === r.lib.current ? { ...x, changed } : x)) } : r.lib;
     setLib(lib); setError('');
-    keepAudio(show, audio, r.replaced?.show);
-    dropAudio(r.dropped, r.lib);
+    keepAudio(show, audio);
     if (fresh) setT(0);
     return found;
   };
@@ -128,7 +123,7 @@ export function Perform() {
         setNotice(!c ? head : c.staff ? `${head} ${c.sets.length ? tr('Changed: {list}.', { list: setList(show, c) }) : tr('No sets changed.')}`
           : `${head} ${c.sets.length ? tr('Your part changed in {list}. See My dots.', { list: setList(show, c) }) : tr('Nothing changed for you.')}`);
       }
-      else keepAudio(show, audio, saved.show); // same show; the recording may be new (added to the file later)
+      else keepAudio(show, audio); // same show; the recording may be new (added to the file later)
       markChecked(saved.source!);
       setCheck(null);
     }).catch(() => { if (libRef.current.shows[libRef.current.current]?.source === saved.source) setCheck(navigator.onLine ? 'failed' : 'offline'); });
@@ -149,7 +144,7 @@ export function Perform() {
   const [adding, setAdding] = useState(false); // the paste-a-link / scan panel, to add another show
   const remove = (i: number) => {
     const l = removeShow(libRef.current, i);
-    setLib(l); dropAudio(libRef.current.shows[i], l); setT(0); setPlaying(false);
+    setLib(l); setT(0); setPlaying(false);
   };
 
   // Opening a link: a share link carries the show; a hosted link (#load=) says where to download it.
