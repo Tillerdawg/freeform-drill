@@ -178,27 +178,37 @@ export function Timeline({ show, checked = show, setShow, t, setT, playing, setP
         <label title="A click on every count while playing at the tempo, higher where a set lands (with the recording, the music is the click)">
           <input type="checkbox" checked={click.on} onChange={(e) => click.set(e.target.checked)} /> Click
         </label>
+        {show.sets.length > 1 && (() => {
+          // The range and Loop in one menu, before Music and Movements (set up once): in a narrow window (an iPad) they were
+          // the part of this row that scrolled out of sight. Its label says what will play.
+          const name = (id: string | null, fallback: string) => show.sets.find((x) => x.id === id)?.name ?? fallback;
+          const ranged = !!(range.from || range.to);
+          const label = `${ranged ? `Play ${name(range.from, show.sets[0].name)}–${name(range.to, show.sets.at(-1)!.name)}` : 'Play all'}${range.loop ? ', loop' : ''}`;
+          return (
+            <Menu label={label} title="Play a range of sets, and loop it" pressed={ranged || range.loop}>
+              {() => <>
+                <label>
+                  Play set{' '}
+                  <select aria-label="Play from set" value={range.from ?? ''} onChange={(e) => setRange({ ...range, from: e.target.value || null })}>
+                    <option value="">{show.sets[0].name} (start)</option>
+                    {show.sets.slice(1).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
+                </label>
+                <label>
+                  to{' '}
+                  <select aria-label="Play to set" value={range.to ?? ''} onChange={(e) => setRange({ ...range, to: e.target.value || null })}>
+                    <option value="">{show.sets.at(-1)!.name} (end)</option>
+                    {show.sets.slice(0, -1).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
+                </label>
+                <label><input type="checkbox" checked={range.loop} onChange={(e) => setRange({ ...range, loop: e.target.checked })} /> Loop</label>
+                <button disabled={!ranged && !range.loop} onClick={() => setRange({ from: null, to: null, loop: false })}>Whole show</button>
+              </>}
+            </Menu>
+          );
+        })()}
         {music}
         <Movements show={show} setShow={setShow} />
-        {show.sets.length > 1 && (
-          <>
-            <label>
-              Play set{' '}
-              <select aria-label="Play from set" value={range.from ?? ''} onChange={(e) => setRange({ ...range, from: e.target.value || null })}>
-                <option value="">{show.sets[0].name} (start)</option>
-                {show.sets.slice(1).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-            </label>
-            <label>
-              to{' '}
-              <select aria-label="Play to set" value={range.to ?? ''} onChange={(e) => setRange({ ...range, to: e.target.value || null })}>
-                <option value="">{show.sets.at(-1)!.name} (end)</option>
-                {show.sets.slice(0, -1).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-            </label>
-            <label><input type="checkbox" checked={range.loop} onChange={(e) => setRange({ ...range, loop: e.target.checked })} /> Loop</label>
-          </>
-        )}
         </div>
         {/* Just the count: which set you're on shows on the timeline itself. The full position is in the tooltip. */}
         <span title={`${status}. Count ${Math.floor(t)} of ${total}`} style={{ flex: 'none', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }} aria-label={`Count ${Math.floor(t)} of ${total}`}>{Math.floor(t)} / {total}</span>

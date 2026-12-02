@@ -396,7 +396,7 @@ The play controls are at the left end of the timeline: back to the start, back o
 - Play starts where you are and goes forward. Pick a set, then press Play (or Space).
 - **Tempo** is the show's opening tempo. It's saved with the show, and phones start there too. A set can change it, starting with the move into that set (its **Tempo** in the sidebar; see [Sets, counts, and the timeline](#sets-counts-and-the-timeline)), and playback, the click, videos, and phones all follow the changes. The **Tempo** box only sets the opening tempo: sets that change it play as written.
 - Check **Click** for a metronome: a click on every count, and a higher click where each set lands. It plays only at the tempos; when playback follows your recording, the music is the click (and sets the pace, so tempo changes in the sets don't apply).
-- **Play set … to …** limits playback to a range of sets. Check **Loop** to repeat it.
+- **Play all** opens a menu to limit playback to a range of sets (**Play set … to …**) and to check **Loop** to repeat it. Its button then says what will play, like **Play 2–5, loop**. **Whole show** goes back to playing everything.
 - The left and right arrow keys step one count at a time (when no one is selected).
 
 ## Add your music

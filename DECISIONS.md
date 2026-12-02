@@ -828,3 +828,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** Clicking "F1 and P1 0.5 steps apart on count 7.5" in **Review** went to count 7.5, but the sidebar said **Ct 7 of 16**, so the two disagreed about where you were.
 - **Other options:** send Review to the whole count (the pair isn't at its closest there); always show quarters (during playback the count would flicker through 7.25, 7.5, 7.75).
 - **Decision:** The sidebar (and the timeline's spoken status) shows a quarter count when the playhead stopped exactly on one, like **Ct 7.5**, and whole counts otherwise, so playback still reads 7, 8, 9. The rest of ChatGPT's point, a smaller Review panel that covers less of the field, is still open.
+
+## 2026-12-02 17:03 EST: Play range and Loop move into one menu on the timeline
+- **Who:** Found in both reviews (2026-12-02); Jason asked for the fix. The design is Claude's (*Jason can veto*).
+- **Context:** The timeline's top row has fixed height and scrolls sideways when it's too long. On an iPad, and in windows from about 820 to 1280 wide, **Play set**, **to**, and **Loop** were past the faded edge, so a director could easily miss that a range or a loop existed.
+- **Other options:** let the row wrap (its height would change, and the field would flash as it resizes); shorten other labels until it fits (it still wouldn't on an upright iPad); a separate **Play range…** dialog (more clicks for something used all the time).
+- **Decision:** One menu right after **Click**, labeled with what will play: **Play all**, or **Play 2–5**, plus **, loop** when it loops. Inside are **Play set … to …**, **Loop**, and **Whole show** to go back. It sits before **Music** and **Movements**, which are set up once, so at 820 wide, on an iPad on its side, and at 1280 wide it's in full view (checked in Chrome at all three). The guide and the screenshots that show the timeline are updated.
