@@ -2,7 +2,7 @@
 // feedback, so no one can fill FreeFORM's service or flood inboxes from a script. Used by the editor and the front pages.
 // The site key is public. Empty: no check, and the service doesn't ask for one until its TURNSTILE_SECRET is set.
 
-export const TURNSTILE_SITE_KEY = '';
+export const TURNSTILE_SITE_KEY = '0x4AAAAAAGdM-NHlWNKFN-OC';
 
 interface Turnstile {
   render(el: HTMLElement, o: Record<string, unknown>): string;
