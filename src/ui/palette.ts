@@ -12,6 +12,7 @@ export const PALETTE = {
   line: '#33443a', // dividers and quiet borders
   'line-strong': '#44594a', // button, field and dialog borders
   muted: '#6b8270', // hover borders, empty swatches
+  hint: '#94a89a', // placeholder text in boxes (a value carried on from before, "e.g. 1–4"): dimmer than text, still 4.5:1 on every panel
   green: '#3d6b4a', // primary buttons
   'green-line': '#7cc08b', // primary button border, "done" messages
   text: '#e9f0ea',
@@ -47,6 +48,7 @@ export const LIGHT: Record<PaletteName, string> = {
   line: '#bfcdc3',
   'line-strong': '#8ea596',
   muted: '#5f7564',
+  hint: '#506555',
   green: '#c4e3cc',
   'green-line': '#2a6e3b',
   text: '#14201a',

@@ -22,7 +22,7 @@ describe.each([['app/index.html', app], ['index.html (the front page)', front], 
     const lum = (h: string) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
     const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
     for (const P of [PALETTE, LIGHT]) { // the panels, in both modes
-      for (const bg of [P.bg, P['bg-deep'], P.surface, P['surface-2']]) for (const fg of [P.text, P.gold, P.warn, P.danger, P.blue, P['green-line']]) expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+      for (const bg of [P.bg, P['bg-deep'], P.surface, P['surface-2']]) for (const fg of [P.text, P.hint, P.gold, P.warn, P.danger, P.blue, P['green-line']]) expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
       expect(ratio(P.text, P.green)).toBeGreaterThanOrEqual(4.5); // primary buttons
       expect(ratio(P['on-gold'], P['gold-fill'])).toBeGreaterThanOrEqual(4.5); // pressed toggles
       expect(ratio(P.gold, P['bg-deep'])).toBeGreaterThanOrEqual(3); // a pressed toggle's edge against the page
