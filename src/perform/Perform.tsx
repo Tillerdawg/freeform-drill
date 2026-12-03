@@ -356,6 +356,12 @@ export function Perform() {
   useEffect(() => { addEventListener('resize', checkMore); return () => removeEventListener('resize', checkMore); }, []);
   const { to, count } = show ? locate(show, t) : { to: 0, count: 0 };
   const cur = onSet >= 0 ? onSet : to;
+  // My dots' row of set buttons: keep the set shown in the middle, so Next set never leaves it off the edge of a long show.
+  const cardStrip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const e = cardStrip.current, b = e?.children[cur] as HTMLElement | undefined;
+    if (e && b) e.scrollLeft = b.offsetLeft - e.offsetLeft - (e.clientWidth - b.offsetWidth) / 2;
+  }, [cur, pane]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = onSet >= 0 ? onSet + 1 : to; // the set I'm heading to
   const hasNext = !!show && next < show.sets.length && (onSet < 0 || onSet + 1 < show.sets.length);
 
@@ -515,20 +521,17 @@ export function Perform() {
   </>;
   const go = (i: number) => { setPlaying(false); setT(starts[i]); };
   const card = rows.find((x) => x.index === cur) ?? rows[0];
-  // My dots, one set at a time (Jason, 2026-11-21): the sets as buttons, then the set's card with its own picker, and
-  // Previous set and Next set pinned to the bottom so they never move with how much the card says.
+  // My dots, one set at a time (Jason, 2026-11-21): the sets as buttons (the one shown kept in the middle of the row),
+  // then the set's card, and Previous set and Next set pinned to the bottom so they never move with how much the card says.
   const dotCard = card && <div className="perform-cardview">
-    {show.sets.length > 1 && <div className="perform-sets perform-card-sets" role="group" aria-label={tr('Go to set')}>
+    {show.sets.length > 1 && <div ref={cardStrip} className="perform-sets perform-card-sets" role="group" aria-label={tr('Go to set')}>
       {show.sets.map((x, i) => <button key={x.id} aria-pressed={i === cur} onClick={() => go(i)}>{x.name}</button>)}
     </div>}
     <div className="dot-row dot-card" data-changed={changedAt.has(show.sets[card.index].id) || undefined}>
       <span className="dot-head">
-        {/* Set N ▾: a picture of a button with the phone's own picker over it, so the list is just the set names. */}
-        <span className="set-picker"><span aria-hidden="true">{tr('Set {name}', { name: card.set })}</span>
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-          <select aria-label={tr('Set')} value={cur} onChange={(e) => go(Number(e.target.value))}>
-            {show.sets.map((x, i) => <option key={x.id} value={i}>{x.name}</option>)}
-          </select></span>
+        {/* Just the set's name: the set buttons above and Previous / Next below already change sets (a third way, a picker
+            here, was one too many: 2026-12-02). */}
+        <strong className="set-name">{tr('Set {name}', { name: card.set })}</strong>
         <span>{[card.counts != null ? tr('{n} counts', { n: card.counts }) : '', card.measures ? tr('m. {m}', { m: card.measures }) : ''].filter(Boolean).join(', ')}</span>
       </span>
       {dotRest(card)}

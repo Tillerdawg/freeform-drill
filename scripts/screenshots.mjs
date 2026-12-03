@@ -606,8 +606,8 @@ shot('phone', async () => {
   await page.waitForTimeout(200);
   await save(page, 'phone-who');
   await page.keyboard.press('Enter');
-  // Upright: My dots, one set at a time, on set 2 (picked from the Set picker on the card).
-  await page.getByRole('combobox', { name: 'Set', exact: true }).selectOption({ label: '2' });
+  // Upright: My dots, one set at a time, on set 2 (its button in the row of sets).
+  await page.locator('.perform-card-sets button', { hasText: /^2$/ }).click();
   await page.waitForTimeout(400);
   await save(page, 'phone');
   // All sets: the whole list, like the printed dot sheet.
