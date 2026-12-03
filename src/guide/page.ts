@@ -71,12 +71,13 @@ document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : win
   :root { ${vars(PALETTE)} }
   :root[data-theme=light] { ${vars(LIGHT)} }
   body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 system-ui, sans-serif; }
-  header { position: sticky; top: 0; background: var(--bg-deep); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; align-items: center; gap: 16px; }
-  header .start { margin-left: auto; display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px; padding: 8px 18px; font-size: 16px; line-height: 1.2; border: 1px solid var(--gold-fill); border-radius: 8px; /* the same size as the front page's */ background: var(--gold-fill); color: var(--on-gold); font-weight: 600; text-decoration: none; white-space: nowrap; }
-  header .start-phone { display: none; margin-left: auto; font-size: 14px; text-align: right; }
+  header { position: sticky; top: 0; background: var(--bg-deep); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; align-items: center; gap: 16px; }
+  header .start { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px; padding: 8px 18px; font-size: 16px; line-height: 1.2; border: 1px solid var(--gold-fill); border-radius: 8px; /* the same size as the front page's */ background: var(--gold-fill); color: var(--on-gold); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  header .start-phone { display: none; font-size: 14px; text-align: right; }
   @media (pointer: coarse) and (max-width: 499px), (pointer: coarse) and (max-height: 499px) { header .start { display: none; } header .start-phone { display: block; } } /* = isPhone() in src/perform/device.ts */
   header .start:focus-visible, header .theme:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   header .theme { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); cursor: pointer; padding: 0; }
+  header .logo { margin-right: auto; } /* everything after the logo sits at the right, as on the front page; the same 8 px padding keeps the buttons in the same place */
   header .logo img { height: 28px; width: auto; display: block; border: 0; border-radius: 0; }
   :root[data-theme=light] .dark-only, :root:not([data-theme=light]) .light-only { display: none !important; }
   main { max-width: 820px; margin: 0 auto; padding: 8px 16px 64px; }

@@ -936,3 +936,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** The guide's header button was 52 px tall in 17 px type; the front page's is 44 px in 16 px type. The sun/moon buttons were already the same (44 × 44).
 - **Other options:** make the front page's taller (44 px is already the touch-target size the rest of the site uses).
 - **Decision:** The guide's button now uses the front page's size: 44 px tall, 16 px type, the same padding and border, so they're 44 px tall on both pages (192 px wide in English).
+
+## 2026-12-03 13:10 EST: The guide's header buttons sit exactly where the front page's do
+- **Who:** Jason asked for it (2026-12-03), so the buttons don't jump when you go between the front page and the guide. The students' page fix is Claude's (*Jason can veto*).
+- **Context:** The guide's header had 10 px of padding to the front page's 8 px, so its buttons sat 2 px lower and the header was 4 px taller. On the students' page (built from the same code), the sun/moon button sat next to the logo instead of at the right.
+- **Other options:** move the front page's buttons down to match the guide (the front page is where most people start).
+- **Decision:** The guide's header uses the front page's 8 px padding, so both headers are 61 px tall and **Start writing a show** and the sun/moon button are in the same spot to the pixel (checked at 1400 and 900 px wide). Everything after the logo now sits at the right, so the students' page's **Español** link and sun/moon button are at the right too.
