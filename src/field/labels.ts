@@ -1,5 +1,9 @@
 // Readable dot labels: each label takes the first side (above, below, right, left, then the diagonals) where it covers no other dot
 // and no label already placed; if every side is taken it's hidden (zooming in spreads the dots and brings it back).
+// A dot on a curve (an arc, a circle, the bend of an S) tries only the outer half: the side facing out of the curve,
+// then the sides nearest it. So a whole arc's numbers sit on its outside instead of scattering between neighbors. A
+// number that doesn't fit right beside its dot moves further out, still outside, with a leader line back to it (Jason,
+// 2026-12-02), rather than landing inside the arc by someone else's dot.
 // A side pinned by the drill writer is the only side that label tries; it may cover a dot (a deliberate choice), but
 // never another label, so text stays readable: if it would, it's hidden like any other.
 // With `always` (printed charts, where you can't zoom), nobody's label is dropped: a label that doesn't fit beside its
@@ -48,13 +52,19 @@ export function placeLabels(items: LabelItem[], gap = 2, always = false): (Label
     placed.every((p) => Math.abs(p.x - c.x) >= (p.w + it.w) / 2 || Math.abs(p.y - c.y) >= (p.h + it.h) / 2);
 
   const order = items.map((_, i) => i).sort((a, b) => rank(items[a]) - rank(items[b]) || a - b);
+  const sidesFor = (i: number): Side[] => { const o = outward(items, i); return o ? byNearness(o) : AUTO; };
   const out: (LabelSpot | null)[] = items.map(() => null);
   for (const i of order) {
     const it = items[i];
     if (it.pin === 'hidden') continue;
-    let c: LabelSpot | undefined = it.pin ? [spot(it, it.pin)].find((c) => clearOfLabels(c, it)) : AUTO.map((s) => spot(it, s)).find((c) => clear(c, it, i));
+    const auto = it.pin ? AUTO : sidesFor(i);
+    let c: LabelSpot | undefined = it.pin ? [spot(it, it.pin)].find((c) => clearOfLabels(c, it)) : auto.map((s) => spot(it, s)).find((c) => clear(c, it, i));
+    if (!c && !it.pin && auto !== AUTO) { // on a curve: one label-height further out, still outside, with a leader line
+      const far = auto.map((s) => spot(it, s, it.h)).find((q) => clear(q, it, i)); // (any further crowds out the next form's labels)
+      if (far) c = { ...far, leader: true };
+    }
     if (!c && always) {
-      const sides = it.pin ? [it.pin, ...AUTO.filter((s) => s !== it.pin)] : AUTO;
+      const sides = it.pin ? [it.pin, ...AUTO.filter((s) => s !== it.pin)] : [...auto, ...AUTO.filter((s) => !auto.includes(s))]; // paper: every side, outside first
       c = sides.map((s) => spot(it, s)).find((q) => clear(q, it, i)); // another side, right beside the dot
       for (let k = 1; !c && k <= REACH; k++) {
         const far = sides.map((s) => spot(it, s, k * it.h)).find((q) => clear(q, it, i));
@@ -70,6 +80,35 @@ export function placeLabels(items: LabelItem[], gap = 2, always = false): (Label
 }
 
 const rank = (it: LabelItem) => (it.first ? 0 : it.pin ? 1 : 2);
+
+/** The 8 sides going around, on screen (y down): a side's neighbors in this ring are the sides nearest it. */
+const RING: Side[] = ['right', 'below-right', 'below', 'below-left', 'left', 'above-left', 'above', 'above-right'];
+/** The outer half of the sides around `s`: it first, then the ones nearest it, out to 90° (ties: AUTO's order). */
+const byNearness = (s: Side): Side[] => {
+  const at = RING.indexOf(s), far = (x: Side) => { const d = Math.abs(RING.indexOf(x) - at); return Math.min(d, 8 - d); };
+  return AUTO.filter((x) => far(x) <= 2).sort((a, b) => far(a) - far(b));
+};
+/**
+ * The side facing out of the curve a dot sits on, or null. Its two nearest neighbors (close: within a few label heights)
+ * must run along a line through it: one on each side (the middle of an arc), or both the same way (an arc's end), not
+ * off at an angle like a corner. Then a circle is fitted to it and its nearest few neighbors (one small triple is too
+ * bumpy: spots are rounded to quarter steps), and the label goes away from the center. If those dots don't actually lie
+ * on the circle (two rows, a block), or it's a straight line, a corner, or a dot on its own: null, the usual order.
+ */
+function outward(items: LabelItem[], i: number): Side | null {
+  const p = items[i], reach = 4 * Math.max(p.w, p.h) + 2 * p.r;
+  const near = items.map((q, j) => ({ q, d: Math.hypot(q.x - p.x, q.y - p.y), j })).filter((n) => n.j !== i && n.d > 0 && n.d <= reach)
+    .sort((a, b) => a.d - b.d).slice(0, 6);
+  if (near.length < 2) return null;
+  const [a, b] = [near[0].q, near[1].q];
+  const cos = ((a.x - p.x) * (b.x - p.x) + (a.y - p.y) * (b.y - p.y)) / (near[0].d * near[1].d);
+  if (cos > -0.5 && cos < 0.85) return null; // off at an angle (a corner, a cluster), not along a curve
+  const pts = [p, ...near.map((n) => n.q)], c = fitCircle(pts);
+  if (!c) return null; // straight
+  const R = pts.reduce((s, q) => s + Math.hypot(q.x - c.x, q.y - c.y), 0) / pts.length;
+  if (pts.some((q) => Math.abs(Math.hypot(q.x - c.x, q.y - c.y) - R) > 0.35 * near[0].d)) return null; // not one curve
+  return RING[(Math.round(Math.atan2(p.y - c.y, p.x - c.x) / (Math.PI / 4)) + 8) % 8];
+}
 
 /**
  * Label sides pointing into (or out of) the curve each dot sits on: the circle through the dot and its two nearest

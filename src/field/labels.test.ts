@@ -21,6 +21,20 @@ describe('placeLabels', () => {
     expect(spots.some((s) => s === null)).toBe(true); // too tight for all of them: some wait for zoom
     expect(spots.filter(Boolean).length).toBeGreaterThan(4); // the edges still get labels
   });
+  it('puts a curve\'s numbers on its outside, and leaves straight lines and blocks as they were', () => {
+    // An arc opening downward on screen (its center below it), dots close together: every label goes up and out.
+    const arc = Array.from({ length: 9 }, (_, k) => { const a = Math.PI * (0.2 + 0.075 * k); return dot(200 + 60 * Math.cos(a), 200 - 60 * Math.sin(a)); });
+    const spots = placeLabels(arc);
+    spots.forEach((s, k) => { if (s) expect(Math.hypot(s.x - 200, s.y - 200)).toBeGreaterThan(Math.hypot(arc[k].x - 200, arc[k].y - 200)); });
+    expect(spots.filter(Boolean).length).toBe(9); // too tight beside the dot: further out, still outside
+    expect(spots.some((x) => x?.leader)).toBe(true); // with a leader line back to the dot
+    expect(placeLabels(arc, 2, true).every(Boolean)).toBe(true); // on paper, every one is still there
+    // The same arc opening upward: the labels go below it.
+    const cup = arc.map((d) => ({ ...d, y: 400 - d.y }));
+    placeLabels(cup).forEach((s, k) => { if (s) expect(Math.hypot(s.x - 200, s.y - 200)).toBeGreaterThan(Math.hypot(cup[k].x - 200, cup[k].y - 200)); }); // its center: (200, 200) again
+    // A straight line still labels above, as before.
+    expect(placeLabels([0, 20, 40, 60].map((x) => dot(x, 0))).every((s) => s && s.y < 0)).toBe(true);
+  });
   it('dodges to another side when above is taken', () => {
     const spots = placeLabels([dot(0, 0), dot(0, -12)]); // second dot sits right where the first label would go
     expect(spots[0]!.y).toBeGreaterThan(0); // first moved below
