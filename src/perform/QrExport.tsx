@@ -67,7 +67,7 @@ export function QrExport({ text, title }: { text: string; title: string }) {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
         {canCopy && <button onClick={copy} title="Copy the QR code as a picture, to paste into PowerPoint, Keynote, Google Slides, or an email">Copy picture</button>}
         <button onClick={png} title="Save the QR code as a PNG picture">Save picture</button>
-        <button onClick={svg} title="Save the QR code as an SVG, which stays sharp at any size (for posters and print)" style={{ fontSize: 12 }}>SVG</button>
+        <button onClick={svg} title="Save the QR code as an SVG, which stays sharp at any size (for posters and print)">Save as SVG</button>
       </div>
       <label style={{ display: 'block', textAlign: 'center', margin: '6px 0 0' }}>
         <input type="checkbox" checked={labeled} onChange={(e) => setLabeled(e.target.checked)} />{' '}

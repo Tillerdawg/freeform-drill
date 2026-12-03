@@ -144,6 +144,8 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
           <p style={{ margin: '6px 0 10px', fontSize: 12, opacity: 0.75 }}>
             {url && `${kb} KB link. `}Anyone with the link can view the show.
             {url && !qr && ' Too big for a QR code: use Keep phones up to date instead.'}
+            {/* A long link makes a dense code: fine on a phone held close, hard from the back of a band room. */}
+            {qr && url.length > 1200 && <> This code is packed tight, so it can be hard to scan from across a room. Keep phones up to date makes a short link with a simpler code. <button className="link" onClick={() => setMode('live')}>Switch to it</button></>}
           </p>
           {qr && <div role="img" aria-label="QR code for the share link" style={{ background: FIELD.white, width: 200, margin: '0 auto 10px' }} dangerouslySetInnerHTML={{ __html: qr }} />}
           {qr && <QrExport text={url} title={show.title} />}
