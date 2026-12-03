@@ -36,7 +36,7 @@
       a:focus-visible, .button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
       header.top { border-bottom: 1px solid var(--line); background: var(--bg-deep); }
-      header.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 60px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+      header.top .wrap { max-width: none; padding: 8px 16px; display: flex; align-items: center; gap: 16px; min-height: 60px; flex-wrap: wrap; } /* full width, buttons at the far right, like the guide */
       :root[data-theme=light] .dark-only, :root:not([data-theme=light]) .light-only { display: none !important; }
       header.top nav { margin-left: auto; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 16px; }
       .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border-radius: 8px; border: 1px solid var(--line-strong);

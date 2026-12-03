@@ -924,3 +924,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** The front page and the guide already had light colors and followed the device's setting (the guide only if you'd chosen light in the editor), but there was no way to switch on the page itself.
 - **Other options:** a separate light front page at its own address (two pages to keep in step, and links would land on the wrong one); a written "Light mode" link instead of the icon (doesn't match the editor).
 - **Decision:** The same sun/moon button (the editor's icons) sits at the far right of the header on the front page, its Spanish twin, the guide, and the students' page (it's built from the guide). It saves to the same `freeform:theme` setting the editor uses, so a choice made anywhere carries to the others. Its label says what it will do ("Switch to light mode", "Cambiar a modo claro"). The guide now follows the device's setting too until you choose, like the front page. On phones the front page's **Source code** link is hidden (it's still in the page's own "See the code on GitHub" button), so the button fits on one row with **How-to guide** and **Español**.
+
+## 2026-12-03 11:05 EST: The front page's header buttons sit at the far right
+- **Who:** Jason asked for it (2026-12-03), to match the how-to guide.
+- **Context:** The front page's header was held to the same 1080 px column as the page, so on a wide screen its links and buttons stopped well short of the right edge, while the guide's sit at the far right.
+- **Other options:** keep them in the column (lines up with the text below, but doesn't match the guide or the editor).
+- **Decision:** The header spans the full width with 16 px at each side, like the guide, in English and Spanish. The page below it is unchanged.
