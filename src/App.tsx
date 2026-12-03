@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { openingTempo, tempoMap } from './engine/tempo';
-import { insidePolygon, readout, type FieldSpec, type Point } from './engine/coords';
+import { FIELD_WIDTH, insidePolygon, readout, type FieldSpec, type Point } from './engine/coords';
 import { newlyStraight, reviewShow, splitDismissed, type Issue } from './engine/review';
 import { ReviewPanel } from './ui/Review';
 import { emptyHistory, record, redo, undo } from './engine/history';
@@ -46,7 +46,7 @@ import { RecoverDialog } from './ui/Recover';
 import { decodeShow, fetchHosted, linkHash, SHARE_PREFIX } from './engine/share';
 import { PrintDialog } from './print/Print';
 import { ShareDialog } from './perform/ShareDialog';
-import { PALETTE, useTheme } from './ui/palette';
+import { PALETTE, setTheme, useTheme } from './ui/palette';
 import { ThemeButton } from './ui/ThemeButton';
 import { layoutPref, setLayoutPref } from './ui/layout';
 import { RosterImport } from './ui/RosterImport';
@@ -401,13 +401,24 @@ export function App() {
     return () => { window.removeEventListener('pagehide', leave); document.removeEventListener('visibilitychange', leave); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const fieldKey = JSON.stringify(fieldOf(show));
-  useEffect(() => { const c = canvasRef.current; if (c?.width) setView(fitView(c.width, c.height, fieldOf(showRef.current))); }, [fieldKey]); // a new surface: fit it
+  /**
+   * Fit, then move the field down out from under the zoom box (top right of the field) when there's room above and below
+   * to spare: on an iPad on its side the field fills the width, and the box covered the far yard numbers. With no room to
+   * spare (a wide window) the box is already beside the numbers, and nothing moves.
+   */
+  const fitHere = (c: HTMLCanvasElement, f: FieldSpec) => {
+    const v = fitView(c.width, c.height, f);
+    const drawn = (typeof f === 'string' ? FIELD_WIDTH + 16 : f.d + 4) * v.scale, spare = (c.height - drawn) / 2; // fitView's own margins
+    const box = (coarse() ? 64 : 48) * dpr; // the zoom box's bottom edge, below the field's top
+    return { ...v, oy: v.oy + Math.min(spare, Math.max(0, box - spare)) };
+  };
+  useEffect(() => { const c = canvasRef.current; if (c?.width) setView(fitHere(c, fieldOf(showRef.current))); }, [fieldKey]); // a new surface: fit it
   useEffect(() => {
     const c = canvasRef.current!;
     const ro = new ResizeObserver(() => {
       c.width = c.clientWidth * dpr;
       c.height = c.clientHeight * dpr;
-      setView(fitView(c.width, c.height, fieldOf(showRef.current)));
+      setView(fitHere(c, fieldOf(showRef.current)));
     });
     ro.observe(c);
     return () => ro.disconnect();
@@ -652,7 +663,7 @@ export function App() {
     return () => c.removeEventListener('wheel', onWheel);
   }, [dpr]);
 
-  const fit = () => { const c = canvasRef.current!; setView(fitView(c.width, c.height, fieldOf(show))); };
+  const fit = () => { const c = canvasRef.current!; setView(fitHere(c, fieldOf(show))); };
   // Zoom as a percent of Fit: 100% shows the whole field.
   const zoomPct = view && canvasRef.current?.width ? Math.round((100 * view.scale) / fitView(canvasRef.current.width, canvasRef.current.height, fieldOf(show)).scale) : 100;
   /** Zoom around the middle of the field's window, within the wheel's limits. */
@@ -1209,7 +1220,7 @@ export function App() {
       {/* Fixed height, no wrapping: nothing up here may resize the field (a canvas resize clears it, which flashes). */}
       <header style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
       {/* The logo, a hint, and the theme button; the hint gives up space first. */}
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '0 12px', height: coarse() ? 56 : 40, flexShrink: 0, whiteSpace: 'nowrap', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
+      <div className="topbar" style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '0 12px', height: coarse() ? 56 : 40, flexShrink: 0, whiteSpace: 'nowrap', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
         {/* The small logo; just the curve when the window is narrow. */}
         <span className="tb-long-sm" style={{ flex: 'none', display: 'flex' }}>
           <picture><source media="(max-width: 1000px)" srcSet={theme === 'light' ? '../mark-light.svg' : '../mark.svg'} />
@@ -1293,10 +1304,12 @@ export function App() {
                 title={`The ${show.surface ? 'floor' : 'field'}'s look while you write. Printed charts are always black on white.`}>
                 {/* A court or a custom floor isn't green: it switches between its floor color and white. */}
                 {show.surface ? (whiteField ? 'Colored floor' : 'White floor') : (whiteField ? 'Green field' : 'White field')}</button>
+              {/* On a narrow touch screen the sun/moon button leaves the top bar to make room, and lives here (index.html). */}
+              <button className="topbar-narrow-only" onClick={() => { close(); setTheme(theme === 'light' ? 'dark' : 'light'); }}>{theme === 'light' ? 'Dark mode' : 'Light mode'}</button>
             </div>
           )}</Menu>
         </span>
-        <span style={{ flex: 'none' }}><ThemeButton /></span>
+        <span className="topbar-wide-only" style={{ flex: 'none' }}><ThemeButton /></span>
       </div>
       <Toolbar openAdd={openAdd} t={t} setT={(x) => { setPlaying(false); setT(x); }} selectedProp={selectedProp} setSelectedProp={setSelectedProp}
         selectedMark={selectedMark} setSelectedMark={setSelectedMark} showSidebar={() => setSideChoice(true)} openTrace={() => { setSideChoice(true); setTraceAsk((n) => n + 1); }} show={show} setShow={setShow} onSet={onSet} selected={selected} setSelected={setSelected} tool={tool} setTool={setTool}
