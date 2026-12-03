@@ -43,7 +43,7 @@ export function placeLabels(items: LabelItem[], gap = 2, always = false): (Label
     const [sx, sy] = DIR[side], d = (it.r + gap + out) * (sx && sy ? Math.SQRT1_2 : 1);
     return { x: it.x + sx * (d + it.w / 2), y: it.y + sy * (d + it.h / 2) };
   };
-  const placed: { x: number; y: number; w: number; h: number }[] = [];
+  let placed: { x: number; y: number; w: number; h: number }[] = [];
   // shortcut: checks every dot and label (n² per frame); fine for a few hundred performers, add a grid beyond that.
   const clearOfLabels = (c: { x: number; y: number }, it: LabelItem) =>
     placed.every((p) => Math.abs(p.x - c.x) >= (p.w + it.w) / 2 || Math.abs(p.y - c.y) >= (p.h + it.h) / 2);
@@ -53,30 +53,46 @@ export function placeLabels(items: LabelItem[], gap = 2, always = false): (Label
 
   const order = items.map((_, i) => i).sort((a, b) => rank(items[a]) - rank(items[b]) || a - b);
   const sidesFor = (i: number): Side[] => { const o = outward(items, i); return o ? byNearness(o) : AUTO; };
-  const out: (LabelSpot | null)[] = items.map(() => null);
-  for (const i of order) {
-    const it = items[i];
-    if (it.pin === 'hidden') continue;
-    const auto = it.pin ? AUTO : sidesFor(i);
-    let c: LabelSpot | undefined = it.pin ? [spot(it, it.pin)].find((c) => clearOfLabels(c, it)) : auto.map((s) => spot(it, s)).find((c) => clear(c, it, i));
-    if (!c && !it.pin && auto !== AUTO) { // on a curve: one label-height further out, still outside, with a leader line
-      const far = auto.map((s) => spot(it, s, it.h)).find((q) => clear(q, it, i)); // (any further crowds out the next form's labels)
-      if (far) c = { ...far, leader: true };
-    }
-    if (!c && always) {
-      const sides = it.pin ? [it.pin, ...AUTO.filter((s) => s !== it.pin)] : [...auto, ...AUTO.filter((s) => !auto.includes(s))]; // paper: every side, outside first
-      c = sides.map((s) => spot(it, s)).find((q) => clear(q, it, i)); // another side, right beside the dot
-      for (let k = 1; !c && k <= REACH; k++) {
-        const far = sides.map((s) => spot(it, s, k * it.h)).find((q) => clear(q, it, i));
-        if (far) c = { ...far, leader: true };
+  // Crowded curve dots (a neighbor closer than a label is wide), in order around the curve. If any of their numbers
+  // would be hidden (no room beside its dot or one row out), every other one goes a row further out with a leader line,
+  // so the numbers make two staggered rows outside the curve and more of them show (Jason, 2026-12-02). If they all
+  // show, nothing moves: a few leader lines beat one for every other dot.
+  const crowded = items.map((it, i) => ({ i, a: curveAngle(items, i), close: items.some((o, j) => j !== i && Math.hypot(o.x - it.x, o.y - it.y) < it.w + 2 * it.r) }))
+    .filter((x) => x.a !== null && x.close).sort((p, q) => p.a! - q.a!);
+  const plain = place(new Set());
+  if (crowded.every(({ i }) => plain[i])) return plain;
+  // shortcut: one decision for the whole field, so a roomy arc staggers too when another arc is crowded; per curve if that shows.
+  return place(new Set(crowded.filter((_, k) => k % 2).map((x) => x.i)));
+
+  function place(outer: Set<number>): (LabelSpot | null)[] {
+    placed = [];
+    const out: (LabelSpot | null)[] = items.map(() => null);
+    for (const i of order) {
+      const it = items[i];
+      if (it.pin === 'hidden') continue;
+      const auto = it.pin ? AUTO : sidesFor(i);
+      // Beside the dot, or (on a curve) one label-height further out, still outside, with a leader line. Any further
+      // crowds out the next form's labels.
+      const beside = () => auto.map((s) => spot(it, s)).find((q) => clear(q, it, i));
+      const further = (): LabelSpot | undefined => { const f = auto.map((s) => spot(it, s, it.h)).find((q) => clear(q, it, i)); return f && { ...f, leader: true }; };
+      const curve = !it.pin && auto !== AUTO;
+      let c: LabelSpot | undefined = it.pin ? [spot(it, it.pin)].find((q) => clearOfLabels(q, it))
+        : outer.has(i) ? further() ?? beside() : beside() ?? (curve ? further() : undefined);
+      if (!c && always) {
+        const sides = it.pin ? [it.pin, ...AUTO.filter((s) => s !== it.pin)] : [...auto, ...AUTO.filter((s) => !auto.includes(s))]; // paper: every side, outside first
+        c = sides.map((s) => spot(it, s)).find((q) => clear(q, it, i)); // another side, right beside the dot
+        for (let k = 1; !c && k <= REACH; k++) {
+          const far = sides.map((s) => spot(it, s, k * it.h)).find((q) => clear(q, it, i));
+          if (far) c = { ...far, leader: true };
+        }
+        c ??= spot(it, it.pin ?? 'above'); // nowhere free: still shown, overlapping
       }
-      c ??= spot(it, it.pin ?? 'above'); // nowhere free: still shown, overlapping
+      if (!c) continue;
+      out[i] = c;
+      placed.push({ ...c, w: it.w, h: it.h });
     }
-    if (!c) continue;
-    out[i] = c;
-    placed.push({ ...c, w: it.w, h: it.h });
+    return out;
   }
-  return out;
 }
 
 const rank = (it: LabelItem) => (it.first ? 0 : it.pin ? 1 : 2);
@@ -95,7 +111,15 @@ const byNearness = (s: Side): Side[] => {
  * bumpy: spots are rounded to quarter steps), and the label goes away from the center. If those dots don't actually lie
  * on the circle (two rows, a block), or it's a straight line, a corner, or a dot on its own: null, the usual order.
  */
+function curveAngle(items: LabelItem[], i: number): number | null {
+  const c = curveCenter(items, i);
+  return c && Math.atan2(items[i].y - c.y, items[i].x - c.x);
+}
 function outward(items: LabelItem[], i: number): Side | null {
+  const p = items[i], c = curveCenter(items, i);
+  return c && RING[(Math.round(Math.atan2(p.y - c.y, p.x - c.x) / (Math.PI / 4)) + 8) % 8];
+}
+function curveCenter(items: LabelItem[], i: number): Point | null {
   const p = items[i], reach = 4 * Math.max(p.w, p.h) + 2 * p.r;
   const near = items.map((q, j) => ({ q, d: Math.hypot(q.x - p.x, q.y - p.y), j })).filter((n) => n.j !== i && n.d > 0 && n.d <= reach)
     .sort((a, b) => a.d - b.d).slice(0, 6);
@@ -107,7 +131,7 @@ function outward(items: LabelItem[], i: number): Side | null {
   if (!c) return null; // straight
   const R = pts.reduce((s, q) => s + Math.hypot(q.x - c.x, q.y - c.y), 0) / pts.length;
   if (pts.some((q) => Math.abs(Math.hypot(q.x - c.x, q.y - c.y) - R) > 0.35 * near[0].d)) return null; // not one curve
-  return RING[(Math.round(Math.atan2(p.y - c.y, p.x - c.x) / (Math.PI / 4)) + 8) % 8];
+  return c;
 }
 
 /**

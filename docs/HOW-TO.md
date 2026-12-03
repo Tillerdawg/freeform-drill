@@ -370,7 +370,7 @@ Click an item to go there: the playhead moves to that set or count, the performe
 
 ## Dot labels
 
-FreeFORM keeps labels from overlapping each other or covering another dot. Each one sits above its dot, or below, beside, or on a diagonal when that spot is taken. On a curve (an arc, a circle, the bend of an S), the numbers go on the outside of the curve, so each one is clearly next to its own dot. If there's no room right beside the dot, the number moves a little further out, still outside, with a thin line back to its dot. In a tight block, some labels hide until you zoom in.
+FreeFORM keeps labels from overlapping each other or covering another dot. Each one sits above its dot, or below, beside, or on a diagonal when that spot is taken. On a curve (an arc, a circle, the bend of an S), the numbers go on the outside of the curve, so each one is clearly next to its own dot. If there's no room right beside the dot, the number moves a little further out, still outside, with a thin line back to its dot. When an arc is so crowded that some numbers would hide (zoomed out, say), every other number moves out a row, so the numbers make two staggered rows outside the arc and more of them show. In a tight block, some labels hide until you zoom in.
 
 To place labels yourself, select performers, open **Labels**, and click a direction on the compass for the current set. The center **A** goes back to automatic, and **Hide** hides them. For a curve of three or more performers, **Inside curve** and **Outside curve** point every label toward or away from the curve's center.
 

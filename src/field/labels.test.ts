@@ -28,6 +28,14 @@ describe('placeLabels', () => {
     spots.forEach((s, k) => { if (s) expect(Math.hypot(s.x - 200, s.y - 200)).toBeGreaterThan(Math.hypot(arc[k].x - 200, arc[k].y - 200)); });
     expect(spots.filter(Boolean).length).toBe(9); // too tight beside the dot: further out, still outside
     expect(spots.some((x) => x?.leader)).toBe(true); // with a leader line back to the dot
+    // Roomy (the same arc, dots further apart): every number right beside its dot, no leaders.
+    const roomy = arc.map((d) => ({ ...d, x: 200 + (d.x - 200) * 3, y: 200 + (d.y - 200) * 3 }));
+    expect(placeLabels(roomy).every((x) => x && !x.leader)).toBe(true);
+    // Packed so tight some numbers would hide: every other one goes a row further out, and more of them show.
+    const packed = Array.from({ length: 15 }, (_, k) => { const a = Math.PI * (0.2 + 0.042 * k); return dot(200 + 60 * Math.cos(a), 200 - 60 * Math.sin(a)); });
+    const tight = placeLabels(packed);
+    expect(tight.filter((x) => x?.leader).length).toBeGreaterThanOrEqual(5);
+    tight.forEach((x, k) => { if (x) expect(Math.hypot(x.x - 200, x.y - 200)).toBeGreaterThan(Math.hypot(packed[k].x - 200, packed[k].y - 200)); });
     expect(placeLabels(arc, 2, true).every(Boolean)).toBe(true); // on paper, every one is still there
     // The same arc opening upward: the labels go below it.
     const cup = arc.map((d) => ({ ...d, y: 400 - d.y }));
