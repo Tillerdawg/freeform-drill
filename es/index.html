@@ -41,6 +41,7 @@
       header.top nav { margin-left: auto; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 16px; }
       .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border-radius: 8px; border: 1px solid var(--line-strong);
         background: var(--surface-2); color: var(--text); text-decoration: none; font-weight: 600; }
+      .theme-btn { padding: 8px 12px; cursor: pointer; font: inherit; }
       .button.primary { background: var(--gold-fill); border-color: var(--gold-fill); color: var(--on-gold); }
       .hero { padding-top: 28px; padding-bottom: 28px; display: grid; gap: 12px; }
       .hero h1 { margin: 0; text-align: center; line-height: 0; }
@@ -77,9 +78,11 @@
       <div class="wrap">
         <nav aria-label="Sitio">
           <a href="../guide/">Guía (en inglés)</a>
-          <a href="https://github.com/Tillerdawg/freeform-drill">Código fuente</a>
+          <a class="editor-only" href="https://github.com/Tillerdawg/freeform-drill">Código fuente</a>
           <a href="../" lang="en" hreflang="en" onclick="try { localStorage.setItem('freeform:lang', 'en'); } catch (e) {}">English</a>
           <a class="button primary editor-only" href="../app/">Empezar a escribir un show</a>
+          <!-- The sun/moon button, as in the editor: the sun in dark mode, the moon in light mode. -->
+          <button type="button" class="button theme-btn" id="theme-btn" aria-label="Cambiar a modo claro" title="Cambiar a modo claro"><svg class="dark-only" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" /></svg><svg class="light-only" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7z" /></svg></button>
         </nav>
       </div>
     </header>
@@ -219,6 +222,25 @@
             .then(function () { f.reset(); status.textContent = '¡Gracias! Tu mensaje va en camino.'; })
             .catch(function (err) { status.textContent = err instanceof TypeError ? 'No se pudo enviar. Revisa tu conexión e intenta otra vez.' : err.message; })
             .then(function () { button.disabled = false; });
+        });
+      })();
+    </script>
+    <script>
+      // The sun/moon button switches light and dark mode and keeps the choice on this device, in the same setting the
+      // editor uses (so the editor opens in the mode chosen here, and the other way around).
+      (function () {
+        var b = document.getElementById('theme-btn'), root = document.documentElement;
+        var show = function () {
+          var w = root.dataset.theme === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro';
+          b.setAttribute('aria-label', w); b.title = w;
+          document.querySelector('meta[name=theme-color]').setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
+        };
+        show();
+        b.addEventListener('click', function () {
+          var t = root.dataset.theme === 'light' ? 'dark' : 'light';
+          root.dataset.theme = t;
+          try { localStorage.setItem('freeform:theme', t); } catch (e) { /* private mode: this visit only */ }
+          show();
         });
       })();
     </script>

@@ -47,7 +47,7 @@ A note on where the ideas came from: FreeFORM is modeled on Pyware and the Ultim
 - A simple screen: the show's name is a menu for opening, saving, and **Show settings…**; one tool row that shows the tools for what you've picked; and a blank show that starts with **Enter section counts** (placed in rows to start from), **Import a roster**, or placing performers one at a time.
 - Your own section letters from the start, in **New show…** and **Enter section counts**, remembered for the next show. Each section has its own letter: FreeFORM won't let two share one.
 - Sidebar on the left or right, and the timeline on the top or bottom (**Layout**, in the top bar).
-- Dark mode or light mode (the sun/moon button), following your computer's own setting until you choose.
+- Dark mode or light mode (the sun/moon button, in the editor, on the front page, and in the guide), following your computer's own setting until you choose.
 
 **Timing and music**
 - A timeline you can scrub count by count, play at any tempo (with a click if you like, on the computer or the phone), or loop over a range of sets. A set can change the tempo from there on, and playback, videos, and phones follow it.
