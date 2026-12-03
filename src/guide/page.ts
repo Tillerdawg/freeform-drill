@@ -72,7 +72,7 @@ document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : win
   :root[data-theme=light] { ${vars(LIGHT)} }
   body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 system-ui, sans-serif; }
   header { position: sticky; top: 0; background: var(--bg-deep); border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; align-items: center; gap: 16px; }
-  header .start { margin-left: auto; display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; border-radius: 8px; background: var(--gold-fill); color: var(--on-gold); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  header .start { margin-left: auto; display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px; padding: 8px 18px; font-size: 16px; line-height: 1.2; border: 1px solid var(--gold-fill); border-radius: 8px; /* the same size as the front page's */ background: var(--gold-fill); color: var(--on-gold); font-weight: 600; text-decoration: none; white-space: nowrap; }
   header .start-phone { display: none; margin-left: auto; font-size: 14px; text-align: right; }
   @media (pointer: coarse) and (max-width: 499px), (pointer: coarse) and (max-height: 499px) { header .start { display: none; } header .start-phone { display: block; } } /* = isPhone() in src/perform/device.ts */
   header .start:focus-visible, header .theme:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

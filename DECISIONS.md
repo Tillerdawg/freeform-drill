@@ -930,3 +930,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** The front page's header was held to the same 1080 px column as the page, so on a wide screen its links and buttons stopped well short of the right edge, while the guide's sit at the far right.
 - **Other options:** keep them in the column (lines up with the text below, but doesn't match the guide or the editor).
 - **Decision:** The header spans the full width with 16 px at each side, like the guide, in English and Spanish. The page below it is unchanged.
+
+## 2026-12-03 12:58 EST: The guide's Start writing a show button matches the front page's
+- **Who:** Jason asked for it (2026-12-03).
+- **Context:** The guide's header button was 52 px tall in 17 px type; the front page's is 44 px in 16 px type. The sun/moon buttons were already the same (44 × 44).
+- **Other options:** make the front page's taller (44 px is already the touch-target size the rest of the site uses).
+- **Decision:** The guide's button now uses the front page's size: 44 px tall, 16 px type, the same padding and border, so they're 44 px tall on both pages (192 px wide in English).
