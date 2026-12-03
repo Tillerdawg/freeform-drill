@@ -26,6 +26,24 @@ export function fitView(w: number, h: number, f: FieldSpec = 'highSchool'): View
   return { scale, ox: w / 2, oy: h / 2 + (FIELD_WIDTH / 2) * scale };
 }
 
+/**
+ * Fit, then keep the field out from under a box in its top right corner (the editor's zoom box: `box` is its bottom edge,
+ * `boxW` its width plus margin, in canvas px). With room above and below, the field slides down: on an iPad on its side
+ * it fills the width, and the box covered the far yard numbers. With no room to slide and the box reaching over the far
+ * 10 (40 yards out, 64 steps, plus the number), the field fits in the room under the box. A wide window, where the box
+ * sits beside the numbers, changes nothing.
+ */
+export function fitClearOfBox(w: number, h: number, f: FieldSpec, box: number, boxW: number): View {
+  const v = fitView(w, h, f);
+  const drawn = (typeof f === 'string' ? FIELD_WIDTH + 16 : f.d + 4) * v.scale, spare = (h - drawn) / 2; // fitView's own margins
+  const shift = Math.max(0, box - spare);
+  if (shift > spare && typeof f === 'string' && w / 2 + 70 * v.scale > w - boxW) {
+    const u = fitView(w, h - box, f);
+    return { ...u, oy: u.oy + box };
+  }
+  return { ...v, oy: v.oy + Math.min(spare, shift) };
+}
+
 /** Colors for the screen (green turf), a white field on screen (for writers who prefer paper), and paper itself (black on white, easy on toner and copiers). */
 export const THEMES = {
   screen: { get bg() { return chrome('bg'); }, turf: PALETTE.turf, floor: PALETTE.floor, gridMinor: F['grid-minor'], gridMajor: F['grid-major'], line: F.white, get number() { return chrome('text'); } }, // bg and number sit off the turf, so they follow light/dark mode

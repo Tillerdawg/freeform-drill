@@ -8,11 +8,11 @@ import { STEP_TEXT } from '../field/drawField';
 import { countShown, fmtStep } from './format';
 import { IconNext, IconPause, IconPlay, IconPrev, IconStart, IconZoomIn, IconZoomOut } from './icons';
 import { coarse } from '../perform/device';
+import { big } from './layout';
 import { NumberField } from './NumberField';
 import { MAX_TEMPO, MIN_TEMPO, openingTempo, setTempo, tempoInto } from '../engine/tempo';
 
-const TOUCH = coarse();
-const ROW = TOUCH ? 46 : 26; // set-button rows: 44 px buttons on a touch screen
+const TOUCH = coarse(); // the words: tap or click
 // Short touch screens (an open iPhone Duo on its side, 585 px tall): one row of set buttons, a one-line move track and a
 // snug controls row, so the field gets about 70 px more. Buttons stay 44 px; close sets' buttons overlap (zoom spreads them).
 const SHORT = '(pointer: coarse) and (max-height: 650px)';
@@ -46,6 +46,7 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
   const written = totalCounts(show);
   const starts = setStarts(show);
   const theme = useTheme();
+  const BIG = big(), ROW = BIG ? 46 : 26; // set-button rows: 44 px buttons on a touch screen or with Large buttons
   // A set's color (the writer's own grouping): a stripe on its button and its move, with the color's name in words too.
   const stripe = (i: number) => { const c = show.sets[i].color; return c ? setColorShade(c, theme) : null; };
   const colorWord = (i: number) => { const c = show.sets[i].color; return c ? ` (${SET_COLORS[c].name})` : ''; };
@@ -160,7 +161,7 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
   const setDrag = useRef<{ i: number; x0: number; from: number; perCount: number; moved: boolean; touch?: { left: number; armed: boolean; scrolled: boolean; timer: number } } | null>(null);
   const [held, setHeld] = useState<number | null>(null); // the set button a finger has picked up
   const dropSet = () => { const d = setDrag.current; if (d?.touch) clearTimeout(d.touch.timer); setDrag.current = null; setHeld(null); return d; };
-  const fixedRow: React.CSSProperties = { display: 'flex', gap: 8, alignItems: 'center', height: TOUCH ? (short ? 44 : 48) : 30, whiteSpace: 'nowrap', overflow: 'hidden' };
+  const fixedRow: React.CSSProperties = { display: 'flex', gap: 8, alignItems: 'center', height: BIG ? (short ? 44 : 48) : 30, whiteSpace: 'nowrap', overflow: 'hidden' };
   return (
     <div style={{ padding: `${short ? 4 : 8}px 12px 12px` }}>
       {/* Every row has a fixed height: a panel that grows or shrinks would resize (and flash) the field. */}
@@ -267,7 +268,7 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
             style={{ position: 'absolute', zIndex: i === onSet ? 2 : 1, top: (rows[i] ?? 0) * ROW, height: ROW - 2, minHeight: 0, left: total ? `calc(${(starts[i] / total) * 100}% - 1px)` : 0,
               fontWeight: i === onSet ? 700 : 400, // inside the edge: the scroll strip clips anything outside it; a set color is a stripe along the bottom
               boxShadow: [stripe(i) && `inset 0 -4px 0 ${stripe(i)}`, i === onSet && 'inset 0 0 0 2px var(--gold)'].filter(Boolean).join(', ') || undefined,
-              ...(held === i ? { background: 'var(--gold-fill)', color: 'var(--on-gold)', transform: 'scale(1.1)', zIndex: 2 } : {}), padding: '0 6px', minWidth: TOUCH ? 44 : 24, lineHeight: '18px',
+              ...(held === i ? { background: 'var(--gold-fill)', color: 'var(--on-gold)', transform: 'scale(1.1)', zIndex: 2 } : {}), padding: '0 6px', minWidth: BIG ? 44 : 24, lineHeight: '18px',
               cursor: i ? 'ew-resize' : 'pointer', touchAction: 'none' }}>
             {mark(i)}{s.name}
           </button>
@@ -368,11 +369,11 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
         : <SetNameMenu show={show} setShow={setShow} i={cur} />}
       <label title={cur > 0 ? `Counts in the move into set ${show.sets[cur].name}, from set ${show.sets[cur - 1].name}` : undefined}>Counts{' '}
         <NumberField min={1} integer whenDone aria-label="Counts" disabled={cur === 0} title={cur === 0 ? 'The opening set has no move into it' : undefined}
-          value={cur === 0 ? '' : show.sets[cur].counts} style={{ width: 46 }}
+          value={cur === 0 ? '' : show.sets[cur].counts} style={{ width: big() ? 60 : 46 }}
           onValue={(n) => setShow((s) => setCounts(s, cur, n))} />
       </label>
       <label>Measures{' '}
-        <input aria-label="Measures" placeholder={cur > 0 ? 'e.g. 9–12' : 'e.g. 1–4'} value={show.sets[cur].measures ?? ''} style={{ width: 64 }}
+        <input aria-label="Measures" placeholder={cur > 0 ? 'e.g. 9–12' : 'e.g. 1–4'} value={show.sets[cur].measures ?? ''} style={{ width: big() ? 84 : 64 }}
           onChange={(e) => setShow((s) => setMeasures(s, cur, e.target.value))} />
       </label>
       <SetTempo show={show} setShow={setShow} i={cur} />
@@ -392,7 +393,7 @@ function SetTempo({ show, setShow, i }: { show: Show; setShow: (f: (s: Show) => 
       : `A new tempo for the move into set ${name}, until a later set changes it. Blank: it stays ${before} bpm from before. Playing with the recording, the music sets the pace.`}>
       Tempo{' '}
       <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone aria-label={`Tempo into set ${name}`} placeholder={String(before)} disabled={i === 0}
-        value={own ?? ''} style={{ width: 46 }} onValue={(n) => setShow((s) => setTempo(s, i, n))} />
+        value={own ?? ''} style={{ width: big() ? 60 : 46 }} onValue={(n) => setShow((s) => setTempo(s, i, n))} />
       {own !== undefined && <button className="icon" aria-label={`No tempo change at set ${name}`} title={`Take away the tempo change: the move into set ${name} goes back to ${before} bpm`}
         onClick={() => setShow((s) => setTempo(s, i, undefined))}>×</button>}
     </label>

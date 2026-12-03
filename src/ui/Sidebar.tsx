@@ -1,5 +1,5 @@
 import { clearStartingSections, hasOwnStartingSections, saveStartingSections } from './startingSections';
-import { coarse } from '../perform/device';
+import { big } from './layout';
 import { PREVIEW } from '../perform/Perform';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { FIELD } from './palette';
@@ -352,7 +352,7 @@ function SectionsEditor({ show, setShow, cur, look, setLook, selected, setSelect
         const n = count(s.id), dup = dupes.has(s.letter.trim().toUpperCase()), last = show.sections.length - 1;
         return (
           <div key={s.id} ref={(el) => { rowEls.current[i] = el; }} style={{ boxShadow: landing(i), opacity: drag && drag.from === i && drag.to !== i ? 0.5 : 1 }}>
-            <div style={coarse() ? { ...row, flexWrap: 'wrap' } : { ...row, gap: 4 }}>{/* touch: 44 px controls; the name wraps rather than shrink. Mouse: tighter gaps leave the name more room */}
+            <div style={big() ? { ...row, flexWrap: 'wrap' } : { ...row, gap: 4 }}>{/* touch: 44 px controls; the name wraps rather than shrink. Mouse: tighter gaps leave the name more room */}
               <button aria-label={`Move ${s.name} (drag up or down, or use the arrow keys)`} title="Drag up or down to reorder" className="icon"
                 style={{ cursor: drag ? 'grabbing' : 'grab', touchAction: 'none', padding: '4px 5px' }}
                 onPointerDown={(e) => {
@@ -381,7 +381,7 @@ function SectionsEditor({ show, setShow, cur, look, setLook, selected, setSelect
                 title="How this section is drawn in the editor: On, Dim, or Off (hidden). Click to change." style={{ width: 40, padding: '4px 0', fontSize: 12 }}>
                 {look[s.id] === 'hide' ? 'Off' : look[s.id] === 'dim' ? 'Dim' : 'On'}</button>
               <LetterField show={show} i={i} setShow={setShow} dup={dup} onProblem={(text) => setLetterNote(text ? { id: s.id, text } : null)} />
-              <input aria-label={`Name of section ${s.letter}`} value={s.name} style={{ flex: 1, minWidth: coarse() ? 120 : 0 }} onChange={(e) => edit(i, { name: e.target.value })} />
+              <input aria-label={`Name of section ${s.letter}`} value={s.name} style={{ flex: 1, minWidth: big() ? 120 : 0 }} onChange={(e) => edit(i, { name: e.target.value })} />
               <NumberField min={0} max={500} integer whenDone aria-label={`How many in ${s.name}`} value={n} className="no-spin" style={{ width: 38, boxSizing: 'border-box', flexShrink: 0, padding: '2px 4px', textAlign: 'right' }}
                 title={`${n} performer${n === 1 ? '' : 's'}. Type a bigger number to add players, or a smaller one to pick who goes.`}
                 onValue={(m) => {

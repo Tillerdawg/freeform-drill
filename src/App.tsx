@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { openingTempo, tempoMap } from './engine/tempo';
-import { FIELD_WIDTH, insidePolygon, readout, type FieldSpec, type Point } from './engine/coords';
+import { insidePolygon, readout, type FieldSpec, type Point } from './engine/coords';
 import { newlyStraight, reviewShow, splitDismissed, type Issue } from './engine/review';
 import { ReviewPanel } from './ui/Review';
 import { emptyHistory, record, redo, undo } from './engine/history';
@@ -14,7 +14,7 @@ import { colorOf,
 } from './engine/show';
 import { pinchView } from './perform/gestures';
 import { coarse } from './perform/device';
-import { HANDLE_PX, drawField, drawHandleFocus, drawMarks, drawPerformers, drawProps, drawShape, fitView, toScreen, toWorld, type Path, type View } from './field/drawField';
+import { HANDLE_PX, drawField, drawHandleFocus, drawMarks, drawPerformers, drawProps, drawShape, fitClearOfBox, fitView, toScreen, toWorld, type Path, type View } from './field/drawField';
 import { frameDrag, selectionFrame } from './field/frame';
 import { Sidebar, type Snap, type Tool } from './ui/Sidebar';
 import { Timeline } from './ui/Timeline';
@@ -48,7 +48,7 @@ import { PrintDialog } from './print/Print';
 import { ShareDialog } from './perform/ShareDialog';
 import { PALETTE, setTheme, useTheme } from './ui/palette';
 import { ThemeButton } from './ui/ThemeButton';
-import { layoutPref, setLayoutPref } from './ui/layout';
+import { big, layoutPref, setBig, setLayoutPref } from './ui/layout';
 import { RosterImport } from './ui/RosterImport';
 import { practiceShow, sampleShow } from './engine/sample';
 
@@ -176,6 +176,7 @@ export function App() {
   useEffect(() => setSideChoice(null), [narrow]);
   const sideOpen = sideChoice ?? !narrow;
   const [sideLeft, setSideLeft] = useState(() => layoutPref('sideLeft')); // sidebar on the left instead of the right
+  const [bigButtons, setBigButtons] = useState(() => layoutPref('bigButtons')); // Layout → Large buttons; big() reads it, this re-renders
   const [whiteField, setWhiteField] = useState(() => layoutPref('whiteField')); // a white field with black lines, instead of green turf
   const fieldLook: 'white' | 'screen' = whiteField ? 'white' : 'screen';
   const [timelineTop, setTimelineTop] = useState(() => layoutPref('timelineTop')); // timeline above the field instead of below
@@ -401,17 +402,8 @@ export function App() {
     return () => { window.removeEventListener('pagehide', leave); document.removeEventListener('visibilitychange', leave); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const fieldKey = JSON.stringify(fieldOf(show));
-  /**
-   * Fit, then move the field down out from under the zoom box (top right of the field) when there's room above and below
-   * to spare: on an iPad on its side the field fills the width, and the box covered the far yard numbers. With no room to
-   * spare (a wide window) the box is already beside the numbers, and nothing moves.
-   */
-  const fitHere = (c: HTMLCanvasElement, f: FieldSpec) => {
-    const v = fitView(c.width, c.height, f);
-    const drawn = (typeof f === 'string' ? FIELD_WIDTH + 16 : f.d + 4) * v.scale, spare = (c.height - drawn) / 2; // fitView's own margins
-    const box = (coarse() ? 64 : 48) * dpr; // the zoom box's bottom edge, below the field's top
-    return { ...v, oy: v.oy + Math.min(spare, Math.max(0, box - spare)) };
-  };
+  /** Fit the field clear of the zoom box (top right of the field): its bottom edge and width, 64 × 240 px with big buttons. */
+  const fitHere = (c: HTMLCanvasElement, f: FieldSpec) => fitClearOfBox(c.width, c.height, f, (big() ? 64 : 48) * dpr, (big() ? 240 : 200) * dpr);
   useEffect(() => { const c = canvasRef.current; if (c?.width) setView(fitHere(c, fieldOf(showRef.current))); }, [fieldKey]); // a new surface: fit it
   useEffect(() => {
     const c = canvasRef.current!;
@@ -1220,11 +1212,11 @@ export function App() {
       {/* Fixed height, no wrapping: nothing up here may resize the field (a canvas resize clears it, which flashes). */}
       <header style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
       {/* The logo, a hint, and the theme button; the hint gives up space first. */}
-      <div className="topbar" style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '0 12px', height: coarse() ? 56 : 40, flexShrink: 0, whiteSpace: 'nowrap', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
+      <div className="topbar" style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '0 12px', height: big() ? 56 : 40, flexShrink: 0, whiteSpace: 'nowrap', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
         {/* The small logo; just the curve when the window is narrow. */}
         <span className="tb-long-sm" style={{ flex: 'none', display: 'flex' }}>
           <picture><source media="(max-width: 1000px)" srcSet={theme === 'light' ? '../mark-light.svg' : '../mark.svg'} />
-            <img src={theme === 'light' ? '../logo-small-light.svg' : '../logo-small.svg'} alt="FreeFORM Drill" style={{ height: coarse() ? 30 : 24, display: 'block' }} /></picture>
+            <img src={theme === 'light' ? '../logo-small-light.svg' : '../logo-small.svg'} alt="FreeFORM Drill" style={{ height: big() ? 30 : 24, display: 'block' }} /></picture>
         </span>
         {/* The show menu: the show's name, and everything you do to the whole show (open, save, settings). Its save
             status says the most urgent thing in a word or two; the menu says the rest. */}
@@ -1304,6 +1296,9 @@ export function App() {
                 title={`The ${show.surface ? 'floor' : 'field'}'s look while you write. Printed charts are always black on white.`}>
                 {/* A court or a custom floor isn't green: it switches between its floor color and white. */}
                 {show.surface ? (whiteField ? 'Colored floor' : 'White floor') : (whiteField ? 'Green field' : 'White field')}</button>
+              {/* A touch screen always has them. */}
+              {!coarse() && <button onClick={() => { close(); setBig(!bigButtons); setBigButtons(!bigButtons); }}
+                title="Every button and box at least 44 by 44 pixels: easier to hit, with a little less room for the field">{bigButtons ? 'Regular buttons' : 'Large buttons'}</button>}
               {/* On a narrow touch screen the sun/moon button leaves the top bar to make room, and lives here (index.html). */}
               <button className="topbar-narrow-only" onClick={() => { close(); setTheme(theme === 'light' ? 'dark' : 'light'); }}>{theme === 'light' ? 'Dark mode' : 'Light mode'}</button>
             </div>

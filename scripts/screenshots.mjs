@@ -41,9 +41,9 @@ async function editor({ practice = false, ...opts } = {}) {
 }
 /** Screen (CSS px) spot of a field point, from the editor's starting zoom (the field fitted to the canvas). */
 const spot = (page, p) => page.evaluate(async (p) => {
-  const { fitView, toScreen } = await import('/src/field/drawField.ts');
-  const c = document.querySelector('canvas'), r = c.getBoundingClientRect(), d = devicePixelRatio;
-  const s = toScreen(fitView(c.width, c.height), p);
+  const { fitClearOfBox, toScreen } = await import('/src/field/drawField.ts');
+  const c = document.querySelector('canvas'), r = c.getBoundingClientRect(), d = devicePixelRatio, big = document.documentElement.classList.contains('big');
+  const s = toScreen(fitClearOfBox(c.width, c.height, 'highSchool', (big ? 64 : 48) * d, (big ? 240 : 200) * d), p); // = fitHere in App.tsx
   return { x: r.left + s.x / d, y: r.top + s.y / d };
 }, p);
 const goSet = (page, n) => page.getByRole('button', { name: `Go to set ${n}`, exact: true }).click();
