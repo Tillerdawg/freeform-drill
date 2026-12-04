@@ -993,3 +993,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** In portrait, the inspector covered the right arc handle. In landscape, selecting performers pushed tools past the visible toolbar. Set buttons responded to a pointer but did not respond to Enter or Space, and opening a Review item lost keyboard focus.
 - **Other options:** Keep the swipeable toolbar and add a stronger hint, or use an inspector that can be dragged over the field.
 - **Decision:** The inspector docks under the workspace in portrait and alongside it in landscape. Compact screens keep Select, Add, Shape, Undo, Redo, and the panel buttons in the main row, with the other tools in a tray opened by **More tools**. Opening or closing the tray can refit the field. Set buttons use their native keyboard click alongside the existing pointer gestures. Review moves focus to the warning detail and returns it to the warning in the list.
+
+## 2026-12-04 15:23 EST: Run the deploy checks on pull requests
+- **Who:** Codex, following up on Jason's report that the merge failed. Jason can veto.
+- **Context:** PR #46 merged successfully, but the deploy stopped when Linux Chrome timed out after the portrait iPad journey's synthetic touch drag. The drag itself passed. The first log omitted the Playwright locator and call trace.
+- **Other options:** Rerun the deployment as it stood, or keep troubleshooting against the live site's deploy workflow.
+- **Decision:** Pull requests to main run the build and browser checks before merge, with the full browser error in the logs. GitHub Pages still publishes from main. The iPad journey checks shape switching before the synthetic drag and ends by checking the new handle position.

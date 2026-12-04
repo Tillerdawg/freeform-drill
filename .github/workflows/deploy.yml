@@ -1,4 +1,4 @@
-# Every push to main: install, test, build, and publish the app to GitHub Pages.
+# Check pull requests and pushes to main. Publish the app to GitHub Pages from main.
 # A failing test stops the deploy, so a broken build never replaces the live site.
 name: Test and deploy
 
@@ -37,10 +37,10 @@ jobs:
       - run: |
           if command -v google-chrome >/dev/null; then echo "CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
           else npx playwright install --with-deps chromium; fi
-      - run: node scripts/screenshots.mjs
       # Journeys: the production build in fresh browser profiles (offline use only works there). A draft survives My shows,
       # a failed save stops a switch, Remove music then Undo keeps the recording, and a phone works with no signal.
       - run: node scripts/journeys.mjs
+      - run: node scripts/screenshots.mjs
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
