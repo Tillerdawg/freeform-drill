@@ -129,7 +129,7 @@ node scripts/screenshots.mjs ftl print    # or just these
 | `src/guide/` | Turns `docs/HOW-TO.md` into the guide page on the site (`/guide/`) when the site is built |
 | `services/api/` | FreeFORM's small web service on Cloudflare (api.freeformdrill.org): the feedback form (emailed to Jason through Resend, with a short note back to the sender) and published shows (encrypted files only, each show's recording stored beside it, in Workers KV, cleaned up after six months unused). Deploy steps in its README |
 | `public/` | App icons, logos, the link-preview image, the manifest, the offline service worker (it keeps what the build lists in `precache.json`), and the rehearsal track's instrument sounds (`sounds/`, fetched only when someone makes a track) |
-| `docs/` | The How-to guide and its screenshots (the only copy: the site's guide page is made from it), and the student guide in English and Spanish (`STUDENTS.md`, `STUDENTS.es.md`, the site's /students/ pages), and older months of the decisions log (`docs/decisions/`) |
+| `docs/` | The How-to guide and its screenshots (the only copy: the site's guide page is made from it), the privacy details in English and Spanish (`PRIVACY.md`, `PRIVACY.es.md`, the site's privacy/ pages; the front page has a short summary), and the student guide in English and Spanish (`STUDENTS.md`, `STUDENTS.es.md`, the site's /students/ pages), and older months of the decisions log (`docs/decisions/`) |
 | `scripts/` | The screenshot script |
 | `brand/` | Logo files, colors, and rules ([brand/README.md](brand/README.md)) |
 

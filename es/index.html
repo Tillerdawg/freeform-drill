@@ -48,6 +48,7 @@
       .hero h1 img { width: min(340px, 100%); height: auto; display: inline-block; }
       .tagline { margin: 0 0 8px; text-align: center; font-style: italic; font-size: clamp(20px, 2.6vw, 24px); }
       .lede { margin: 4px 0 8px; }
+      .lede, section p, section ul { max-width: 68ch; } /* comfortable lines: about 70 characters */
       .actions { display: flex; gap: 12px; flex-wrap: wrap; }
       .shot { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; }
       section { padding: 40px 0; border-top: 1px solid var(--line); }
@@ -134,28 +135,18 @@
         <div class="wrap">
           <h2 id="pyware">Si vienes de Pyware, UDB u OpenMarch</h2>
           <p>FreeFORM funciona como estás acostumbrado: sets y tiempos, una cuadrícula de 8 a 5 vista desde el palco, Lado 1 y Lado 2, y coordenadas desde la yarda y el hash más cercanos. Casi todo te va a resultar familiar.</p>
-          <ul>
-            <li><strong>Trae tus shows antiguos.</strong> FreeFORM abre archivos de Pyware 3D (<code>.3dj</code>), y los paquetes <code>.3dz</code> de Pyware 10 con su música: sets, tiempos, notas, compases, colores de los sets, secciones y nombres. Se ha probado con mis archivos de 2008 a 2010 y con shows de Pyware 10. Los shows de Pyware 11 no se abren, porque Pyware 11 guarda los puntos cifrados. Si un show parece bloqueado o cifrado (los escritores de drill pueden bloquear un show que venden), FreeFORM lo dice, y nunca intenta desbloquear ni descifrar drill. Si un archivo no entra bien, por favor avísame.</li>
-            <li><strong>¿Vienes de OpenMarch?</strong> FreeFORM también abre archivos de OpenMarch (<code>.dots</code>): páginas, tiempos, compases, secciones, números de drill, nombres, recorridos curvos y la música.</li>
-            <li><strong>Lo que FreeFORM todavía no hace:</strong> una vista en 3D, sincronizar entre computadoras y apps en las tiendas de apps. Tus shows se guardan en tu navegador y en los archivos que guardes.</li>
-            <li>FreeFORM no está afiliado con Pyware, Ultimate Drill Book ni OpenMarch. Se escribió desde cero, a partir de cómo funcionan esos programas y lo que dice su documentación, sin nada de su código.</li>
-          </ul>
+          <p><strong>Trae tus shows antiguos.</strong> FreeFORM abre archivos de Pyware 3D (<code>.3dj</code>), y los paquetes <code>.3dz</code> de Pyware 10 con su música: sets, tiempos, notas, compases, colores de los sets, secciones y nombres. Se ha probado con mis archivos de 2008 a 2010 y con shows de Pyware 10. Los shows de Pyware 11 no se abren, porque Pyware 11 guarda los puntos cifrados. Si un show parece bloqueado o cifrado (los escritores de drill pueden bloquear un show que venden), FreeFORM lo dice, y nunca intenta desbloquear ni descifrar drill. Si un archivo no entra bien, por favor avísame.</p>
+          <p><strong>¿Vienes de OpenMarch?</strong> FreeFORM también abre archivos de OpenMarch (<code>.dots</code>): páginas, tiempos, compases, secciones, números de drill, nombres, recorridos curvos y la música.</p>
+          <p><strong>Lo que FreeFORM todavía no hace:</strong> una vista en 3D, sincronizar entre computadoras y apps en las tiendas de apps. Tus shows se guardan en tu navegador y en los archivos que guardes.</p>
+          <p>FreeFORM no está afiliado con Pyware, Ultimate Drill Book ni OpenMarch. Se escribió desde cero, a partir de cómo funcionan esos programas y lo que dice su documentación, sin nada de su código.</p>
         </div>
       </section>
 
       <section aria-labelledby="privacy">
         <div class="wrap">
           <h2 id="privacy">Privacidad</h2>
-          <p>FreeFORM no tiene cuentas, y el drill que escribes nunca sale de tu navegador a menos que lo compartas.</p>
-          <ul>
-            <li>Tus shows se guardan en tu propio navegador y en los archivos que guardes. No se mandan a ningún lado.</li>
-            <li>Este sitio no tiene anuncios, rastreadores ni analíticas.</li>
-            <li>Cuando envías un comentario o publicas un espectáculo nuevo en los teléfonos, Cloudflare Turnstile comprueba que eres una persona y no un programa que satura el servicio de FreeFORM. Casi siempre es invisible, y Cloudflare dice que no lo usa para rastrearte ni para anuncios.</li>
-            <li>El formulario de comentarios va a un pequeño servicio de FreeFORM que me lo manda por correo, a través de un servicio de correo llamado Resend. No se guarda ni se usa para nada más, y tu correo (si lo das) solo sirve para contestarte: recibes una nota corta diciendo que tu mensaje llegó, y mi respuesta si preguntaste algo. Para que nadie use el formulario para llenarle el buzón a otra persona, el servicio guarda una copia revuelta de tu correo (un hash, que no se puede convertir de vuelta en tu correo) durante un día. También ve tu dirección de internet por un momento, para evitar avalanchas de mensajes, y no la guarda.</li>
-            <li>Los nombres de los estudiantes no van en los enlaces normales, porque cualquiera con el enlace puede abrirlo.</li>
-            <li>Cuando publicas un show para los teléfonos, se cifra en tu navegador antes de subirlo, y la clave solo está en tu enlace (la parte después del #, que los navegadores nunca mandan a ningún servidor). El servicio de FreeFORM solo guarda el archivo cifrado: nadie puede leerlo sin tu enlace, ni siquiera yo. Los shows que nadie abre en seis meses se borran.</li>
-            <li>El sitio lo sirve GitHub Pages, que guarda los registros normales de cualquier servidor web.</li>
-          </ul>
+          <p>FreeFORM no tiene cuentas, y el drill que escribes nunca sale de tu navegador a menos que lo compartas. Este sitio no tiene anuncios, rastreadores ni analíticas. Un show que publicas para los teléfonos se cifra antes de salir de tu navegador, así que nadie puede leerlo sin tu enlace, ni siquiera yo.</p>
+          <p><a href="./privacy/">Los detalles de privacidad</a>: los comentarios, la publicación y lo que guardan los servicios detrás de FreeFORM.</p>
         </div>
       </section>
 
@@ -202,7 +193,7 @@
         <span>© Jason Tiller y colaboradores de FreeFORM Drill · licencia MIT</span>
         <a class="editor-only" href="../app/">Empezar a escribir un show</a>
         <a href="../guide/">Guía (en inglés)</a>
-        <a href="#privacy">Privacidad</a>
+        <a href="./privacy/">Privacidad</a>
         <a href="https://ko-fi.com/tillerdawg">Apoyar a FreeFORM</a>
       </div>
     </footer>

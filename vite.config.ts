@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { guidePage, studentPage } from './src/guide/page';
+import { guidePage, privacyPage, studentPage } from './src/guide/page';
 import { sampleShow } from './src/engine/sample';
 import { qrSvg } from './src/engine/qr';
 import { QR_LOGO } from './src/ui/palette';
@@ -19,6 +19,9 @@ const guide: Plugin = {
     // The student quickstart, in English and Spanish, using the guide's pictures.
     this.emitFile({ type: 'asset', fileName: 'students/index.html', source: studentPage(readFileSync('docs/STUDENTS.md', 'utf8'), 'en') });
     this.emitFile({ type: 'asset', fileName: 'es/students/index.html', source: studentPage(readFileSync('docs/STUDENTS.es.md', 'utf8'), 'es') });
+    // The privacy details, in English and Spanish (the front page has a short summary).
+    this.emitFile({ type: 'asset', fileName: 'privacy/index.html', source: privacyPage(readFileSync('docs/PRIVACY.md', 'utf8'), 'en') });
+    this.emitFile({ type: 'asset', fileName: 'es/privacy/index.html', source: privacyPage(readFileSync('docs/PRIVACY.es.md', 'utf8'), 'es') });
   },
 };
 

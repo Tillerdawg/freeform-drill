@@ -59,9 +59,9 @@
 - [x] While a shape is edited, anyone less than a step from someone gets a dashed red ring, and the options say how many pairs.
 - [ ] Dot labels that collide in arcs and tight files: section symbols, or labels that move out of each other's way (talk it through first).
 - [x] A preview of page 1 in the Print dialog (the paper styles are shared, so it looks exactly like the print).
-- [ ] The front page: shorter lines, fewer lists, privacy details on their own page.
+- [x] The front page: lines of about 70 characters, the Pyware section as paragraphs, and a short privacy summary linking to the details at privacy/ (and es/privacy/).
 - [x] The front page's and the guide's sun and moon button use the same icons as the app.
-- [ ] Dot sheet headers: a long show label ("rev 6 + changes · changes since rev 6") squeezes the performer's name onto two lines (seen in the new preview).
+- [x] Dot sheet headers: a long show label wraps to its own line instead of squeezing the performer's name onto two.
 
 ## Later milestones (rough order)
 - ✅ Shape tools: line, arc, curve, Bézier, circle, polygon, star, spiral, block (select, then shape; even or interval spacing; least-travel assignment).

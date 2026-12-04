@@ -313,7 +313,8 @@
       .paper { color: #000; background: #fff; }
       .paper .dot-page { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; height: 10.15in; }
       .paper .dot-card { border: 1px dashed #999; padding: 0.15in; overflow: hidden; font-size: 8pt; background: #fff; border-radius: 0; } /* the phone's My dots card shares the class: paper, not its dark panel */
-      .paper .dot-card header { display: flex; gap: 6px; align-items: baseline; margin-bottom: 4px; }
+      .paper .dot-card header { display: flex; flex-wrap: wrap; gap: 0 6px; align-items: baseline; margin-bottom: 4px; }
+      .paper .dot-card header > :not(.dot-show) { white-space: nowrap; } /* a long show label ("rev 6 + changes · changes since rev 6") wraps to its own line, not the name onto two */
       .paper .dot-card header strong { font-size: 14pt; }
       .paper .dot-card .dot-name { font-size: 11pt; font-weight: 600; }
       .paper .dot-card .dot-show { margin-left: auto; color: #555; font-size: 7.5pt; }

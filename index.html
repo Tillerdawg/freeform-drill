@@ -51,6 +51,7 @@
       .hero h1 img { width: min(340px, 100%); height: auto; display: inline-block; }
       .tagline { margin: 0 0 8px; text-align: center; font-style: italic; font-size: clamp(20px, 2.6vw, 24px); }
       .lede { margin: 4px 0 8px; }
+      .lede, section p, section ul { max-width: 68ch; } /* comfortable lines: about 70 characters */
       .actions { display: flex; gap: 12px; flex-wrap: wrap; }
       .shot { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; }
       section { padding: 40px 0; border-top: 1px solid var(--line); }
@@ -136,28 +137,18 @@
         <div class="wrap">
           <h2 id="pyware">Coming from Pyware, UDB, or OpenMarch</h2>
           <p>FreeFORM works the way you're used to: sets and counts, an 8-to-5 grid seen from the press box, Side 1 and Side 2, and coordinates read from the nearest yard line and hash. Most of it will feel familiar.</p>
-          <ul>
-            <li><strong>Bring your older shows.</strong> FreeFORM opens Pyware 3D files (<code>.3dj</code>), and Pyware 10's <code>.3dz</code> packages with their music: sets, counts, notes, measures, set colors, sections, and roster names. It's been tested with my files from 2008 to 2010 and with shows from Pyware 10. Pyware 11 shows don't open, because Pyware 11 saves the dots encrypted. If a show looks locked or encrypted (drill writers can lock a show they sell), FreeFORM says so, and it never tries to unlock or decrypt drill. If a file doesn't come in right, please tell me.</li>
-            <li><strong>Coming from OpenMarch?</strong> FreeFORM opens OpenMarch files (<code>.dots</code>) too: pages, counts, measures, sections, drill numbers, names, curved paths, and the music.</li>
-            <li><strong>What FreeFORM doesn't do yet:</strong> a 3D view, cloud sync between computers, and app-store apps. Your shows are kept in your browser and in files you save.</li>
-            <li>FreeFORM isn't affiliated with Pyware, Ultimate Drill Book, or OpenMarch. It was written from scratch, from how those programs behave and what their documentation says, with none of their code.</li>
-          </ul>
+          <p><strong>Bring your older shows.</strong> FreeFORM opens Pyware 3D files (<code>.3dj</code>), and Pyware 10's <code>.3dz</code> packages with their music: sets, counts, notes, measures, set colors, sections, and roster names. It's been tested with my files from 2008 to 2010 and with shows from Pyware 10. Pyware 11 shows don't open, because Pyware 11 saves the dots encrypted. If a show looks locked or encrypted (drill writers can lock a show they sell), FreeFORM says so, and it never tries to unlock or decrypt drill. If a file doesn't come in right, please tell me.</p>
+          <p><strong>Coming from OpenMarch?</strong> FreeFORM opens OpenMarch files (<code>.dots</code>) too: pages, counts, measures, sections, drill numbers, names, curved paths, and the music.</p>
+          <p><strong>What FreeFORM doesn't do yet:</strong> a 3D view, cloud sync between computers, and app-store apps. Your shows are kept in your browser and in files you save.</p>
+          <p>FreeFORM isn't affiliated with Pyware, Ultimate Drill Book, or OpenMarch. It was written from scratch, from how those programs behave and what their documentation says, with none of their code.</p>
         </div>
       </section>
 
       <section aria-labelledby="privacy">
         <div class="wrap">
           <h2 id="privacy">Privacy</h2>
-          <p>FreeFORM has no accounts, and the drill you write never leaves your browser unless you share it.</p>
-          <ul>
-            <li>Your shows are saved in your own browser, and in the files you save. They aren't sent anywhere.</li>
-            <li>There are no ads, no trackers, and no analytics on this site.</li>
-            <li>When you send feedback or publish a new show to phones, Cloudflare Turnstile checks that you're a person and not a program flooding FreeFORM's service. It's usually invisible, and Cloudflare says it doesn't use it to track you or for ads.</li>
-            <li>The feedback form goes to a small FreeFORM service that emails it to me, through an email service called Resend. It isn't stored or used for anything else, and your email address (if you give one) is only for writing back: you get one short note saying your message arrived, and my answer if you asked something. To stop the form being used to flood someone's inbox, the service keeps a scrambled copy of your address (a hash, which can't be turned back into it) for one day. It also sees your internet address for a moment, to stop anyone sending floods of messages, and doesn't keep it.</li>
-            <li>Students' names are left out of plain share links, since anyone with the link can open it.</li>
-            <li>When you publish a show to phones, it's encrypted in your browser before it's uploaded, and the key is only in your link (the part after the #, which browsers never send to any server). FreeFORM's service stores only the encrypted file: no one can read it without your link, not even me. Shows nobody opens for six months are deleted.</li>
-            <li>The site itself is served by GitHub Pages, which keeps the usual web server logs, like any website.</li>
-          </ul>
+          <p>FreeFORM has no accounts, and the drill you write never leaves your browser unless you share it. There are no ads, no trackers, and no analytics on this site. A show you publish to phones is encrypted before it leaves your browser, so no one can read it without your link, not even me.</p>
+          <p><a href="./privacy/">The privacy details</a>: feedback, publishing, and what the services behind FreeFORM keep.</p>
         </div>
       </section>
 
@@ -204,7 +195,7 @@
         <span>© Jason Tiller and FreeFORM Drill contributors · MIT license</span>
         <a class="editor-only" href="./app/">Start writing a show</a>
         <a href="./guide/">How-to guide</a>
-        <a href="#privacy">Privacy</a>
+        <a href="./privacy/">Privacy</a>
         <a href="https://ko-fi.com/tillerdawg">Support FreeFORM</a>
       </div>
     </footer>
