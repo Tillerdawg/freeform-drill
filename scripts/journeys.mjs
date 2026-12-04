@@ -30,7 +30,7 @@ const withMusic = {
 
 async function journey(name, f) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  try { await f(ctx); console.log(`✓ ${name}`); } catch (e) { failed++; console.log(`✗ ${name}\n  ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
+  try { await f(ctx); console.log(`✓ ${name}`); } catch (e) { failed++; console.error(`✗ ${name}\n`, e); } finally { await ctx.close(); }
 }
 const check = (ok, what) => { if (!ok) throw new Error(what); };
 /** Open the editor with `show` as the autosaved show, as if it were the one open last visit. */
