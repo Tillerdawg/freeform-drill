@@ -248,6 +248,7 @@ export function drawLabels(
  * front doesn't flip it). `badge`: a filled circle behind it (selected). Dark outline so any color reads on turf or paper.
  */
 export function drawGlyph(ctx: CanvasRenderingContext2D, at: Point, glyph: string, size: number, color: string, badge?: string, outline: string = F.halo, ring?: string) {
+  if (drawDotLetters(ctx, at, glyph, size, color, outline, badge, ring)) return; // FreeFORM's own letters; the font only for what they can't draw
   const c = ctx.getTransform().transformPoint(at), k = Math.hypot(ctx.getTransform().a, ctx.getTransform().b);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -319,11 +320,10 @@ export function drawProps(
  * Performers, their incoming paths, and an optional selection box or lasso. `warn`: performers stepping over the show's
  * step limit in this move, ringed in the too-big-step red (on a dark casing, since red alone is 1.6:1 on the turf).
  * `crowd`: performers standing too close to someone (while a shape is edited), ringed the same red but dashed.
- * `dotted`: draw section letters around a dot at the exact spot (the editor; see dotLetters).
  */
 export function drawPerformers(
   ctx: CanvasRenderingContext2D, v: View, dots: Dot[], selected: Set<string>, paths: Path[], box?: [Point, Point], dpr = 1,
-  { warn, crowd, lasso, look = 'screen', dotted }: { warn?: Set<string>; crowd?: Set<string>; lasso?: Point[]; look?: Look; dotted?: boolean } = {},
+  { warn, crowd, lasso, look = 'screen' }: { warn?: Set<string>; crowd?: Set<string>; lasso?: Point[]; look?: Look } = {},
 ) {
   const s = v.scale, I = INK[look];
   ctx.setLineDash([s * 0.4, s * 0.3]);
@@ -351,8 +351,7 @@ export function drawPerformers(
     ctx.globalAlpha = d.dim ? 0.3 : 1;
     if (d.glyph) {
       // On white, a section's own color keeps the dark outline (a light color needs it); plain letters are black on a white edge.
-      const args = [sel ? F.ink : d.color ?? I.letter, d.color ? INK.screen.outline : I.outline, sel ? PALETTE.gold : undefined, sel ? I.badgeRing : undefined] as const;
-      if (!dotted || !drawDotLetters(ctx, c, d.glyph, f, ...args)) drawGlyph(ctx, c, d.glyph, f, args[0], args[2], args[1], args[3]); // a character it can't draw: the old letters
+      drawGlyph(ctx, c, d.glyph, f, sel ? F.ink : d.color ?? I.letter, sel ? PALETTE.gold : undefined, d.color ? INK.screen.outline : I.outline, sel ? I.badgeRing : undefined);
       continue;
     }
     ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
