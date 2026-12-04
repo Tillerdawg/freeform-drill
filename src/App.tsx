@@ -283,9 +283,14 @@ export function App() {
   // Each show has its own "changed since" time (unexportedKey).
   const [unexported, setUnexported] = useState(() => readTime(unexportedKey(show.id)));
   const [snooze, setSnooze] = useState(() => readTime(SNOOZE));
-  useEffect(() => { if (show !== firstShow.current && !unexported) { const now = Date.now(); writeTime(unexportedKey(show.id), now); setUnexported(now); } }, [show]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The show as it is in its file (or as it was opened with nothing unsaved): undoing back to it means nothing is unsaved again.
+  const cleanShow = useRef<Show | null>(unexported === null ? show : null);
+  useEffect(() => {
+    if (show === cleanShow.current) { if (unexported) { writeTime(unexportedKey(show.id), null); setUnexported(null); } }
+    else if (show !== firstShow.current && !unexported) { const now = Date.now(); writeTime(unexportedKey(show.id), now); setUnexported(now); }
+  }, [show]); // eslint-disable-line react-hooks/exhaustive-deps
   const [fileSavedAt, setFileSavedAt] = useState(() => readTime(fileSavedKey(show.id))); // when Save last wrote this show to a file, for the status chip
-  const backedUp = () => { const now = Date.now(); writeTime(unexportedKey(show.id), null); setUnexported(null); writeTime(fileSavedKey(show.id), now); setFileSavedAt(now); };
+  const backedUp = () => { const now = Date.now(); cleanShow.current = showRef.current; writeTime(unexportedKey(show.id), null); setUnexported(null); writeTime(fileSavedKey(show.id), now); setFileSavedAt(now); };
   const remindBackup = backupDue(show.performers.length, unexported) && Date.now() > (snooze ?? 0);
   /**
    * Open a show in the editor (from the library, a file, a blank show, the sample). The one that was open stays in the
@@ -297,7 +302,8 @@ export function App() {
     lastShow.current = s; setHist(emptyHistory<Show>());
     setShowRaw(s); setT(0); setSelected(new Set()); setSection(s.sections[0]?.id ?? '');
     if (fromFile) writeTime(unexportedKey(s.id), null);
-    firstShow.current = s; disposable.current = false; setUnexported(readTime(unexportedKey(s.id))); setFileSavedAt(readTime(fileSavedKey(s.id))); fileHandle.current = null; // a different show: ⌘S mustn't write over the last one's file
+    const since = readTime(unexportedKey(s.id)); cleanShow.current = since === null ? s : null;
+    firstShow.current = s; disposable.current = false; setUnexported(since); setFileSavedAt(readTime(fileSavedKey(s.id))); fileHandle.current = null; // a different show: ⌘S mustn't write over the last one's file
   };
   const fileHandle = useRef<FileSystemFileHandle | null>(null); // where Save last put this show (Chrome, Edge), for ⌘S
   useEffect(() => { try { sessionStorage.setItem(TAB_SHOW, show.id!); } catch { /* storage blocked */ } }, [show.id]);
@@ -352,7 +358,9 @@ export function App() {
     fromHistory.current = true;
     setPlaying(false);
     setHist(r.h);
-    setShow(withRevisionOf(r.state, show));
+    const next = normalizeFtl(withRevisionOf(r.state, show));
+    if (r.state === cleanShow.current) cleanShow.current = next; // back to the saved show: the status says so again
+    setShowRaw(next);
   };
 
   const span = useMemo(() => playRange(show, range.from, range.to), [show, range.from, range.to]);
@@ -587,6 +595,7 @@ export function App() {
     }
   }, [selectedMark, show, setShow]);
   useEffect(() => { setSelectedMark(null); }, [onSet]);
+  useEffect(() => { if (selectedMark && !show.sets[onSet]?.marks?.some((m) => m.id === selectedMark)) setSelectedMark(null); }, [show, onSet, selectedMark]); // undone or deleted: no Delete markup for nothing
   useEffect(() => { if (selectedProp && !show.props?.some((x) => x.id === selectedProp)) setSelectedProp(null); }, [show, selectedProp]);
 
   // Leaving the set (scrubbing, undo, deleting performers) ends shape editing.

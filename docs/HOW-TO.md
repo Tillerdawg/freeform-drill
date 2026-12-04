@@ -621,7 +621,7 @@ With a keyboard attached, the [keyboard shortcuts](#keyboard-shortcuts) work too
 
 ![Get a show back](img/recover.png)
 
-**Is my work saved?** The word or two beside the show's name, in the top bar, answers that, and says where: **✓ Saved in browser**, **✓ Saved to file** (the browser has it too), **File needs saving**, **Phones behind**, or **⚠ Not saved** (the most urgent one shows). Click the show's name for a line about each place your show can be:
+**Is my work saved?** The word or two beside the show's name, in the top bar, answers that, and says where: **✓ Saved in browser**, **✓ Saved to file** (the browser has it too), **File needs saving**, **Phones behind**, or **⚠ Not saved** (the most urgent one shows). If you undo your way back to the show as you last saved it, the words go back to saying it's saved. Click the show's name for a line about each place your show can be:
 
 - **Browser**: every change is saved in this browser as you go. If the browser can't save (its storage is full), it says **Browser: not saved**.
 - **File**: when you last saved a .freeform file, or **unsaved changes** if you've changed the show since.
