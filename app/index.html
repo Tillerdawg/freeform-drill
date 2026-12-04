@@ -56,7 +56,9 @@
       .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
       button > svg:only-child { margin: 0 auto; } /* icons are blocks: center them when the button is wider (44 px on touch) */
       button.primary { background: var(--green); border-color: var(--green-line); }
-      @media (hover: hover) { button.danger:hover:not(:disabled) { background: var(--danger-bg); border-color: var(--danger-line); } }
+      /* Delete looks dangerous before you touch it (Jason): red words, a red edge, and a trash icon, so it doesn't rest on color alone. */
+      button.danger:not(:disabled) { color: var(--danger); border-color: var(--danger); }
+      @media (hover: hover) { button.danger:hover:not(:disabled) { background: var(--danger-bg); border-color: var(--danger); } }
       /* Checkboxes in the house colors, big enough to hit: a dark box with a gold fill and a dark check when on (one palette). */
       input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 0 4px 0 0; vertical-align: middle; cursor: pointer;
         background: var(--bg-deep) center / 14px no-repeat; border: 2px solid var(--line-strong); border-radius: 5px; }
@@ -164,6 +166,10 @@
       }
       :where(.big) .tb-field, :where(.big) .tb-note { font-size: 14px; }
       :where(.big) .tb-sep { height: 32px; }
+      .tb-end { margin-left: auto; padding: 0 10px 0 8px; } /* Delete: at the end of the tools, away from Select and Add */
+      .toolbar:not(.toolbar-compact) .tb-pinned { margin-left: 0; }
+      @media (max-width: 1500px) { .toolbar:not(.toolbar-compact) .tb-word { display: none; } } /* Path, Labels, Markup, and Move shrink to their icons (the tooltips and names say the rest), so every tool fits */
+      @media (max-width: 1280px) { .toolbar:not(.toolbar-compact) .tb-word-sm { display: none; } } /* then Mirror and Rotate, and "Add performer" becomes "Add" */
       .tb-pinned { position: sticky; right: 0; margin-left: auto; display: inline-flex; gap: 4px; padding: 0 12px 0 8px; background: var(--bg-deep); box-shadow: -10px 0 8px var(--bg-deep); }
       .tb-menu { position: relative; display: inline-block; }
       .tb-menu .caret { font-size: 10px; opacity: .7; }
@@ -175,6 +181,8 @@
         gap: 4px; align-items: stretch; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: var(--raise);
         white-space: normal; font-size: 13px; z-index: 20; max-height: 70vh; overflow-y: auto; }
       .tb-menu-panel > button { text-align: left; }
+      @media (max-width: 1280px) { .find-long { display: none; } } /* "Find set or performer…" → "Find…" when the top bar is short of room */
+      .menu-list > button { justify-content: flex-start; text-align: left; } /* menu items read down a left edge, like any app's menus (Jason) */
       @media screen { #print-root { display: none; } }
       /* The page itself never scrolls (panels scroll inside themselves): pinned, so iOS can't leave it scrolled after
          rotating or after lifting a text box above the keyboard, which pushed the phone view up under the status bar. */

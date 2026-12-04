@@ -66,6 +66,20 @@
 - [x] The front page's and the guide's sun and moon button use the same icons as the app.
 - [x] Dot sheet headers: a long show label wraps to its own line instead of squeezing the performer's name onto two.
 
+## From the second UI review (Claude, 2026-12-04, approved by Jason)
+- [x] Every drill tool keeps its place in the toolbar whatever is selected: tools that can't run are grayed out, not hidden.
+- [x] **Delete** at the right end of the toolbar, in red with a trash can, naming what it deletes (**Delete P4**, **Delete 6**).
+- [x] **Grid** (the setting) and **Snap to grid** (the action) no longer share a name; **Find set or performer…** says what it finds.
+- [x] Keyboard shortcuts in the tooltips of the buttons that have them (Delete, Play, the count buttons, and the rest already had them).
+- [x] The pointer readout under the field starts with **Pointer:**, so it isn't taken for the selected performer's spot.
+- [x] **Place exactly (this set)** open from the start, right under the performer's coordinate.
+- [x] The selection strip always ends "and N more" instead of cutting off a section name.
+- [x] One selected performer gets a gold ring in four arcs on the field.
+- [x] **Layout** is **View**: on/off settings with a check mark, menu items lined up on the left.
+- [x] A move's yellow **Max** on the timeline is a button too: it selects who takes steps bigger than a 6-to-5 (not a Review warning).
+- [x] Review's "Nothing to fix" lists each check with a check mark.
+- [ ] Still to decide (Jason): what the selected performers' small numbers need (a legend or a tooltip), using gold for fewer things, and a smaller empty band in the timeline.
+
 ## Later milestones (rough order)
 - ✅ Shape tools: line, arc, curve, Bézier, circle, polygon, star, spiral, block (select, then shape; even or interval spacing; least-travel assignment).
 - ✅ Keyboard shortcuts for drill writing: one letter per shape, arrow-key nudges (1 step, Shift 4, Option/Alt half), ⌘/Ctrl +/− zoom the field, F or ⌘0 fit. ✅ A **?** cheat sheet (also **Help → Keyboard shortcuts**, 2026-11-16), kept in step with the guide by a test. Later: a customizable keymap.

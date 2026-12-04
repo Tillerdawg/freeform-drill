@@ -119,13 +119,15 @@ export type StepTier = 'ok' | 'yellow' | 'red';
 
 /** The show's step limit when it sets none: a step bigger than a 4-to-5 is over it (red). */
 export const STEP_LIMIT = 4;
+/** A step bigger than a 6-to-5 gets the timeline's caution sign (yellow): fine, but worth a look. */
+export const YELLOW_PER5 = 6;
 
 /** Step size for a move of `dist` steps over `counts` counts, as N-to-5 (8 = standard). Bigger than a `limit`-to-5 is red; bigger than a 6-to-5, yellow. */
 export function stepSize(dist: number, counts: number, limit = STEP_LIMIT): { per5: number; tier: StepTier } {
   if (!(counts > 0)) throw new RangeError('counts must be > 0');
   const len = dist / counts; // steps per count, in 8-to-5 steps
   const per5 = len === 0 ? Infinity : 8 / len;
-  const tier: StepTier = per5 < limit - EPS ? 'red' : per5 < 6 - EPS ? 'yellow' : 'ok';
+  const tier: StepTier = per5 < limit - EPS ? 'red' : per5 < YELLOW_PER5 - EPS ? 'yellow' : 'ok';
   return { per5, tier };
 }
 

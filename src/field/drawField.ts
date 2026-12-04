@@ -381,6 +381,17 @@ export function drawPerformers(
     }
     ctx.setLineDash([]);
   }
+  // One performer picked: a wider ring in four arcs around them, on a dark casing, so a lone pick stands out under the
+  // pointer (Jason). Four arcs, not a full circle: a different shape from the red step ring and the dashed too-close ring.
+  if (selected.size === 1) for (const d of dots) {
+    if (!selected.has(d.id)) continue;
+    const c = toScreen(v, d.at), rr = r * 2.3, lw = Math.max(2 * dpr, r * 0.28), arc = (Math.PI * 2 * rr) / 4;
+    ctx.setLineDash([arc * 0.6, arc * 0.4]); ctx.lineDashOffset = -arc * 0.2; // the gaps sit at the corners, not on the axes
+    for (const [color, width] of [[PALETTE['bg-deep'], lw + 3 * dpr], [I.selLine, lw]] as const) {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  }
   drawLabels(ctx, dots.map((d) => ({ ...d, first: selected.has(d.id) })), v, r, Math.max(10 * dpr, s * 0.8), I.label, I.halo); // at least 10 CSS px: smaller isn't readable; black outline so yard lines don't swallow them
 
   if (box) {

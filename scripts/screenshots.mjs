@@ -95,16 +95,16 @@ shot('editor', async () => {
 });
 shot('find', async () => {
   const page = await editor();
-  await page.getByRole('button', { name: 'Find…', exact: true }).click();
+  await page.getByRole('button', { name: /^Find( set or performer)?…$/ }).click();
   const panel = page.getByRole('dialog', { name: 'Go to set' });
   await panel.getByRole('searchbox').fill('m. 7');
   await panel.getByRole('button', { name: /Set 3/ }).waitFor();
   await save(page, 'find', await around(panel.locator(':scope > section')));
 });
 shot('white-field', async () => {
-  // Layout → White field, set 2 with part of the arc selected.
+  // View → White field, set 2 with part of the arc selected.
   const page = await editor();
-  await page.getByRole('button', { name: /^Layout/ }).click();
+  await page.getByRole('button', { name: /^View/ }).click();
   await page.getByRole('button', { name: 'White field' }).click();
   await goSet(page, 2);
   await box(page, { x: -24, y: 40 }, { x: -2, y: 22 });

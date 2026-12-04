@@ -206,7 +206,7 @@ await journey('Find a measure and performer, focus a move warning, and preview a
   const page = await editorWith(ctx, draft);
   await page.getByRole('button', { name: 'Help', exact: true }).click();
   await page.getByRole('button', { name: /^Try the practice show/ }).click();
-  const find = page.getByRole('button', { name: 'Find…', exact: true });
+  const find = page.getByRole('button', { name: /^Find( set or performer)?…$/ });
   await find.click();
   const measure = page.getByRole('searchbox', { name: 'Search by set or measure' });
   await measure.fill('m. 7');

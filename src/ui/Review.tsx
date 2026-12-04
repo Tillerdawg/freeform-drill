@@ -131,8 +131,20 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
             </Fragment>
           ))}
         </ul>
-      ) : <p style={{ margin: 0, padding: 10 }}>{checking ? 'Checking the show…' : filteredMove > 0 ? 'No warnings in this move.' : dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : 'Nothing to fix: no very big steps, nobody too close, every imported path still fits, every performer has a spot in every set, and every count is written.'}</p>}
+      ) : <p style={{ margin: 0, padding: 10 }}>{checking ? 'Checking the show…' : filteredMove > 0 ? 'No warnings in this move.' : dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : <AllClear limit={show.stepLimit ?? STEP_LIMIT} />}</p>}
       </>}
     </section>
   );
+}
+
+/** Nothing to fix: each check Review makes, with a check mark, so you can see what was looked at (Jason). */
+function AllClear({ limit }: { limit: number }) {
+  const checks = [`No steps bigger than a ${limit}-to-5`, 'Nobody too close', 'Every imported path still fits', 'Every performer has a spot in every set',
+    'Every count is written', 'Every section has its own letter'];
+  return <>
+    <strong style={{ display: 'block', marginBottom: 4 }}>Nothing to fix</strong>
+    <span role="list" style={{ display: 'grid', gap: 2 }}>
+      {checks.map((c) => <span role="listitem" key={c}><span aria-hidden style={{ display: 'inline-block', width: '1.3em', fontWeight: 700, color: 'var(--green-line)' }}>✓</span>{c}</span>)}
+    </span>
+  </>;
 }
