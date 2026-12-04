@@ -64,7 +64,8 @@ const save = (page, name, clip) => page.screenshot({ path: `${OUT}${name}.png`, 
 
 const menu = (page, name) => page.getByRole('button', { name: new RegExp(`^${name}`) }).first().click().then(() => page.waitForTimeout(200));
 const W = 1440, H = 900;
-const sidebar = { x: 1095, y: 125, width: W - 1095, height: 600 };
+const sidebar = { x: W - 301, y: 84, width: 301, height: 600 }; // the inspector, from its always-there strip down
+const tab = (page, name) => page.getByRole('tab', { name: new RegExp(`^${name}`) }).click().then(() => page.waitForTimeout(200));
 /** Clip around an element, padded. */
 const showMenu = (page) => page.getByRole('button', { name: /^Show: / }).first().click().then(() => page.waitForTimeout(250));
 /** Clip around a menu's button and its open panel together. */
@@ -282,13 +283,14 @@ shot('coordinates', async () => {
   const g = await spot(page, { x: -20, y: 14 });
   await page.mouse.click(g.x, g.y);
   await page.waitForTimeout(200);
+  await tab(page, 'Select');
   await page.getByText('All sets').first().evaluate((b) => { // scroll the sidebar until the readout clears the save-status panel pinned at its bottom
     let el = b.parentElement;
     while (el && !(el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY !== 'visible')) el = el.parentElement;
     el?.scrollBy(0, b.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom + 160);
   });
   await page.waitForTimeout(200);
-  await save(page, 'coordinates', { ...sidebar, y: sidebar.y + 46, height: 580 }); // the selection box, down to the coordinate
+  await save(page, 'coordinates', { ...sidebar, height: 600 }); // the strip, the tabs, and the Select tab down to the coordinate
 });
 shot('step-warnings', async () => {
   const page = await editor({ practice: true }); // set 4 in only 8 counts
@@ -299,18 +301,18 @@ shot('review', async () => {
   // The practice show's Review list over the field, its first item checked (a checked box and the Dismiss count). Clicking
   // an item shrinks the panel to just it (shot 'review-one').
   const page = await editor({ practice: true });
-  await menu(page, 'Review');
+  await page.getByRole('tab', { name: /^Review/ }).click();
   await page.locator('section[aria-label=Review] li input[type=checkbox]').first().check();
   await page.waitForTimeout(300);
-  await save(page, 'review', { x: 380, y: 128, width: 730, height: 610 });
+  await save(page, 'review', { x: W - 301, y: 84, width: 301, height: 560 });
 });
 shot('review-one', async () => {
   // A warning gone to: the pair ringed and selected, and the panel down to that one warning, with Previous and Next.
   const page = await editor({ practice: true });
-  await menu(page, 'Review');
+  await page.getByRole('tab', { name: /^Review/ }).click();
   await page.locator('section[aria-label=Review] li button').first().click();
   await page.waitForTimeout(300);
-  await save(page, 'review-one', { x: 380, y: 128, width: 730, height: 610 });
+  await save(page, 'review-one', { x: 380, y: 84, width: W - 380, height: 610 });
 });
 shot('ftl', async () => {
   const page = await editor();
@@ -347,6 +349,7 @@ shot('props', async () => {
   const p = await spot(page, { x: 24, y: 70 });
   await page.mouse.click(p.x, p.y);
   await page.waitForTimeout(200);
+  await tab(page, 'Show');
   const add = page.getByRole('button', { name: '+ Prop' });
   await add.evaluate((b) => { // scroll the sidebar until the whole prop box clears the save-status panel pinned at its bottom
     let el = b.parentElement;
@@ -355,7 +358,7 @@ shot('props', async () => {
   });
   await page.waitForTimeout(200);
   const list = await add.boundingBox();
-  await save(page, 'props', { x: 1095, y: list.y + list.height + 12 - 380, width: W - 1095, height: 380 }); // the field's picture is in the editor shot
+  await save(page, 'props', { x: W - 301, y: list.y + list.height + 12 - 380, width: 301, height: 380 }); // the field's picture is in the editor shot
 });
 shot('letters', async () => {
   // The winds and battery spell GO in set 4 (Letters, W).
@@ -383,6 +386,7 @@ shot('trace', async () => {
     localStorage.setItem('freeform:autosave', JSON.stringify(show));
   });
   await page.reload(); await page.waitForSelector('canvas'); await page.waitForTimeout(600);
+  await tab(page, 'Show');
   await page.getByText('Picture to trace').click();
   await page.waitForTimeout(200);
   await save(page, 'trace', { x: 0, y: 125, width: W, height: 640 });
@@ -419,6 +423,7 @@ shot('route', async () => {
 });
 shot('sections', async () => {
   const page = await editor();
+  await tab(page, 'Show');
   const head = page.getByText('Sections', { exact: true });
   await head.click();
   await page.waitForTimeout(200);
@@ -426,6 +431,7 @@ shot('sections', async () => {
 });
 shot('roster', async () => {
   const page = await editor();
+  await tab(page, 'Show');
   const head = page.getByText('Roster', { exact: true });
   await head.click();
   await page.waitForTimeout(200);
@@ -494,8 +500,10 @@ shot('music-lineup', async () => {
 });
 shot('movements', async () => {
   const page = await editor();
-  await menu(page, 'Movements');
-  await save(page, 'movements', { x: 0, y: 430, width: 760, height: H - 430 });
+  await page.getByRole('tab', { name: 'Show' }).click();
+  await page.locator('summary', { hasText: 'Movements' }).click();
+  await page.waitForTimeout(200);
+  await save(page, 'movements', { x: W - 301, y: 84, width: 301, height: 330 });
 });
 shot('print', async () => {
   const page = await editor();

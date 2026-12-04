@@ -16,7 +16,7 @@ import { pinchView } from './perform/gestures';
 import { coarse } from './perform/device';
 import { HANDLE_PX, drawField, drawHandleFocus, drawMarks, drawPerformers, drawProps, drawShape, fitClearOfBox, fitView, toScreen, toWorld, type Path, type View } from './field/drawField';
 import { frameDrag, selectionFrame } from './field/frame';
-import { Sidebar, type Snap, type Tool } from './ui/Sidebar';
+import { Sidebar, type SideTab, type Snap, type Tool } from './ui/Sidebar';
 import { Timeline } from './ui/Timeline';
 import { hasOwnStartingSections, saveStartingList, startingSections } from './ui/startingSections';
 import { saveStartingField, startingField } from './ui/startingField';
@@ -53,7 +53,7 @@ import { RosterImport } from './ui/RosterImport';
 import { practiceShow, sampleShow } from './engine/sample';
 
 import { AUTOSAVE } from './ui/showStore';
-import { IconFit, IconZoomIn, IconZoomOut } from './ui/icons';
+import { IconExport, IconFit, IconHelp, IconLayout, IconShare, IconZoomIn, IconZoomOut } from './ui/icons';
 import { useSettled } from './ui/useSettled';
 import { ShortcutsDialog } from './ui/Shortcuts';
 import { backupDue, DAY, readTime, UNEXPORTED, unexportedKey, writeTime } from './ui/backupReminder';
@@ -164,7 +164,8 @@ export function App() {
   const [box, setBox] = useState<[Point, Point]>();
   const [lasso, setLasso] = useState<Point[]>(); // the outline being drawn (Option/Alt-drag, or with Lasso on)
   const [lassoOn, setLassoOn] = useState(false); // dragging on open field lassos instead of boxing (touch screens: no Option key)
-  const [reviewing, setReviewing] = useState(false);
+  const [sideTab, setSideTab] = useState<SideTab>('set'); // the inspector's tab
+  const openTab = (tab: SideTab) => { setSideChoice(true); setSideTab(tab); }; // the sidebar may be closed (a narrow window)
   const drag = useRef<Drag | null>(null);
   // Sidebar: beside the field on a wide window; on a narrow one (an iPad in portrait, Split View), or a short touch screen
   // (an open iPhone Duo on its side, 585 px tall), hidden until asked for, then over the field's right side, so opening
@@ -175,6 +176,8 @@ export function App() {
   const [sideChoice, setSideChoice] = useState<boolean | null>(null); // null: the default for this width
   useEffect(() => setSideChoice(null), [narrow]);
   const sideOpen = sideChoice ?? !narrow;
+  const reviewing = sideOpen && sideTab === 'review';
+  const setReviewing = (on: boolean) => (on ? openTab('review') : setSideTab('set'));
   const [sideLeft, setSideLeft] = useState(() => layoutPref('sideLeft')); // sidebar on the left instead of the right
   const [bigButtons, setBigButtons] = useState(() => layoutPref('bigButtons')); // Layout → Large buttons; big() reads it, this re-renders
   const [whiteField, setWhiteField] = useState(() => layoutPref('whiteField')); // a white field with black lines, instead of green turf
@@ -1259,16 +1262,12 @@ export function App() {
           {fileError ? <span role="alert" style={{ color: 'var(--danger)' }}>{fileError}</span>
             : tool === 'turn' && <span style={{ color: 'var(--gold)' }}>{coarse() ? "Tap the field for each of the leader's turns, in marching order, then tap Select" : "Click the field for each of the leader's turns, in marching order. Esc when done"}</span>}
         </span>
-        <span style={{ flex: 'none' }}>
-          <button aria-pressed={reviewing} onClick={() => setReviewing(!reviewing)} title="Every problem in the show: steps over the limit, performers too close, imported paths gone straight, missing spots, and counts not written">
-            Review{issues.length ? ` (${issues.length})` : ''}</button>
-        </span>
         {/* Getting the drill to the band is the payoff: Share in reach, printing and video under Export. */}
         <span style={{ flex: 'none' }}>
-          <button className="primary" onClick={() => setSharing(true)} disabled={!show.performers.length} title="A link that opens this show on performers' and staff phones">{show.revision ? 'Publish update…' : 'Share…'}</button>
+          <button className="primary" onClick={() => setSharing(true)} disabled={!show.performers.length} title="A link that opens this show on performers' and staff phones"><IconShare />{show.revision ? 'Publish update…' : 'Share…'}</button>
         </span>
         <span style={{ flex: 'none' }}>
-          <Menu label="Export" title="Print dot sheets and drill charts, or make a video" disabled={show.performers.length ? undefined : 'Add performers first'}>{(close) => (
+          <Menu label={<><IconExport />Export</>} name="Export" title="Print dot sheets and drill charts, or make a video" disabled={show.performers.length ? undefined : 'Add performers first'}>{(close) => (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>
               <button onClick={() => { close(); setPrinting(true); }} title="Dot sheets and drill charts (print or save as PDF)">Print…</button>
               <button onClick={() => { close(); setVideo(true); }} title="An MP4 video of the show, with the music, for a group chat or the boosters">Video…</button>
@@ -1276,7 +1275,7 @@ export function App() {
           )}</Menu>
         </span>
         <span style={{ flex: 'none' }}>
-          <Menu label="Help" title="The how-to guide, step-by-step checklists, getting a show back, and the sample and practice shows">{(close) => (
+          <Menu label={<><IconHelp />Help</>} name="Help" title="The how-to guide, step-by-step checklists, getting a show back, and the sample and practice shows">{(close) => (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 280 }}>
               <span className="menu-head">Learn</span>
               <button onClick={() => { close(); window.open(GUIDE, '_blank', 'noopener'); }} title="The step-by-step guide, with pictures (opens in a new tab)">How-to guide</button>
@@ -1297,7 +1296,7 @@ export function App() {
           )}</Menu>
         </span>
         <span style={{ flex: 'none' }}>
-          <Menu label="Layout" title={`Put the sidebar on the left or right and the timeline on the top or bottom, or switch to a white ${show.surface ? 'floor' : 'field'}`}>{(close) => (
+          <Menu label={<><IconLayout />Layout</>} name="Layout" title={`Put the sidebar on the left or right and the timeline on the top or bottom, or switch to a white ${show.surface ? 'floor' : 'field'}`}>{(close) => (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>
               <button onClick={() => { close(); setSideLeft(!sideLeft); setLayoutPref('sideLeft', !sideLeft); }}>{sideLeft ? 'Sidebar on the right' : 'Sidebar on the left'}</button>
               <button onClick={() => { close(); setTimelineTop(!timelineTop); setLayoutPref('timelineTop', !timelineTop); }}>{timelineTop ? 'Timeline at the bottom' : 'Timeline at the top'}</button>
@@ -1316,7 +1315,7 @@ export function App() {
         <span className="topbar-wide-only" style={{ flex: 'none' }}><ThemeButton /></span>
       </div>
       <Toolbar openAdd={openAdd} t={t} setT={(x) => { setPlaying(false); setT(x); }} selectedProp={selectedProp} setSelectedProp={setSelectedProp}
-        selectedMark={selectedMark} setSelectedMark={setSelectedMark} showSidebar={() => setSideChoice(true)} openTrace={() => { setSideChoice(true); setTraceAsk((n) => n + 1); }} show={show} setShow={setShow} onSet={onSet} selected={selected} setSelected={setSelected} tool={tool} setTool={setTool}
+        selectedMark={selectedMark} setSelectedMark={setSelectedMark} showSidebar={() => setSideChoice(true)} openTrace={() => { openTab('show'); setTraceAsk((n) => n + 1); }} show={show} setShow={setShow} onSet={onSet} selected={selected} setSelected={setSelected} tool={tool} setTool={setTool}
         section={section} setSection={setSection} snap={snap} setSnap={setSnap} pivot={pivotId} setPivot={setPivotId}
         onUndo={() => step('undo')} onRedo={() => step('redo')} canUndo={!!hist.past.length} canRedo={!!hist.future.length}
         sidebar={{ open: sideOpen, toggle: () => setSideChoice(!sideOpen), left: sideLeft }}
@@ -1403,7 +1402,6 @@ export function App() {
             doneText={<>Your band has the show. Each time you change the drill, publish again: the save status at the bottom of the sidebar says when phones are behind. <strong>Close</strong> puts this list away.</>} />
           : gsSteps && show.performers.length > 0 && <GettingStarted steps={gsSteps} onHide={hideGs}
             doneText={<>All five done: you've written your first move and checked it. When you're ready for your band to learn it: <button onClick={() => { hideGs(); startSb(); }}>Send it to your band</button></>} />)}
-        {reviewing && <ReviewPanel show={checked} setShow={setShow} checking={!reviewed} issues={issues} all={allIssues} dismissed={dismissed} onGo={goToIssue} onClose={() => setReviewing(false)} />}
         {/* Floats over the field so its changing length can't move the layout. */}
         {(notice?.t === t || hover) && (
           <div role={notice?.t === t ? 'status' : undefined} style={{ position: 'absolute', left: 8, bottom: 8, maxWidth: 'calc(100% - 16px)', padding: '4px 8px', borderRadius: 4,
@@ -1429,6 +1427,8 @@ export function App() {
         clip={clip ? Object.keys(clip).length : 0} onCopy={copySpots} onPaste={pasteSpots} selectedProp={selectedProp} setSelectedProp={setSelectedProp} onTrace={() => setTraceTick((n) => n + 1)} traceAsk={traceAsk}
         onUndo={() => step('undo')} onRedo={() => step('redo')} canUndo={!!hist.past.length} canRedo={!!hist.future.length}
         onFit={fit} shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)}
+        tab={sideTab} setTab={setSideTab} issueCount={issues.length}
+        review={<ReviewPanel show={checked} setShow={setShow} checking={!reviewed} issues={issues} all={allIssues} dismissed={dismissed} onGo={goToIssue} />}
       />
       </div>
       </div>

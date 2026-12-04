@@ -49,6 +49,19 @@
 - No tempo on dot sheets or drill charts (Jason, 2026-11-29): the tempos are on the score, and staff know them from it.
 - [x] Ask: tell Dale both are in. Sent 2026-11-29.
 
+## From Claude's look at the whole app (2026-12-04)
+- [x] Printed dot sheets on white (they picked up the phone card's dark background), "File needs saving" clears after undo, no leftover **Delete markup**.
+- [x] The sidebar as an inspector, like FileMaker's: a strip that always says the set and what's selected, and **Set**, **Select**, **Show**, and **Review** tabs. **Review** moved into its tab, **Movements** into **Show**.
+- [x] One icon family (Material Symbols Rounded, weight 600, plus ones drawn for FreeFORM: Line, Arc, Curve, Bézier, Spiral, the metronome, and the notes), with words, on the toolbar, the Shape menu, the top bar, the tabs, and the timeline bar.
+- [x] The opening tempo written as ♩ = 120; **Click** is **Metronome**; the bottom bar fits both iPad sizes.
+- [x] Step warnings in three ways: color, a caution or stop sign, and "very big" in words (no "limit": a 4-to-5 is a rule of thumb).
+- [ ] The Shape options panel still floats over the field: move it into the **Select** tab, and open that tab when a shape starts.
+- [ ] Mark too-close pairs on the field while a shape is being edited.
+- [ ] Dot labels that collide in arcs and tight files: section symbols, or labels that move out of each other's way (talk it through first).
+- [ ] A preview of page 1 in the Print dialog.
+- [ ] The front page: shorter lines, fewer lists, privacy details on their own page.
+- [ ] The icons on the front page and the guide (their sun and moon button) still use the old drawings.
+
 ## Later milestones (rough order)
 - ✅ Shape tools: line, arc, curve, Bézier, circle, polygon, star, spiral, block (select, then shape; even or interval spacing; least-travel assignment).
 - ✅ Keyboard shortcuts for drill writing: one letter per shape, arrow-key nudges (1 step, Shift 4, Option/Alt half), ⌘/Ctrl +/− zoom the field, F or ⌘0 fit. ✅ A **?** cheat sheet (also **Help → Keyboard shortcuts**, 2026-11-16), kept in step with the guide by a test. Later: a customizable keymap.

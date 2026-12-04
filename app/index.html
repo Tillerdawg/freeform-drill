@@ -46,6 +46,9 @@
       button.icon { padding: 4px 7px; }
       /* At least 24 by 24 px for anything you click (WCAG 2.2, target size); touch screens get 44 below. */
       @media (pointer: fine) { button { min-height: 24px; min-width: 24px; box-sizing: border-box; } }
+      /* A button with an icon and words: the icon sits before the words, centered on them (src/ui/icons.tsx). */
+      button:has(> svg) { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+      button:has(> svg):not(.icon) { padding-left: 6px; }
       .sr-only:focus-visible + * { outline: 2px solid var(--gold); outline-offset: 1px; } /* a hidden control (the timeline's count) shows its focus on what it stands for */
       /* A narrow number box (a section's count): no up/down arrows, which take most of its width in some browsers (Dale Hallerberg, 2026-11-29) */
       input.no-spin { -moz-appearance: textfield; appearance: textfield; }
@@ -86,6 +89,7 @@
         border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-deep); position: relative; z-index: 5; }
       .toolbar + .toolbar { border-top: none; } /* the second toolbar row: its pinned panel buttons give the 12 px edge, like Undo above */
       @media (max-width: 820px) { :where(.big) .tb-long { display: none; } }
+      @media (max-width: 1600px) { .tb-long-xl { display: none; } } /* with performers picked, the icons and words fit a 1440 screen: "Rotate", "Snap", "Reset" (the tooltips say the rest) */
       /* An upright iPad (mini, 744 wide, and up to 900): the top bar's buttons sit closer, and the sun/moon button moves
          into Layout, so everything fits without scrolling (it ran 136 px past the edge). */
       .topbar-narrow-only { display: none; }

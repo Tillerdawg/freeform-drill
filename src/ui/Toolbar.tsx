@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
-import { IconRedo, IconSidebar, IconSidebarLeft, IconTimeline, IconTimelineTop, IconUndo } from './icons';
+import { IconAddPerformer, IconArc, IconArrow, IconBezier, IconBlock, IconCircle, IconCurve, IconDraw, IconLabels, IconLetters, IconLine, IconMirror, IconMove, IconPath, IconPolygon,
+  IconRedo, IconRotate, IconSelect, IconShape, IconSidebar, IconSidebarLeft, IconSnap, IconSpiral, IconStar, IconText, IconTimeline, IconTimelineTop, IconUndo } from './icons';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { addBezierSegment, addCurvePoint, cleanText, coilGap, placeInner, type Shape, type ShapeKind } from '../engine/shapes';
 import { distance } from '../engine/coords';
@@ -56,6 +57,8 @@ export interface ToolbarProps {
 export const SHAPES: [ShapeKind, string, string][] = [['line', 'Line', 'L'], ['arc', 'Arc', 'R'], ['curve', 'Curve', 'U'], ['bezier', 'Bézier', 'B'],
   ['circle', 'Circle', 'O'], ['polygon', 'Polygon', 'P'], ['star', 'Star', 'X'], ['spiral', 'Spiral', 'S'], ['block', 'Block', 'K'], ['text', 'Letters', 'W']];
 const MARKUP: [Tool, string][] = [['text', 'Text (T)'], ['arrow', 'Arrow'], ['draw', 'Draw']];
+const MARKUP_ICON: Partial<Record<Tool, () => ReactNode>> = { text: IconText, arrow: IconArrow, draw: IconDraw };
+const SHAPE_ICON: Record<ShapeKind, () => ReactNode> = { line: IconLine, arc: IconArc, curve: IconCurve, bezier: IconBezier, circle: IconCircle, polygon: IconPolygon, star: IconStar, spiral: IconSpiral, block: IconBlock, text: IconLetters };
 const row: React.CSSProperties = { display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 };
 const help: React.CSSProperties = { margin: '6px 0 0', opacity: 0.75, fontSize: 12, whiteSpace: 'normal' };
 
@@ -102,7 +105,7 @@ export function Toolbar(p: ToolbarProps) {
     const r = addProp(show, `Prop ${props.length + 1}`, 8, 8, false, newPropSpot(show)); // an 8 by 8 square in the middle (Jason)
     setShow(() => r.show); p.setSelected(new Set()); p.setSelectedMark(null); p.setSelectedProp(r.id); p.setTool('select'); p.showSidebar();
   };
-  const addMain = { label: <>Add<span className="tb-long"> Performer</span> ({letter})</>, name: `Add Performer (${letter})`, title: `Place ${show.sections.find((s) => s.id === p.section)?.name ?? 'performers'}: click the field for each one (A). ▾ for another section, a set, or a prop`, onClick: () => p.setTool('add') };
+  const addMain = { label: <><IconAddPerformer />Add<span className="tb-long"> performer</span> ({letter})</>, name: `Add performer (${letter})`, title: `Place ${show.sections.find((s) => s.id === p.section)?.name ?? 'performers'}: click the field for each one (A). ▾ for another section, a set, or a prop`, onClick: () => p.setTool('add') };
 
   return (
     <>
@@ -111,7 +114,7 @@ export function Toolbar(p: ToolbarProps) {
         panel buttons are pinned to the right end, so they stay in reach if a narrow window makes the row scroll. */}
     <div className="toolbar" role="toolbar" aria-label="Drill tools">
       <div role="radiogroup" aria-label="Performer tool" style={{ display: 'inline-flex', gap: 4 }}>{/* separate buttons, like Delete (Jason) */}
-        <button role="radio" aria-checked={p.tool === 'select'} onClick={() => p.setTool('select')} title="Select and move performers, markup, and props (V)">Select</button>
+        <button role="radio" aria-checked={p.tool === 'select'} onClick={() => p.setTool('select')} title="Select and move performers, markup, and props (V)"><IconSelect on={p.tool === 'select'} />Select</button>
         <Menu label={addMain.label} name={addMain.name} openNow={p.openAdd} pressed={p.tool === 'add'} main={addMain}
           title="Choose what Add adds: a set, a section's performers, or a prop">
           {(close) => <AddPanel {...p} close={close} addSet={addSet} addProp={addPropNow} />}
@@ -120,11 +123,11 @@ export function Toolbar(p: ToolbarProps) {
       <DeleteButton {...p} />
       <span className="tb-sep" />
       {any ? <>
-        <Menu label="Shape" disabled={needs(many, ids.length === 1 ? 'Select 2 or more performers' : pick)} keepOpen={!!p.shape} collapsible={p.shape?.kind === 'bezier'} pressed={!!p.shape}
+        <Menu label={<><IconShape />Shape</>} name="Shape" disabled={needs(many, ids.length === 1 ? 'Select 2 or more performers' : pick)} keepOpen={!!p.shape} collapsible={p.shape?.kind === 'bezier'} pressed={!!p.shape}
           title="Shape the selection into a line, arc, curve, Bézier, circle, polygon, star, spiral, block, or letters">
           {() => <ShapePanel {...p} />}
         </Menu>
-        <Menu label="Mirror" disabled={needs(any, pick)} title="Flip the selection across the 50 or front to back, or copy one side onto the other">
+        <Menu label={<><IconMirror />Mirror</>} name="Mirror" disabled={needs(any, pick)} title="Flip the selection across the 50 or front to back, or copy one side onto the other">
           {() => <>
             <button onClick={() => { setShow((s) => flip(s, onSet, ids, 'x')); setNote(''); }} title="Swap sides: Side 1 ↔ Side 2">Flip across the 50</button>
             <button onClick={() => { setShow((s) => flip(s, onSet, ids, 'y')); setNote(''); }} title="Swap front and back">Flip front ↔ back</button>
@@ -137,8 +140,8 @@ export function Toolbar(p: ToolbarProps) {
             {note && <p role="alert" style={{ ...help, color: 'var(--danger)', opacity: 1 }}>{note}</p>}
           </>}
         </Menu>
-        {/* On a narrow iPad the label shortens to "Rotate"; the name stays "Rotate & Scale" for screen readers. */}
-        <Menu label={<>Rotate<span className="tb-long-md"> &amp; Scale</span></>} name="Rotate & Scale" disabled={needs(many, ids.length === 1 ? 'Select 2 or more performers' : pick)}
+        {/* On a narrow iPad the label shortens to "Rotate"; the name stays "Rotate and scale" for screen readers. */}
+        <Menu label={<><IconRotate />Rotate<span className="tb-long-md tb-long-xl"> and scale</span></>} name="Rotate and scale" disabled={needs(many, ids.length === 1 ? 'Select 2 or more performers' : pick)}
           title="Rotate the selection by a number of degrees, or expand or contract it">
           {() => <>
             <label style={{ fontSize: 12 }}>Around{' '}
@@ -161,11 +164,11 @@ export function Toolbar(p: ToolbarProps) {
             {note && <p role="alert" style={{ ...help, color: 'var(--danger)', opacity: 1 }}>{note}</p>}
           </>}
         </Menu>
-        <Menu label="Path" disabled={needs(any && onSet > 0, onSet === 0 ? 'Set 1 has no move into it' : pick)}
+        <Menu label={<><IconPath />Path</>} name="Path" disabled={needs(any && onSet > 0, onSet === 0 ? 'Set 1 has no move into it' : pick)}
           title="How the selected performers get to their spots in this set: straight, follow the leader, or a custom path">
           {(close) => <FtlPanel {...p} ids={ids} close={close} />}
         </Menu>
-        <Menu label="Labels" disabled={needs(any, pick)} title="Where the selected performers' labels sit in this set">
+        <Menu label={<><IconLabels />Labels</>} name="Labels" disabled={needs(any, pick)} title="Where the selected performers' labels sit in this set">
           {() => <>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
               <LabelCompass value={sides.size === 1 ? ([...sides][0] as LabelSide | '') : 'mixed'} onPick={(side) => { setShow((s) => setLabelSide(s, onSet, ids, side)); setNote(''); }} />
@@ -183,11 +186,11 @@ export function Toolbar(p: ToolbarProps) {
           </>}
         </Menu>
         <button disabled={!any} onClick={snapSel}
-          title={any ? `Round the selected performers onto ${snapUnit === 1 ? 'whole' : snapUnit === 0.5 ? 'half' : 'quarter'} steps${p.snap ? '' : ' (Free has no grid, so whole steps)'}, for dots left off the grid by a rotate, a shape, or an import` : `Rounds selected performers onto the grid (${pick.toLowerCase()})`} >Snap selected</button>
+          title={any ? `Round the selected performers onto ${snapUnit === 1 ? 'whole' : snapUnit === 0.5 ? 'half' : 'quarter'} steps${p.snap ? '' : ' (Free has no grid, so whole steps)'}, for dots left off the grid by a rotate, a shape, or an import` : `Rounds selected performers onto the grid (${pick.toLowerCase()})`} ><IconSnap />Snap<span className="tb-long-xl"> selected</span></button>
         {snapNote && <span role="alert" className="tb-note" title={snapNote}>{snapNote}</span>}
         <button disabled={!(any && onSet > 0)} onClick={() => setShow((s) => placeInSet(s, onSet, Object.fromEntries(ids.map((id) => [id, s.sets[onSet - 1].pos[id]]))))}
           title={onSet > 0 ? `Put the selected performers back where they were in set ${show.sets[onSet - 1].name} (Undo reverses it)` : onSet === 0 ? 'Set 1 has no set before it' : pick} aria-label={`Reset to set ${onSet > 0 ? show.sets[onSet - 1].name : '…'}`}>
-          Reset<span className="tb-long-sm"> to set {onSet > 0 ? show.sets[onSet - 1].name : '…'}</span>
+          Reset<span className="tb-long-sm tb-long-xl"> to set {onSet > 0 ? show.sets[onSet - 1].name : '…'}</span>
         </button>
       </> : <>
         <label className="tb-field" title="Snap to grid: the grid performers stick to as you drag or add them">Snap<span className="tb-long-md"> to grid</span>
@@ -200,13 +203,13 @@ export function Toolbar(p: ToolbarProps) {
         </label>
       </>}
       {(!any || markup) && <>
-        <Menu label={markup ? markup[1].replace(' (T)', '') : 'Markup'} pressed={!!markup} title="Notes, arrows, and drawing on this set's page">
+        <Menu label={<>{markup ? MARKUP_ICON[markup[0]]!() : <IconDraw />}{markup ? markup[1].replace(' (T)', '') : 'Markup'}</>} name={markup ? markup[1].replace(' (T)', '') : 'Markup'} pressed={!!markup} title="Notes, arrows, and drawing on this set's page">
           {(close) => MARKUP.map(([t, l]) => (
-            <button key={t} role="menuitemradio" aria-checked={p.tool === t} onClick={() => { p.setTool(t); close(); }}>{l}</button>
+            <button key={t} role="menuitemradio" aria-checked={p.tool === t} onClick={() => { p.setTool(t); close(); }}>{MARKUP_ICON[t]!()}{l}</button>
           ))}
         </Menu>
       </>}
-      <Menu label="Move" disabled={needs(onSet > 0, onSet === 0 ? 'Set 1 has no move into it' : 'Scrub to a set first')}
+      <Menu label={<><IconMove />Move</>} name="Move" disabled={needs(onSet > 0, onSet === 0 ? 'Set 1 has no move into it' : 'Scrub to a set first')}
         title="The move into this set: when the selected performers step off, whether they turn, and anyone who comes too close">
         {() => <MovePanel {...p} ids={ids} />}
       </Menu>
@@ -286,7 +289,7 @@ function ShapePanel({ shape, startShape, updateShape, endShape, openTrace, indep
     <>
       <div style={{ ...row, marginTop: 0 }} role="radiogroup" aria-label="Shape">
         {SHAPES.map(([k, l, key]) => (
-          <button key={k} role="radio" aria-checked={shape?.kind === k} onClick={() => startShape(k)} title={`${l} (${key})`}>{l}</button>
+          <button key={k} role="radio" aria-checked={shape?.kind === k} onClick={() => startShape(k)} title={`${l} (${key})`}>{SHAPE_ICON[k]()}{l}</button>
         ))}
       </div>
       {shape && (
@@ -487,7 +490,7 @@ function MovePanel({ show, setShow, onSet, ids, setSelected }: ToolbarProps & { 
               <button onClick={() => setShow((s) => setTurning(s, onSet, ids, false))}>Straight instead</button>
             </div>
             : <div style={{ ...row, marginTop: 0 }}>
-              <button onClick={() => { if (!fit) { setTurnNote(`They don't turn between set ${show.sets[onSet - 1].name} and set ${set.name}. Rotate them first (Rotate & Scale, or the knob).`); return; } setTurnNote(''); setShow((s) => setTurning(s, onSet, ids, true)); }}
+              <button onClick={() => { if (!fit) { setTurnNote(`They don't turn between set ${show.sets[onSet - 1].name} and set ${set.name}. Rotate them first (Rotate and scale, or the knob).`); return; } setTurnNote(''); setShow((s) => setTurning(s, onSet, ids, true)); }}
                 title="March arcs around the turn that takes them from their old spots to their new ones, instead of straight lines">Turn as a group</button>
               {fit && <span style={{ fontSize: 12, opacity: 0.75 }}>{Math.round(Math.abs(fit.angle) * 180 / Math.PI)}° {fit.angle > 0 ? 'counterclockwise' : 'clockwise'}</span>}
             </div>}

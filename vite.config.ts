@@ -36,7 +36,7 @@ const sample: Plugin = {
   generateBundle() { this.emitFile({ type: 'asset', fileName: 'sample.freeform', source: sampleFile() }); },
 };
 
-// Open-source credits: licenses.txt, every shipped package's license in full plus the sound library's (Help → Open-source
+// Open-source credits: licenses.txt, every shipped package's license in full plus the sound library's and the icons' (Help → Open-source
 // credits). Made from what's installed, so it can't go stale; the build stops if a package has no license text.
 const files = { read: (f: string) => (existsSync(f) ? readFileSync(f, 'utf8') : null), list: (d: string) => (existsSync(d) ? readdirSync(d) : []) };
 const licenses = () => creditsText(shipped(files), [{
@@ -47,6 +47,10 @@ const licenses = () => creditsText(shipped(files), [{
   title: 'MS Basic marching percussion subset (MIT, public/sounds/)',
   source: 'https://github.com/mrbumpy409/MS_Basic',
   text: readFileSync('public/sounds/MS-Basic-Marching-LICENSE.txt', 'utf8'),
+}, {
+  title: 'Material Symbols, by Google (the interface icons, Rounded, weight 600: src/ui/icons.tsx)',
+  source: 'https://github.com/google/material-design-icons',
+  text: readFileSync('src/ui/material-symbols-LICENSE.txt', 'utf8'),
 }]);
 const credits: Plugin = {
   name: 'credits',

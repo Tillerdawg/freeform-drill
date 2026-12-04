@@ -5,15 +5,16 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { FIELD } from './palette';
 import { RosterImport } from './RosterImport';
 import { putAudio } from './audioStore';
-import { IconGrip } from './icons';
+import { IconFlag, IconGrip, IconReview, IconSelect, IconShow } from './icons';
+import { selectionLine } from './selectionLine';
 import { Menu } from './Toolbar';
-import { SetControls } from './Timeline';
+import { Movements, SetControls } from './Timeline';
 import { STEP_TEXT } from '../field/drawField';
 import { fmtStep, halfTime } from './format';
 import { STEP_LIMIT, STEP_IN, HASHES, distance, fieldDepth, readout, type HashPreset } from '../engine/coords';
 import type { Shape, ShapeKind } from '../engine/shapes';
 import {
-  fieldOf, addProp, removeSet, setStarts, newPropSpot, MAX_PROPS, placeProp, removeProp, updateProp, propShape, shapePatch, triangleSides, triangleFromSides, MAX_PROP_SIZE, type PropShape, MAX_NAME, tooBigForBackup, scoreOrder, setCue, setMarks, setNames, setNote, label, locate, newId, moveToSection, removeSection, duplicateLetters, letterProblem, MAX_LETTER, renumberSection, placeInSet, positionsAt, xFrom, yFrom, moveSteps, timingOf,
+  fieldOf, movementOfSet, movementStarts, addProp, removeSet, setStarts, newPropSpot, MAX_PROPS, placeProp, removeProp, updateProp, propShape, shapePatch, triangleSides, triangleFromSides, MAX_PROP_SIZE, type PropShape, MAX_NAME, tooBigForBackup, scoreOrder, setCue, setMarks, setNames, setNote, label, locate, newId, moveToSection, removeSection, duplicateLetters, letterProblem, MAX_LETTER, renumberSection, placeInSet, positionsAt, xFrom, yFrom, moveSteps, timingOf,
   growSection, removePerformers,
   type FrontDir, type FrontRef, type Section, type Show, type SideDir,
 } from '../engine/show';
@@ -21,6 +22,8 @@ import { NumberField } from './NumberField';
 
 export type Tool = 'select' | 'add' | 'text' | 'arrow' | 'draw' | 'turn'; // turn: click to add an FTL leader's turning points
 export type Snap = 1 | 0.5 | 0.25 | 0;
+/** The inspector's tabs (like FileMaker's): what the set is, what's selected, the whole show, and its problems. */
+export type SideTab = 'set' | 'select' | 'show' | 'review';
 
 interface Props {
   adding: boolean; // taps add to the selection (Add to selection, for touch screens)
@@ -58,6 +61,8 @@ interface Props {
   setSelectedProp: (id: string | null) => void;
   onTrace: () => void; // a tracing picture was added
   traceAsk?: number; // bumped by the Shape menu's link: open Picture to trace and scroll to it
+  tab: SideTab; setTab: (t: SideTab) => void; // the app switches tabs too: Review in the top bar, a shape's options, Picture to trace
+  review: React.ReactNode; issueCount: number; // the Review tab's panel, and the problems still to check (its badge)
   look: Record<string, 'dim' | 'hide'>; // sections dimmed or hidden in the editor
   setLook: (l: Record<string, 'dim' | 'hide'>) => void;
 }
@@ -81,7 +86,6 @@ export function Sidebar(p: Props) {
             <button aria-pressed={p.adding} onClick={() => p.setAdding(!p.adding)} title="While on, tapping or boxing performers adds to the selection (like shift-click)">Add to selection</button>
           </span>
         </div>
-        {selected.size > 1 && <p style={{ margin: '6px 0 0' }}>{selected.size} performers selected</p>}
         {selected.size === 2 && (() => {
           const [x, y] = ids.map((id) => show.performers.find((q) => q.id === id)!), pos = onSet >= 0 ? show.sets[onSet].pos : positionsAt(show, p.t);
           const d = Math.round(distance(pos[x.id], pos[y.id]) * 4) / 4; // quarter steps, like the coordinates
@@ -186,32 +190,74 @@ export function Sidebar(p: Props) {
       </section>
   );
 
+  const set = show.sets[cur], mid = onSet < 0;
+  const mark = onSet >= 0 ? set.marks?.find((m) => m.id === p.selectedMark) : undefined;
+  const prop = show.props?.find((x) => x.id === p.selectedProp);
+  const mv = movementOfSet(show, cur), mvAt = mv ? movementStarts(show)[show.movements!.indexOf(mv)] : 0;
+  const [mvAsk, setMvAsk] = useState(0);
+  const TABS: [SideTab, string, (q: { on?: boolean }) => React.ReactNode][] = [['set', 'Set', IconFlag], ['select', 'Select', IconSelect], ['show', 'Show', IconShow], ['review', 'Review', IconReview]];
+  const one1: React.CSSProperties = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }; // one line that never grows: the tabs below never move
+  const sel = selectionLine(show, selected, mark, prop?.name);
   return (
-    <aside style={{ width: 300, padding: '8px 14px 0', overflowY: 'auto', fontSize: 14, display: 'flex', flexDirection: 'column' }}>
-      {/* The panel follows the selection (Jason): with performers picked, they come first; otherwise the set does. */}
-      {selected.size > 0 && selectionPanel}
-      <section style={box} aria-label={`Set ${show.sets[cur].name}`}>
-        <SetControls show={show} setShow={setShow} t={p.t} setT={p.setT} />
-        <label style={{ display: 'block', marginTop: 8 }}>Ensemble notes
-          <textarea aria-label="Ensemble notes" value={show.sets[cur].note ?? ''} rows={2} placeholder="Printed under this set's drill chart"
-            style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 2, font: 'inherit' }}
-            onChange={(e) => setShow((s) => setNote(s, cur, e.target.value))} />
-        </label>
-        {onSet >= 0 && show.sets.length > 1 && <div style={row}>
-          <button className="danger" onClick={() => {
-            const name = show.sets[onSet].name;
-            if (!window.confirm(`Delete set ${name}? Performers will move straight from the set before it to the set after it.`)) return;
-            const starts = setStarts(show);
-            setShow((s) => removeSet(s, onSet)); p.setT(starts[Math.max(0, onSet - 1)]);
-          }} title={`Delete set ${show.sets[onSet].name} (Undo brings it back)`}>Delete set {show.sets[onSet].name}…</button>
-        </div>}
-      </section>
-
-      {selected.size === 0 && selectionPanel}
-      <SectionsEditor show={show} setShow={setShow} cur={cur} look={p.look} setLook={p.setLook} selected={p.selected} setSelected={p.setSelected} />
-      <PropsEditor show={show} setShow={setShow} onSet={onSet} selected={p.selectedProp} setSelected={p.setSelectedProp} />
-      <TraceEditor show={show} setShow={setShow} onTrace={p.onTrace} ask={p.traceAsk} />
-      <Roster show={show} setShow={setShow} selected={selected} setSelected={p.setSelected} />
+    <aside style={{ width: 300, fontSize: 14, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      {/* Always here, whatever the tab: where you are and what you've picked. */}
+      <div style={{ padding: '8px 14px', background: 'var(--surface)', borderBottom: '1px solid var(--line)', display: 'grid', gap: 2 }}>
+        <button onClick={() => p.setTab('set')} title="The set you're on: its counts, measures, tempo, and notes are in the Set tab"
+          style={{ ...one1, all: 'unset', cursor: 'pointer', ...one1, fontWeight: 600 }}>
+          {mid ? `Moving into set ${set.name}, count ${Math.floor(locate(show, p.t).count)} of ${set.counts}` : `Set ${set.name}`}
+          {!mid && <span style={{ fontWeight: 400 }}>{cur ? `, ${set.counts} counts` : ''}{set.measures ? `, m. ${set.measures}` : ''}</span>}
+        </button>
+        <span title={sel} style={{ ...one1, color: selected.size || mark || prop ? 'var(--text)' : 'var(--hint)' }}>{sel}</span>
+      </div>
+      <div role="tablist" aria-label="Inspector" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', borderBottom: '1px solid var(--line)' }}>
+        {TABS.map(([id, name, Icon]) => {
+          const on = p.tab === id;
+          return (
+            <button key={id} role="tab" aria-selected={on} onClick={() => p.setTab(id)}
+              style={{ all: 'unset', cursor: 'pointer', position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '7px 0 5px', fontSize: 12,
+                color: on ? 'var(--text)' : 'var(--hint)', fontWeight: on ? 600 : 400, boxShadow: on ? 'inset 0 -3px 0 var(--gold)' : 'none' }}>
+              <span style={{ fontSize: 16, color: on ? 'var(--gold)' : undefined }}><Icon on={on} /></span>{name}
+              {id === 'review' && p.issueCount > 0 && <span aria-label={`${p.issueCount} to check`} style={{ position: 'absolute', top: 3, right: 'calc(50% - 22px)', minWidth: 16, padding: '0 4px', boxSizing: 'border-box',
+                borderRadius: 8, background: 'var(--danger)', color: 'var(--white)', fontSize: 10, lineHeight: '15px', textAlign: 'center' }}>{p.issueCount}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <div role="tabpanel" aria-label={TABS.find((x) => x[0] === p.tab)![1]} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: p.tab === 'review' ? 0 : '0 14px', display: 'flex', flexDirection: 'column' }}>
+        {p.tab === 'set' && <>
+          <section style={{ ...box, borderTop: 'none' }} aria-label={`Set ${set.name}`}>
+            <SetControls show={show} setShow={setShow} t={p.t} setT={p.setT} />
+            {mv && <button onClick={() => { p.setTab('show'); setMvAsk((n) => n + 1); }} title="Movements are in the Show tab" style={{ all: 'unset', cursor: 'pointer', display: 'block', marginTop: 8 }}>
+              In <strong>{mv.name}</strong> (counts {mvAt + 1} to {mvAt + mv.counts})</button>}
+            <label style={{ display: 'block', marginTop: 8 }}>Ensemble notes
+              <textarea aria-label="Ensemble notes" value={set.note ?? ''} rows={2} placeholder="Printed under this set's drill chart"
+                style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 2, font: 'inherit' }}
+                onChange={(e) => setShow((s) => setNote(s, cur, e.target.value))} />
+            </label>
+          </section>
+          {/* Kept apart, at the bottom: not where an everyday button would be. */}
+          {onSet >= 0 && show.sets.length > 1 && <div style={{ ...row, marginTop: 'auto', padding: '10px 0', borderTop: '1px solid var(--line)' }}>
+            <button className="danger" onClick={() => {
+              const name = show.sets[onSet].name;
+              if (!window.confirm(`Delete set ${name}? Performers will move straight from the set before it to the set after it.`)) return;
+              const starts = setStarts(show);
+              setShow((s) => removeSet(s, onSet)); p.setT(starts[Math.max(0, onSet - 1)]);
+            }} title={`Delete set ${show.sets[onSet].name} (Undo brings it back)`}>Delete set {show.sets[onSet].name}…</button>
+          </div>}
+        </>}
+        {p.tab === 'select' && <div style={{ marginTop: -1 }}>{selectionPanel}</div>}
+        {/* Hidden, not unmounted: open sections and drafts stay as they were when you come back. */}
+        <div style={{ display: p.tab === 'show' ? 'contents' : 'none' }}>
+          <div style={{ marginTop: -1 }}>
+            <Movements show={show} setShow={setShow} ask={mvAsk} />
+            <SectionsEditor show={show} setShow={setShow} cur={cur} look={p.look} setLook={p.setLook} selected={p.selected} setSelected={p.setSelected} />
+            <PropsEditor show={show} setShow={setShow} onSet={onSet} selected={p.selectedProp} setSelected={p.setSelectedProp} />
+            <TraceEditor show={show} setShow={setShow} onTrace={p.onTrace} ask={p.traceAsk} />
+            <Roster show={show} setShow={setShow} selected={selected} setSelected={p.setSelected} />
+          </div>
+        </div>
+        {p.tab === 'review' && p.review}
+      </div>
     </aside>
   );
 }
@@ -605,7 +651,7 @@ function StepLine({ show, i, id }: { show: Show; i: number; id: string }) {
   const name = set.name, prev = show.sets[i - 1].name;
   if (st.per5 === Infinity) return <p style={{ margin: '0 0 4px' }}>Move into set {name}: hold (same spot as set {prev})</p>;
   const tm = timingOf(set, id), counts = tm.move < set.counts ? `${tm.move} of ${set.counts} counts` : `${set.counts} counts`;
-  const warn = (tier: string) => (tier === 'red' ? ' ⚠ over the step limit' : tier === 'yellow' ? ' ⚠ a big step' : '');
+  const warn = (tier: string) => (tier === 'red' ? ', a very big step' : tier === 'yellow' ? ', a big step' : '');
   const half = halfTime(st.per5, show.stepLimit ?? STEP_LIMIT);
   return (
     <p style={{ margin: '0 0 4px' }} title="The step size this performer marches into this set (8-to-5 is a normal step; a bigger number is a smaller step). Half time is a step every other count, twice as long.">

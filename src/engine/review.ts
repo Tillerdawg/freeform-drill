@@ -36,7 +36,7 @@ export function reviewShow(show: Show): Issue[] {
     const over = overLimit(show, i);
     if (over.length) {
       const steps = moveSteps(show, i), big = Math.min(...over.map((id) => steps[id].per5));
-      out.push({ kind: 'steps', set: i, t: starts[i], ids: over, m: Math.round(big * 10) / 10, text: `${people(over.length)} over the ${show.stepLimit ?? STEP_LIMIT}-to-5 limit (biggest ${Math.round(big * 10) / 10}-to-5): ${names(over)}` });
+      out.push({ kind: 'steps', set: i, t: starts[i], ids: over, m: Math.round(big * 10) / 10, text: `${people(over.length)} taking steps bigger than ${show.stepLimit ?? STEP_LIMIT}-to-5 (biggest ${Math.round(big * 10) / 10}-to-5): ${names(over)}` });
     }
     const broken = brokenPaths(show, i);
     if (broken.length) out.push({ kind: 'straight', set: i, t: starts[i], ids: broken, text: `${broken.length} imported ${broken.length === 1 ? 'path is' : 'paths are'} straight lines now: ${names(broken)}` });
