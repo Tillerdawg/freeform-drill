@@ -30,7 +30,7 @@ const withMusic = {
 
 async function journey(name, f) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  try { await f(ctx); console.log(`✓ ${name}`); } catch (e) { failed++; console.log(`✗ ${name}\n  ${e.message.split('\n')[0]}`); } finally { await ctx.close(); }
+  try { await f(ctx); console.log(`✓ ${name}`); } catch (e) { failed++; console.error(`✗ ${name}\n`, e); } finally { await ctx.close(); }
 }
 const check = (ok, what) => { if (!ok) throw new Error(what); };
 /** Open the editor with `show` as the autosaved show, as if it were the one open last visit. */
@@ -164,7 +164,11 @@ await journey('On iPad the tools are reachable and the portrait inspector leaves
     await tools.getByRole('button', { name: 'Path', exact: true }).tap();
     await page.getByRole('region', { name: 'Path', exact: true }).waitFor();
     await page.getByRole('button', { name: 'More tools' }).tap();
-    await page.getByRole('button', { name: 'Shape', exact: true }).tap();
+    const shapeMenu = page.getByRole('button', { name: 'Shape', exact: true });
+    await shapeMenu.tap();
+    await page.getByRole('radio', { name: 'Bézier', exact: true }).tap();
+    await page.getByRole('button', { name: 'Independent handles', exact: true }).waitFor();
+    await shapeMenu.tap();
     await page.getByRole('radio', { name: 'Arc', exact: true }).tap();
     const canvas = page.locator('canvas');
     const field = await canvas.boundingBox();
@@ -195,9 +199,6 @@ await journey('On iPad the tools are reachable and the portrait inspector leaves
     await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: right.x + 28, y: right.y }] });
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     check((await readHandles()).some((p) => p.x > right.x + 12), 'a finger drag did not move the right arc handle');
-    await page.getByRole('button', { name: 'Shape', exact: true }).tap();
-    await page.getByRole('radio', { name: 'Bézier', exact: true }).tap();
-    check(await page.getByRole('button', { name: 'Independent handles', exact: true }).isVisible(), 'switching shapes did not update the dock');
   } finally { await ctx.close(); }
 });
 
