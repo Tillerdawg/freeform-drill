@@ -563,10 +563,10 @@ export function App() {
     }
     drawProps(ctx, view, show.props ?? [], propsAt(show, t), selectedProp, fieldLook, 12 * dpr);
     const pins = onSet >= 0 ? show.sets[onSet].labels : undefined;
-    // Lettered performers show their number only when selected or pointed at (Jason): the letter's dot already marks the
-    // spot, and hundreds of numbers bury the drill. Plain dots keep their labels (the label is all they have), but not
-    // while playing, since labels jump around as dots move.
-    const shown = (p: Performer, m: ReturnType<typeof mark>) => selected.has(p.id) || p.id === pointedAt || (!m.glyph && !playing);
+    // Lettered performers show their number only when selected or pointed at, or for everyone at 300% and up, where there's
+    // room (Jason): the letter's dot already marks the spot, and hundreds of numbers bury the drill. Plain dots keep their
+    // labels (the label is all they have). Not while playing, since labels jump around as dots move.
+    const shown = (p: Performer, m: ReturnType<typeof mark>) => selected.has(p.id) || p.id === pointedAt || (!playing && (!m.glyph || zoomPct >= 300));
     const dots = show.performers.filter((p) => positions[p.id] && faded.get(p.id) !== 'hide').map((p) => { const m = mark(show, p), dim = faded.has(p.id); return { id: p.id, dim, label: shown(p, m) && !dim ? m.label : '', glyph: m.glyph, at: positions[p.id], pin: pins?.[p.id], color: colorOf(show, p) }; });
     if (onSet >= 0) drawMarks(ctx, view, show.sets[onSet].marks ?? [], fieldLook, selectedMark);
     drawPerformers(ctx, view, dots, selected, paths, box, dpr, { warn, crowd, lasso, look: fieldLook, dotted: true });
