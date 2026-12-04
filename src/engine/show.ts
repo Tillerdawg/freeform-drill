@@ -805,7 +805,7 @@ export function counterMarch(show: Show, i: number, order: string[], side: 'left
 }
 
 /** The paths into set i to draw, each piece colored by its step size: straight lines, arcs for turning moves, imported routes, and one trail per FTL group. */
-export function moveSegments(show: Show, i: number, keep: (id: string) => boolean = () => true): { from: Point; to: Point; tier: StepTier }[] {
+export function moveSegments(show: Show, i: number, keep: (id: string) => boolean = () => true, highlight?: (id: string) => boolean): { from: Point; to: Point; tier: StepTier; dim?: boolean }[] {
   const steps = moveSteps(show, i);
   const a = show.sets[i - 1].pos, b = show.sets[i].pos;
   const groups = show.sets[i].ftl ?? [];
@@ -820,18 +820,21 @@ export function moveSegments(show: Show, i: number, keep: (id: string) => boolea
   const straight = Object.keys(b).filter((id) => keep(id) && !inFtl.has(id) && a[id] && (a[id].x !== b[id].x || a[id].y !== b[id].y || own[id]))
     .flatMap((id) => {
       const path = arcs.get(id) ?? own[id];
-      if (arcs.has(id)) return path.slice(1).map((q, k) => ({ from: path[k], to: q, tier: steps[id].tier }));
+      const style = { tier: steps[id].tier, ...(highlight && !highlight(id) ? { dim: true } : {}) };
+      if (arcs.has(id)) return path.slice(1).map((q, k) => ({ from: path[k], to: q, ...style }));
       // A count-by-count move (from Pyware) is drawn along its real route; still counts (holds) add nothing.
       if (path && pathFits(path, a[id], b[id], n))
-        return path.slice(1).flatMap((q, k) => (q.x !== path[k].x || q.y !== path[k].y ? [{ from: path[k], to: q, tier: steps[id].tier }] : []));
-      return [{ from: a[id], to: b[id], tier: steps[id].tier }];
+        return path.slice(1).flatMap((q, k) => (q.x !== path[k].x || q.y !== path[k].y ? [{ from: path[k], to: q, ...style }] : []));
+      return [{ from: a[id], to: b[id], ...style }];
     });
   // A follow-the-leader group draws its trail once, in the leader's step-size color.
   const trails = groups.filter((g) => keep(g.order[0])).flatMap((g) => {
     const t = ftlTrail(show, i, g.order);
-    return t.slice(1).map((p, k) => ({ from: t[k], to: p, tier: steps[g.order[0]].tier }));
+    const style = { tier: steps[g.order[0]].tier, ...(highlight && !g.order.some(highlight) ? { dim: true } : {}) };
+    return t.slice(1).map((p, k) => ({ from: t[k], to: p, ...style }));
   });
-  return [...straight, ...trails];
+  const paths = [...straight, ...trails];
+  return highlight ? paths.sort((a, b) => Number(!!b.dim) - Number(!!a.dim)) : paths;
 }
 
 // ---- Close calls: performers who come too near each other.

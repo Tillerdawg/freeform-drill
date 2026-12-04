@@ -27,7 +27,7 @@ The set numbers along the top go straight to a set (swipe the row for more), and
 
 ![My dots on an upright phone](img/phone.png)
 
-**"Not a straight line (watch the move)"** means your route curves or turns: a follow-the-leader, a turn, or a path your director drew. Don't just walk straight to the new spot. Tap **▶ Watch move** on that card to see the route.
+**"Not a straight line (watch the move)"** means your route curves or turns: a follow-the-leader, a turn, or a path your director drew. Don't just walk straight to the new spot. Tap **▶ Watch move** on that card to see the route. **Back to my dot** returns to that set card. Play and Loop stay in reach as you scroll through notes.
 
 **"Hold (same spot as set 3)"** means you don't travel. Your notes say what to do there, like mark time or a visual.
 

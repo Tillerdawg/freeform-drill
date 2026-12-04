@@ -3,6 +3,7 @@ import { openingTempo, tempoMap } from './engine/tempo';
 import { insidePolygon, readout, type FieldSpec, type Point } from './engine/coords';
 import { newlyStraight, reviewShow, splitDismissed, type Issue } from './engine/review';
 import { ReviewPanel } from './ui/Review';
+import { FindDrill, type FindMode } from './ui/FindDrill';
 import { emptyHistory, record, redo, undo } from './engine/history';
 import { addInk, hitMark, moveMark, type Mark } from './engine/marks';
 import { dealShape, fitShape, fitText, handleName, isControl, moveHandle, samplePath, slots, type Shape, type ShapeKind } from './engine/shapes';
@@ -137,6 +138,8 @@ export function App() {
   const [hover, setHover] = useState('');
   const [pointedAt, setPointedAt] = useState(''); // the performer under the mouse: its number shows
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [finding, setFinding] = useState<FindMode | null>(null);
+  const [reviewFocus, setReviewFocus] = useState<Set<string> | null>(null);
   // Rotate & Scale's Around: '' = the selection's center, or a selected performer the group turns around (a gate turn).
   // Kept here so the toolbar's buttons and the frame's knob and corners on the field use the same point.
   const [pivotId, setPivotId] = useState('');
@@ -176,6 +179,8 @@ export function App() {
   useEffect(() => setSideChoice(null), [narrow]);
   const sideOpen = sideChoice ?? !narrow;
   const reviewing = sideOpen && sideTab === 'review';
+  const focused = reviewing ? reviewFocus : null;
+  useEffect(() => { if (!reviewing) setReviewFocus(null); }, [reviewing]);
   const setReviewing = (on: boolean) => (on ? openTab('review') : setSideTab('set'));
   const [sideLeft, setSideLeft] = useState(() => layoutPref('sideLeft')); // sidebar on the left instead of the right
   const [bigButtons, setBigButtons] = useState(() => layoutPref('bigButtons')); // Layout → Large buttons; big() reads it, this re-renders
@@ -300,7 +305,7 @@ export function App() {
    */
   const openShow = (s0: Show, fromFile = false) => {
     const s = normalizeFtl(s0); // done here, not by setShow, so the show kept as "first" is the very one shown
-    setShapeEdit(null); setSelectedMark(null); setSelectedProp(null); setOtherTab(null); setPlaying(false);
+    setShapeEdit(null); setSelectedMark(null); setSelectedProp(null); setOtherTab(null); setPlaying(false); setReviewFocus(null);
     lastShow.current = s; setHist(emptyHistory<Show>());
     setShowRaw(s); setT(0); setSelected(new Set()); setSection(s.sections[0]?.id ?? '');
     if (fromFile) writeTime(unexportedKey(s.id), null);
@@ -445,7 +450,7 @@ export function App() {
 
   // Paths into the current set, colored by step size. Mid-move, the move being made (so FTL trails show there too).
   const pathSet = onSet >= 0 ? onSet : t < starts.at(-1)! ? locate(show, t).to : -1;
-  const paths: Path[] = useMemo(() => (pathSet < 1 ? [] : moveSegments(show, pathSet, (id) => !faded.has(id))), [show, pathSet, faded]);
+  const paths: Path[] = useMemo(() => (pathSet < 1 ? [] : moveSegments(show, pathSet, (id) => !faded.has(id), focused ? (id) => focused.has(id) : undefined)), [show, pathSet, faded, focused]);
   const crowd = useMemo(() => (shapeEdit && onSet >= 0 ? new Set(closeInSet(show, onSet).flatMap((c) => [c.a, c.b])) : undefined), [shapeEdit, show, onSet]); // a shape's spots landing on someone
   const warn = useMemo(() => new Set(pathSet < 1 ? [] : overLimit(show, pathSet)), [show, pathSet]); // ringed: over the step limit in this move
   // Review and the timeline's close calls check every move, which takes a second or more for a big band with many sets.
@@ -487,6 +492,14 @@ export function App() {
   const startGs = () => { if (!gsDid) writeGs({}); };
   const hideGs = () => writeGs(null);
   const gsSteps = gsDid ? gettingStarted(show, gsDid, issues.length) : null;
+  const firstMove = show.sets.length === 2 && gettingStarted(show, {}, 0).find((x) => x.id === 'move')?.done;
+  const [dismissedTip, setDismissedTip] = useState<Record<string, boolean>>({});
+  const showTip = (tip: 'set' | 'shape') => !gsDid && !sbDid && !otherTab && !playing &&
+    !dismissedTip[`${show.id}:${tip}`] && !readTime(`freeform:first-move:${show.id}:${tip}`);
+  const dismissTip = (tip: 'set' | 'shape') => {
+    writeTime(`freeform:first-move:${show.id}:${tip}`, Date.now());
+    setDismissedTip((prev) => ({ ...prev, [`${show.id}:${tip}`]: true }));
+  };
   // Send it to your band (Help): the same kind of checklist, from a finished move to performers' phones (Jason).
   const sbKey = `freeform:send-band:${show.id}`;
   const readSb = (): SendDone | null => { try { const v = localStorage.getItem(sbKey); return v ? JSON.parse(v) : null; } catch { return null; } };
@@ -565,9 +578,9 @@ export function App() {
     // room (Jason): the letter's dot already marks the spot, and hundreds of numbers bury the drill. Plain dots keep their
     // labels (the label is all they have). Not while playing, since labels jump around as dots move.
     const shown = (p: Performer, m: ReturnType<typeof mark>) => selected.has(p.id) || p.id === pointedAt || (!playing && (!m.glyph || zoomPct >= 300));
-    const dots = show.performers.filter((p) => positions[p.id] && faded.get(p.id) !== 'hide').map((p) => { const m = mark(show, p), dim = faded.has(p.id); return { id: p.id, dim, label: shown(p, m) && !dim ? m.label : '', glyph: m.glyph, at: positions[p.id], pin: pins?.[p.id], color: colorOf(show, p) }; });
+    const dots = show.performers.filter((p) => positions[p.id] && faded.get(p.id) !== 'hide').map((p) => { const m = mark(show, p), dim = faded.has(p.id) || !!(focused && !focused.has(p.id)); return { id: p.id, dim, label: shown(p, m) && !dim ? m.label : '', glyph: m.glyph, at: positions[p.id], pin: pins?.[p.id], color: colorOf(show, p) }; });
     if (onSet >= 0) drawMarks(ctx, view, show.sets[onSet].marks ?? [], fieldLook, selectedMark);
-    drawPerformers(ctx, view, dots, selected, paths, box, dpr, { warn, crowd, lasso, look: fieldLook });
+    drawPerformers(ctx, view, dots, selected, paths, box, dpr, { warn: focused ? new Set([...warn].filter((id) => focused.has(id))) : warn, crowd, lasso, look: fieldLook });
     if (ftlGroup?.turns) drawShape(ctx, view, [], false, ftlGroup.turns, [], [], fieldLook); // the selected FTL group's turns: drag to move
     if (!shapeEdit && keyHandle !== null && ftlGroup?.turns?.[keyHandle]) drawHandleFocus(ctx, view, ftlGroup.turns[keyHandle]); // the one the keyboard is on
     const fr = frameNow();
@@ -589,7 +602,7 @@ export function App() {
       drawShape(ctx, view, guide.pts, guide.closed, h, h.map((_, k) => isControl(sh, k)), arms, fieldLook);
       if (keyHandle !== null && h[keyHandle]) drawHandleFocus(ctx, view, h[keyHandle]);
     }
-  }, [view, show, positions, selected, paths, box, lasso, warn, crowd, shapeEdit, keyHandle, onSet, selectedMark, selectedProp, playing, t, theme, tool, trace, faded, fieldLook, pivotId, pointedAt]);
+  }, [view, show, positions, selected, paths, box, lasso, warn, crowd, shapeEdit, keyHandle, onSet, selectedMark, selectedProp, playing, t, theme, tool, trace, faded, focused, fieldLook, pivotId, pointedAt]);
 
   // Empty text notes are removed as soon as they're not the one being edited (no timing to get wrong).
   useEffect(() => {
@@ -627,6 +640,7 @@ export function App() {
   const setIndependent = (on: boolean) => setShapeEdit((edit) => edit?.shape.kind === 'bezier' ? { ...edit, handleMode: on ? 'independent' : 'smooth' } : edit);
   const startShape = (kind: ShapeKind) => {
     if (onSet < 0 || selected.size < 2) return;
+    if (onSet === 1 && show.sets.length === 2 && showTip('shape')) dismissTip('shape');
     openTab('select'); // the shape's options are in the Select tab
     const ids = [...selected];
     const here = ids.map((id) => show.sets[onSet].pos[id]);
@@ -673,6 +687,26 @@ export function App() {
   }, [dpr]);
 
   const fit = () => { const c = canvasRef.current!; setView(fitHere(c, fieldOf(show))); };
+  const framePerformers = (points: Point[]) => {
+    const c = canvasRef.current;
+    if (!c?.width || !c.height || !points.length) return;
+    const xs = points.map(({ x }) => x), ys = points.map(({ y }) => y);
+    const left = Math.min(...xs), right = Math.max(...xs), front = Math.min(...ys), back = Math.max(...ys);
+    const top = Math.min(c.height / 4, (big() ? 64 : 48) * dpr);
+    const scale = Math.min(fitHere(c, fieldOf(show)).scale * 3, c.width / (right - left + 12), (c.height - top) / (back - front + 12));
+    setView({ scale, ox: (c.width - (left + right) * scale) / 2, oy: (c.height + top + (front + back) * scale) / 2 });
+  };
+  const findPerformer = (id: string) => {
+    const p = show.performers.find((p) => p.id === id);
+    if (!p) return;
+    setPlaying(false); setShapeEdit(null); setSelectedProp(null); setSelectedMark(null); setTool('select'); setReviewFocus(null);
+    if (look[p.section]) {
+      const next = { ...look }; delete next[p.section]; setLook(next);
+    }
+    setSelected(new Set([id]));
+    if (positions[id]) framePerformers([positions[id]]);
+    else setNotice({ t, text: `${label(show, p)} has no spot here.` });
+  };
   // Zoom as a percent of Fit: 100% shows the whole field.
   const zoomPct = view && canvasRef.current?.width ? Math.round((100 * view.scale) / fitView(canvasRef.current.width, canvasRef.current.height, fieldOf(show)).scale) : 100;
   /** Zoom around the middle of the field's window, within the wheel's limits. */
@@ -1227,6 +1261,15 @@ export function App() {
   const goToIssue = (x: Issue) => {
     setPlaying(false); setT(x.t); setSelected(new Set(x.ids.filter((id) => !faded.has(id)))); setSelectedMark(null); setSelectedProp(null);
     setNotice({ t: x.t, text: x.text + '.' });
+    if (focused) focusIssue(x);
+  };
+  const focusIssue = (x: Issue | null) => {
+    if (!x) { if (focused) fit(); setReviewFocus(null); return; }
+    const pos = positionsAt(show, x.t);
+    const ids = x.ids.filter((id) => pos[id] && !faded.has(id));
+    setReviewFocus(ids.length ? new Set(ids) : null);
+    if (ids.length) framePerformers(ids.map((id) => pos[id]));
+    else if (focused) fit();
   };
   const showOverLimit = (i: number) => { const x = issues.find((y) => y.kind === 'steps' && y.set === i); if (x) goToIssue(x); };
 
@@ -1243,7 +1286,7 @@ export function App() {
         </span>
         {/* The show menu: the show's name, and everything you do to the whole show (open, save, settings). Its save
             status says the most urgent thing in a word or two; the menu says the rest. */}
-        <span style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span className="topbar-show" style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 8 }}>
           <Menu label={<strong>{show.title || 'Untitled show'}</strong>} name={`Show: ${show.title || 'Untitled show'}`} panelName="Show" title="Open, save, and set up this show">{(close) => (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 300 }}>
               <button onClick={() => { close(); setLibrary(true); }} title="The shows kept in this browser: open, rename, duplicate, or delete one, and earlier versions of this one">My shows…</button>
@@ -1285,6 +1328,7 @@ export function App() {
             </div>
           )}</Menu>
         </span>
+        <button style={{ flex: 'none' }} onClick={() => setFinding('set')} title="Go to a set or find a performer">Find…</button>
         <span style={{ flex: 'none' }}>
           <Menu label={<><IconHelp />Help</>} name="Help" title="The how-to guide, step-by-step checklists, getting a show back, and the sample and practice shows">{(close) => (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 280 }}>
@@ -1413,6 +1457,11 @@ export function App() {
             doneText={<>Your band has the show. Each time you change the drill, publish again: the save status at the bottom of the sidebar says when phones are behind. <strong>Close</strong> puts this list away.</>} />
           : gsSteps && show.performers.length > 0 && <GettingStarted steps={gsSteps} onHide={hideGs}
             doneText={<>All five done: you've written your first move and checked it. When you're ready for your band to learn it: <button onClick={() => { hideGs(); startSb(); }}>Send it to your band</button></>} />)}
+        {!reviewing && onSet === 1 && show.sets.length === 2 && !firstMove && selected.size > 1 && !shapeEdit && showTip('shape') &&
+          <aside className="first-move-tip" aria-label="First move">
+            <span>Use <strong>Shape</strong> in the toolbar to form this group.</span>
+            <button className="link" aria-label="Dismiss shape tip" onClick={() => dismissTip('shape')}>Dismiss</button>
+          </aside>}
         {/* Floats over the field so its changing length can't move the layout. */}
         {(notice?.t === t || hover) && (
           <div role={notice?.t === t ? 'status' : undefined} style={{ position: 'absolute', left: 8, bottom: 8, maxWidth: 'calc(100% - 16px)', padding: '4px 8px', borderRadius: 4,
@@ -1423,6 +1472,7 @@ export function App() {
         <section aria-label="Timeline" style={timelineOpen ? { [timelineTop ? 'borderBottom' : 'borderTop']: '1px solid var(--line)' } : { display: 'none' }}>
         <Timeline click={{ on: clickOn, set: (on) => { setClickOn(on); setClickWanted(on); if (on) wakeClick(); } }} wave={wave && show.music && show.music.taps.length >= 2 ? { peaks: wave, taps: show.music.taps } : undefined} show={show} checked={reviewed ?? undefined} setShow={setShow} t={t} setT={(x) => { setPlaying(false); setT(x); }} playing={playing} setPlaying={setPlaying} bpm={bpm} setBpm={setBpm}
           range={range} setRange={setRange} span={span} onCloseCall={showCloseCall} onOverLimit={showOverLimit}
+          firstSetTip={show.performers.length > 0 && show.sets.length === 1 && showTip('set') ? { onGuide: startGs, onDismiss: () => dismissTip('set') } : undefined}
           music={<MusicMenu key={show.id} show={show} setShow={setShow} audio={audio} onAudio={() => setAudioTick((n) => n + 1)} useMusic={useMusic} setUseMusic={setUseMusic} />} />
         </section>
       </main>
@@ -1440,10 +1490,13 @@ export function App() {
         tab={sideTab} setTab={setSideTab} issueCount={issues.length}
         shapePanel={<ShapePanel shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)} show={show} onSet={onSet}
           independentHandles={shapeEdit?.handleMode === 'independent'} closestDot={closestDot} setClosestDot={setClosest} setIndependentHandles={setIndependent} />}
-        review={<ReviewPanel show={checked} setShow={setShow} checking={!reviewed} issues={issues} all={allIssues} dismissed={dismissed} onGo={goToIssue} />}
+        review={<ReviewPanel key={show.id} show={checked} setShow={setShow} checking={!reviewed} issues={issues} all={allIssues} dismissed={dismissed}
+          onGo={goToIssue} move={pathSet} focused={!!focused} onFocus={focusIssue} />}
       />
       </div>
       </div>
+      {finding && <FindDrill show={show} mode={finding} setMode={setFinding} look={look} hasSpot={(id) => !!positions[id]}
+        onSet={(i) => { focusIssue(null); setPlaying(false); setT(starts[i]); setTimelineOpen(true); }} onPerformer={findPerformer} onClose={() => setFinding(null)} />}
       {sharing && <ShareDialog show={show} onClose={() => setSharing(false)} published={(p) => { setShow((s) => ({ ...s, revision: p.revision, revisionSig: p.revisionSig })); keepPublished(p); }} />}{/* the copy phones get, for Print's "only what changed" */}
       {roster && <RosterImport show={show} setShow={setShow} onClose={() => setRoster(false)} />}
       {newing && <NewShowDialog onStart={fresh} onClose={() => setNewing(false)} />}

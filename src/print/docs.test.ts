@@ -34,6 +34,12 @@ describe('dot sheets', () => {
     const [card] = dotCards(setTiming(s, 1, [t1], 4, 8), s.performers.filter((p) => p.id === t1));
     expect(card.rows[1].cue).toBe('Hold 4, move 8, hold 4');
   });
+  it('keeps an imported set with a missing spot printable', () => {
+    const { s, t1 } = show3();
+    delete s.sets[1].pos[t1];
+    const [card] = dotCards(s, s.performers.filter((p) => p.id === t1));
+    expect(card.rows[1]).toMatchObject({ set: '2', side: '—', front: '—' });
+  });
   it('one per page holds more sets on a card', () => {
     let { s, t1 } = show3();
     for (let k = 0; k < ROWS_PER_CARD + 5; k++) s = addSetAfter(s, s.sets.length - 1, 8);

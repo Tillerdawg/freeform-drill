@@ -93,6 +93,14 @@ shot('editor', async () => {
   await goSet(page, 2);
   await save(page, 'editor');
 });
+shot('find', async () => {
+  const page = await editor();
+  await page.getByRole('button', { name: 'Find…', exact: true }).click();
+  const panel = page.getByRole('dialog', { name: 'Go to set' });
+  await panel.getByRole('searchbox').fill('m. 7');
+  await panel.getByRole('button', { name: /Set 3/ }).waitFor();
+  await save(page, 'find', await around(panel.locator(':scope > section')));
+});
 shot('white-field', async () => {
   // Layout → White field, set 2 with part of the arc selected.
   const page = await editor();
@@ -577,9 +585,9 @@ shot('share', async () => {
   // Show the published app's address in the link box, not this local test server's.
   await page.evaluate(async () => {
     const { qrSvg } = await import('/src/engine/qr.ts');
-    const t = document.querySelector('[role=dialog] textarea');
+    const t = document.querySelector('[aria-label="Share link"]');
     t.value = t.value.replace(location.origin + '/', 'https://freeformdrill.org/');
-    const svg = document.querySelector('[role=dialog] svg')?.parentElement;
+    const svg = document.querySelector('[aria-label="QR code for the share link"]');
     if (svg) svg.innerHTML = qrSvg(t.value); // so the pictured code scans to the real address too
   });
   await save(page, 'share', await around(page.locator('[role=dialog] > div').first()));
@@ -587,7 +595,7 @@ shot('share', async () => {
 shot('share-update', async () => {
   const page = await editor();
   await page.getByRole('button', { name: 'Share…' }).click();
-  await page.getByRole('button', { name: 'Keep phones up to date' }).click();
+  await page.getByRole('button', { name: 'Keep phones up to date', exact: true }).click();
   await page.waitForTimeout(300);
   await save(page, 'share-update', await around(page.locator('[role=dialog] > div').first()));
 });

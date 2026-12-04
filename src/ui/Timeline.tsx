@@ -37,11 +37,12 @@ interface Props {
   click: { on: boolean; set: (on: boolean) => void }; // the metronome click while playing at a tempo
   onCloseCall?: (i: number) => void; // a move's "too close" warning was clicked: show the closest pair
   onOverLimit?: (i: number) => void; // a move's red "max" step was clicked: show who takes steps over the limit
+  firstSetTip?: { onGuide: () => void; onDismiss: () => void };
 }
 
 /** One segment per move, width proportional to its counts; click or drag to scrub by whole counts. */
 
-export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying, bpm, setBpm, range, setRange, span, music, wave, click, onCloseCall, onOverLimit }: Props) {
+export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying, bpm, setBpm, range, setRange, span, music, wave, click, onCloseCall, onOverLimit, firstSetTip }: Props) {
   const total = showLength(show); // the timeline runs through any part not written yet (count-first)
   const written = totalCounts(show);
   const starts = setStarts(show);
@@ -164,6 +165,7 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
   const [held, setHeld] = useState<number | null>(null); // the set button a finger has picked up
   const dropSet = () => { const d = setDrag.current; if (d?.touch) clearTimeout(d.touch.timer); setDrag.current = null; setHeld(null); return d; };
   const fixedRow: React.CSSProperties = { display: 'flex', gap: 8, alignItems: 'center', height: BIG ? (short ? 44 : 48) : 30, whiteSpace: 'nowrap', overflow: 'hidden' };
+  const addNext = () => { const r = addSetHere(show, t, null); setShow(() => r.show); setT(r.t); };
   return (
     <div style={{ padding: `${short ? 4 : 8}px 12px 12px` }}>
       {/* Every row has a fixed height: a panel that grows or shrinks would resize (and flash) the field. */}
@@ -215,7 +217,7 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
         </div>
         {/* Just the count: which set you're on shows on the timeline itself. The full position is in the tooltip. */}
         <span title={`${status}. Count ${Math.floor(t)} of ${total}`} style={{ flex: 'none', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }} aria-label={`Count ${Math.floor(t)} of ${total}`}>{Math.floor(t)} / {total}</span>
-        <button onClick={() => { const r = addSetHere(show, t, null); setShow(() => r.show); setT(r.t); }} title="Add a set after this one (or at this count, between sets or past the last one)" style={{ flex: 'none' }} aria-label="+ Set"><IconAdd />Set</button>
+        <button onClick={addNext} title="Add a set after this one (or at this count, between sets or past the last one)" style={{ flex: 'none' }} aria-label="+ Set"><IconAdd />Set</button>
       </div>
       {/* Set buttons sit above the line where each set lands. */}
       {/* Click a set to go to it; drag it (not set 1) to land it on a different count. Its neighbors stay put. */}
@@ -279,8 +281,14 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
           </button>
         ))}
       </div>
-      {total === 0 ? (
-        <div style={{ opacity: 0.7, fontSize: 14, height: short ? 40 : 56, display: 'flex', alignItems: 'center' }}>Only one set so far. Add a set to create a move, or set the show's length in Movements.</div>
+      {total === 0 ? firstSetTip ? (
+        <div style={{ ...fixedRow, height: short ? 44 : 56, overflowX: 'auto' }}>
+          <button className="primary" onClick={addNext}>Add your next set</button>
+          <button className="link" onClick={firstSetTip.onGuide}>Getting started</button>
+          <button className="link" aria-label="Dismiss first set tip" onClick={firstSetTip.onDismiss}>Dismiss</button>
+        </div>
+      ) : (
+        <div style={{ opacity: 0.7, fontSize: 14, height: short ? 44 : 56, display: 'flex', alignItems: 'center' }}>Only one set so far. Add a set to create a move, or set the show's length in Movements.</div>
       ) : (
         <>
         {/* For the keyboard and screen readers: the strip below has buttons inside it (a slider can't), so the count is this. */}
@@ -372,6 +380,7 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
         aria-label={`Previewing count ${shown} of ${show.sets[cur].counts}. Go to set ${show.sets[cur].name}`}>
         Ct {shown} of {show.sets[cur].counts}<span className="tb-long-sm">, go to</span> Set {show.sets[cur].name}</button>
         : <SetNameMenu show={show} setShow={setShow} i={cur} />}
+      {cur > 0 && <strong style={{ width: '100%' }}>Move from {show.sets[cur - 1].name} to {show.sets[cur].name}</strong>}
       <label title={cur > 0 ? `Counts in the move into set ${show.sets[cur].name}, from set ${show.sets[cur - 1].name}` : undefined}>Counts{' '}
         <NumberField min={1} integer whenDone aria-label="Counts" disabled={cur === 0} title={cur === 0 ? 'The opening set has no move into it' : undefined}
           value={cur === 0 ? '' : show.sets[cur].counts} style={{ width: big() ? 60 : 46 }}
@@ -392,16 +401,20 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
  * on from before, faintly; the × takes a change away. The opening set has no move into it: the opening tempo (♩ =), beside Play, is its tempo.
  */
 function SetTempo({ show, setShow, i }: { show: Show; setShow: (f: (s: Show) => Show) => void; i: number }) {
-  const own = i > 0 ? show.sets[i].tempo : undefined, before = i > 1 ? tempoInto(show, i - 1) : openingTempo(show), name = show.sets[i].name;
+  const own = show.sets[i].tempo, before = i > 1 ? tempoInto(show, i - 1) : openingTempo(show), name = show.sets[i].name;
+  if (i === 0) return <div style={{ width: '100%' }}>Opening tempo · {before} bpm <small style={{ color: 'var(--hint)' }}>Edit beside Play</small></div>;
   return (
-    <label title={i === 0 ? 'The opening set has no move into it. Its tempo is the opening tempo (♩ =), beside Play on the timeline.'
-      : `A new tempo for the move into set ${name}, until a later set changes it. Blank: it stays ${before} bpm from before. Playing with the recording, the music sets the pace.`}>
-      Tempo{' '}
-      <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone aria-label={`Tempo into set ${name}`} placeholder={String(before)} disabled={i === 0}
-        value={own ?? ''} style={{ width: big() ? 60 : 46 }} onValue={(n) => setShow((s) => setTempo(s, i, n))} />
+    <div style={{ width: '100%' }}>
+      <label title={`Tempo for the move into set ${name}, until a later set changes it.`}>
+        Tempo{' '}
+        <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone aria-label={`Tempo into set ${name}`} placeholder={String(before)}
+          value={own ?? ''} style={{ width: big() ? 60 : 46 }} onValue={(n) => setShow((s) => setTempo(s, i, n))} />
+      </label>
       {own !== undefined && <button className="icon" aria-label={`No tempo change at set ${name}`} title={`Take away the tempo change: the move into set ${name} goes back to ${before} bpm`}
         onClick={() => setShow((s) => setTempo(s, i, undefined))}>×</button>}
-    </label>
+      <small style={{ marginLeft: 6, color: 'var(--hint)' }}>{own === undefined ? `Inherited · ${before} bpm` : 'Change in bpm'}</small>
+      {show.music && show.music.taps.length >= 2 && <small style={{ display: 'block', color: 'var(--hint)' }}>Playback follows the recording when music is on.</small>}
+    </div>
   );
 }
 

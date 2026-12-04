@@ -199,7 +199,7 @@ export const TIER_COLOR = { ok: PALETTE['bg-deep'], yellow: PALETTE.warn, red: P
 export const STEP_TEXT = { ok: 'var(--text)', yellow: 'var(--warn)', red: 'var(--danger)' } as const;
 
 export interface Dot { id: string; label: string; at: Point; pin?: LabelSide; color?: string; glyph?: string; dim?: boolean } // dim: a section dimmed in the editor, drawn faint and unlabeled // glyph: draw this letter instead of a dot
-export interface Path { from: Point; to: Point; tier: keyof typeof TIER_COLOR }
+export interface Path { from: Point; to: Point; tier: keyof typeof TIER_COLOR; dim?: boolean }
 
 /**
  * Dot labels, placed so they don't cover other dots or each other (see placeLabels). Drawn upright on screen even when
@@ -330,6 +330,7 @@ export function drawPerformers(
   ctx.lineWidth = Math.max(1.5, s * 0.12);
   const w = ctx.lineWidth;
   for (const p of paths) {
+    ctx.globalAlpha = p.dim ? 0.18 : 1;
     const a = toScreen(v, p.from), b = toScreen(v, p.to);
     // Over the limit is solid and wider, not only red: with red-green color blindness a red line looks like a plain dark one.
     const lw = p.tier === 'red' ? w * 1.6 : w;
@@ -342,6 +343,7 @@ export function drawPerformers(
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
   ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
 
   const letters = dots.some((d) => d.glyph), f = Math.max(11 * dpr, s * 1.2); // letter height
   const r = letters ? f * 0.45 : Math.max(4, s * 0.45);

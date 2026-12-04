@@ -13,6 +13,17 @@ type Who = 'all' | 'section' | 'selected';
 /** Only what changed since an earlier copy: the sets for charts, each performer's sets for dot sheets, and what it was. */
 interface Only { sets: Set<number>; byPerformer: Map<string, Set<number>>; label: string }
 interface Job { kind: Kind; ids: Set<string> | undefined; single: boolean; pics: boolean; paths: boolean; sets: [number, number]; only?: Only } // single: one dot sheet per page; pics: with a field picture per set (single only); paths: the moves into each set on its chart; sets: first and last set printed
+interface Packet { job: Job; charts: number[]; sheets: Card[][]; performers: number }
+
+function printPacket(show: Show, job: Job): Packet {
+  if (job.kind === 'charts') {
+    const charts = job.only ? [...job.only.sets].sort((a, b) => a - b) : show.sets.map((_, i) => i).slice(job.sets[0], job.sets[1] + 1);
+    return { job, charts, sheets: [], performers: 0 };
+  }
+  const cards = dotCards(show, sortedPerformers(show, job.ids), job.pics ? ROWS_WITH_PICTURES : job.single ? ROWS_PER_PAGE : undefined,
+    job.only ? [0, show.sets.length - 1] : job.sets, job.only ? (id, i) => !!job.only!.byPerformer.get(id)?.has(i) : undefined);
+  return { job, charts: [], sheets: chunk(cards, job.single ? 1 : 4), performers: new Set(cards.map((c) => c.id)).size };
+}
 
 /** A set's field chart as a high-resolution black-on-white image. */
 function chartImage(show: Show, i: number, paths: boolean): string {
@@ -88,7 +99,8 @@ export function PrintDialog({ show, selected, onClose }: Props) {
   const [kind, setKind] = useState<Kind>('dots');
   const [who, setWho] = useState<Who>(selected.size ? 'selected' : 'all');
   const [section, setSection] = useState(show.sections[0]?.id ?? '');
-  const [job, setJob] = useState<Job | null>(null);
+  const [job, setJob] = useState<Packet | null>(null);
+  const [previewPage, setPreviewPage] = useState(0);
   const [single, setSingle] = useState(false);
   const [pics, setPics] = useState(false);
   const [paths, setPaths] = useState(false); // off by default: charts have shown only each set's spots (Jason)
@@ -117,14 +129,18 @@ export function PrintDialog({ show, selected, onClose }: Props) {
     try { return { ...changedForPrint(parseShow(b.json), show), label: b.short }; } catch { return null; }
   }, [bases, since, show]);
 
-  const ids = who === 'all' ? undefined
+  const ids = useMemo(() => who === 'all' ? undefined
     : who === 'selected' ? selected
-    : new Set(show.performers.filter((p) => p.section === section).map((p) => p.id));
-  const count = only ? show.performers.filter((p) => (!ids || ids.has(p.id)) && only.byPerformer.get(p.id)?.size).length
-    : ids ? ids.size : show.performers.length;
-  const pages = only ? only.sets.size : sets[1] - sets[0] + 1;
-  const now: Job = { kind, ids, single, pics, paths, sets, ...(only ? { only } : {}) }; // what Print would print: the preview shows its page 1
-  const empty = kind === 'dots' ? !count : !pages;
+    : new Set(show.performers.filter((p) => p.section === section).map((p) => p.id)), [who, selected, show.performers, section]);
+  const now = useMemo(() => printPacket(show, {
+    kind, ids, single, pics, paths, sets: [Math.min(from, to), Math.max(from, to)], ...(only ? { only } : {}),
+  }), [show, kind, ids, single, pics, paths, from, to, only]);
+  const pages = now.charts.length + now.sheets.length;
+  const page = Math.max(0, Math.min(previewPage, pages - 1));
+  const empty = pages === 0;
+  const chartCount = only ? only.sets.size : sets[1] - sets[0] + 1;
+  const scope = kind === 'charts' ? `${pages} ${pages === 1 ? 'set' : 'sets'}`
+    : `${now.performers} ${now.performers === 1 ? 'performer' : 'performers'}`;
   const landscape = kind === 'charts', PW = 300, scale = PW / ((landscape ? 11 : 8.5) * 96); // a letter sheet, 300 px wide
 
   // Once the pages are in the document (and images decoded), open the browser's print dialog.
@@ -149,7 +165,7 @@ export function PrintDialog({ show, selected, onClose }: Props) {
         <fieldset style={{ border: 'none', padding: 0, margin: '0 0 12px' }}>
           <legend style={{ fontWeight: 700, marginBottom: 4 }}>What</legend>
           <label style={{ display: 'block' }}><input type="radio" name="kind" checked={kind === 'dots'} onChange={() => setKind('dots')} /> Dot sheets</label>
-          <label style={{ display: 'block' }}><input type="radio" name="kind" checked={kind === 'charts'} onChange={() => setKind('charts')} /> Drill charts (one page per set, {pages} {pages === 1 ? 'page' : 'pages'})</label>
+          <label style={{ display: 'block' }}><input type="radio" name="kind" checked={kind === 'charts'} onChange={() => { setKind('charts'); setPreviewPage(0); }} /> Drill charts (one page per set, {chartCount} {chartCount === 1 ? 'page' : 'pages'})</label>
         </fieldset>
         <div style={{ margin: '0 0 12px' }}>
           <label style={{ display: 'block' }}>
@@ -200,40 +216,44 @@ export function PrintDialog({ show, selected, onClose }: Props) {
           </fieldset>
         )}
         <p style={{ opacity: 0.75, fontSize: 12, margin: '0 0 12px' }}>Opens your browser's print dialog. Choose "Save as PDF" there to get a PDF.</p>
+        <p role="status" style={{ margin: '0 0 8px', fontWeight: 700 }}>{scope} · {pages} {pages === 1 ? 'page' : 'pages'}</p>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button onClick={onClose}>Cancel</button>
-          <button onClick={() => setJob(now)} disabled={empty}>Print{kind === 'dots' ? ` ${count}` : ''}</button>
+          <button className="primary" onClick={() => setJob(now)} disabled={empty}>Print {pages} {pages === 1 ? 'page' : 'pages'}</button>
         </div>
       </div>
-      {/* Page 1 as it will print, on a letter sheet with its margins: check it before using paper. */}
+      {/* Preview only the page in view, so later-page navigation doesn't render the whole packet. */}
       <figure style={{ margin: 0, width: PW }}>
         <div className="paper" style={{ width: PW, height: PW * (landscape ? 8.5 / 11 : 11 / 8.5), overflow: 'hidden', boxShadow: 'var(--raise)', boxSizing: 'border-box', padding: 0.4 * 96 * scale }}>
-          {!empty && <div style={{ width: (landscape ? 10.2 : 7.7) + 'in', transform: `scale(${scale})`, transformOrigin: 'top left' }}><Pages show={show} job={now} preview /></div>}
+          {!empty && <div style={{ width: (landscape ? 10.2 : 7.7) + 'in', transform: `scale(${scale})`, transformOrigin: 'top left' }}><Pages show={show} packet={now} preview={page} /></div>}
         </div>
-        <figcaption style={{ fontSize: 12, opacity: 0.75, marginTop: 6 }}>{empty ? 'Nothing to print with these choices.' : `Page 1, as it will print${kind === 'charts' ? ` (${pages} ${pages === 1 ? 'page' : 'pages'})` : ''}`}</figcaption>
+        <figcaption style={{ display: 'flex', gap: 8, justifyContent: 'space-between', alignItems: 'center', fontSize: 12, marginTop: 8 }}>
+          {pages > 1 && <button disabled={page === 0} onClick={() => setPreviewPage(page - 1)}>Previous page</button>}
+          <span aria-live="polite">{empty ? 'Nothing to print with these choices.' : `Page ${page + 1} of ${pages}`}</span>
+          {pages > 1 && <button disabled={page === pages - 1} onClick={() => setPreviewPage(page + 1)}>Next page</button>}
+        </figcaption>
       </figure>
       </div>
-      {job && createPortal(<Pages show={show} job={job} />, document.getElementById('print-root')!)}
+      {job && createPortal(<Pages show={show} packet={job} />, document.getElementById('print-root')!)}
     </div>
   );
 }
 
-/** The printed pages, or with `preview` just page 1 (the Print dialog's picture of it). */
-function Pages({ show, job, preview }: { show: Show; job: Job; preview?: boolean }) {
-  const all = job.only ? [...job.only.sets].sort((a, b) => a - b) : show.sets.map((_, i) => i).slice(job.sets[0], job.sets[1] + 1);
-  const nums = preview ? all.slice(0, 1) : all;
-  const charts = useMemo(() => (job.kind === 'charts' ? nums.map((i) => chartImage(show, i, job.paths)) : []), [show, job, preview]); // eslint-disable-line react-hooks/exhaustive-deps
+/** Render the same page layout for paper and the on-screen preview. */
+function Pages({ show, packet, preview }: { show: Show; packet: Packet; preview?: number }) {
+  const { job } = packet;
+  const nums = preview === undefined ? packet.charts : packet.charts.slice(preview, preview + 1);
+  const charts = useMemo(() => nums.map((i) => chartImage(show, i, job.paths)), [show, packet, preview]); // eslint-disable-line react-hooks/exhaustive-deps
   const rev = `${show.revision ? ` · ${revisionLabel(show)}` : ''}${job.only ? ` · changes since ${job.only.label}` : ''}`; // so "who has revision 6?" works on paper too
   const meas = hasMeasures(show);
-  const cards = useMemo(() => (job.kind === 'dots' ? dotCards(show, sortedPerformers(show, job.ids), job.pics ? ROWS_WITH_PICTURES : job.single ? ROWS_PER_PAGE : undefined,
-    job.only ? [0, show.sets.length - 1] : job.sets, job.only ? (id, i) => !!job.only!.byPerformer.get(id)?.has(i) : undefined) : []), [show, job]);
-  const pictures = useMemo(() => (job.pics ? dotPictures(show, preview ? cards.slice(0, 1) : cards) : null), [show, job, cards, preview]);
+  const sheets = preview === undefined ? packet.sheets : packet.sheets.slice(preview, preview + 1);
+  const pictures = useMemo(() => (job.kind === 'dots' && job.pics ? dotPictures(show, sheets.flat()) : null), [show, packet, preview]); // eslint-disable-line react-hooks/exhaustive-deps
   const pageStyle = job.kind === 'charts' ? '@page { size: letter landscape; margin: 0.4in; }' : '@page { size: letter portrait; margin: 0.4in; }';
   return (
     <>
-      {!preview && <style>{pageStyle}</style>}
+      {preview === undefined && <style>{pageStyle}</style>}
       {job.kind === 'dots'
-        ? chunk(cards, job.single ? 1 : 4).slice(0, preview ? 1 : undefined).map((page, k) => (
+        ? sheets.map((page, k) => (
           <div className={job.pics ? 'dot-page single pics' : job.single ? 'dot-page single' : 'dot-page'} key={k}>
             {page.map((c, j) => (
               <section className="dot-card" key={j}>

@@ -22,6 +22,7 @@
 - [x] Dock the inspector below the field in iPad portrait, keep the drill tools available under **More tools** on compact screens, and fix keyboard activation of timeline sets and focus in Review (2026-12-04).
 - [x] The writer's own section letters from the start (2026-11-22, Jason): a **Sections** list in **New show…** and letters and names in **Enter section counts**, remembered for the next show; a letter belongs to one section everywhere (older files with a shared letter open flagged, and **Review** lists them); Pyware sections without instruments are named from the writer's own list.
 - [x] Phone: My dots one set at a time with Previous and Next pinned, the field always sideways, Director view and My view, palette sliders.
+- [x] Group and focus Review warnings, find sets and performers, guide the first move, clarify timing and share options, preview later printed pages, and keep phone playback controls in reach.
 - [ ] Try it with a director on an iPad: place 8 performers, add a 16-count set, make an arc, play it. Watch where they pause.
 - [ ] Phone: a More menu for Click, White field, and Follow my dot if the controls get crowded; Loop beside the controls instead of over the top.
 

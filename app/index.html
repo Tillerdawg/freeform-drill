@@ -86,6 +86,19 @@
       .editor-workspace { flex: 1; display: flex; min-height: 0; position: relative; }
       .editor-workspace.inspector-left { flex-direction: row-reverse; }
       .editor-inspector:not([hidden]) { display: flex; }
+      .find-drill { position: fixed; inset: 0; background: var(--backdrop); display: grid; place-items: center; z-index: 10; }
+      .find-drill > section { width: min(420px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px; display: grid; gap: 10px;
+        background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--lift); }
+      .find-drill .find-modes { display: flex; gap: 6px; }
+      .find-modes > button { flex: 1; }
+      .find-drill ul { list-style: none; margin: 0; padding: 0 3px; max-height: min(40dvh, 320px); overflow-y: auto; }
+      .find-drill li + li { margin-top: 4px; }
+      .find-drill li button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; white-space: normal; text-align: left; }
+      .find-drill small { color: var(--hint); text-align: right; }
+      .find-drill > section > button { justify-self: end; }
+      .first-move-tip { position: absolute; bottom: 12px; right: 12px; max-width: calc(100% - 24px); z-index: 2; padding: 8px;
+        border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); box-shadow: var(--raise);
+        display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
       .editor-inspector { flex: none; width: 300px; border-left: 1px solid var(--line); }
       .inspector-left .editor-inspector { border-left: 0; border-right: 1px solid var(--line); }
       .inspector-shape-picker { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -112,8 +125,9 @@
          into Layout, so everything fits without scrolling (it ran 136 px past the edge). */
       .topbar-narrow-only { display: none; }
       @media (max-width: 900px) {
-        :where(.big) .topbar { gap: 6px !important; }
-        :where(.big) .topbar button { padding-left: 8px; padding-right: 8px; }
+        :where(.big) .topbar { gap: 4px !important; }
+        :where(.big) .topbar button { padding-left: 7px; padding-right: 7px; }
+        .topbar-show > .tb-menu > button { max-width: clamp(96px, 21vw, 154px); overflow: hidden; text-overflow: ellipsis; }
         :where(.big) .topbar-wide-only { display: none; }
         :where(.big) .topbar-narrow-only { display: block; }
       }
@@ -209,7 +223,9 @@
       }
       .perform-field { position: relative; flex: 1; min-height: 0; order: 1; }
       .perform-side { display: contents; }
-      .perform-bar { order: 0; } .perform-line { order: 2; } .perform-setnotes { order: 2; } .perform-dots { order: 2; } .perform-controls { order: 3; } .perform-meta { order: 4; }
+      .perform-bar { order: 0; } .perform-line { order: 2; } .perform-setnotes { order: 4; } .perform-dots { order: 2; } .perform-controls { order: 3; } .perform-meta { order: 5; }
+      .perform-transport { order: 2; position: sticky; top: 0; z-index: 2; padding: 6px 12px;
+        background: var(--bg); border-bottom: 1px solid var(--line); flex-shrink: 0; }
       .perform-view { flex: none; max-width: 100%; font-size: 14px; padding: 6px 10px; min-height: 44px; } /* Follow my dot, From the press box: beside the title and the who button, not over the field */
       .perform-who { display: flex; flex-wrap: wrap; gap: 6px; }
       .perform-who .who-button { flex: 1 1 140px; min-width: 0; } /* never squeezed so small that the name disappears; the switch wraps under it instead */
@@ -303,7 +319,7 @@
       .perform-pane button:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
       .perform-pane button:last-child { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
       /* Only one view at a time. The field is hidden, not removed, so its zoom and touch handling survive a switch. */
-      .perform[data-pane=dots] .perform-field, .perform[data-pane=dots] .perform-line, .perform[data-pane=dots] .perform-controls, .perform[data-pane=dots] .perform-meta { display: none; }
+      .perform[data-pane=dots] .perform-field, .perform[data-pane=dots] .perform-line, .perform[data-pane=dots] .perform-controls, .perform[data-pane=dots] .perform-transport, .perform[data-pane=dots] .perform-meta { display: none; }
       .perform[data-pane=field] .perform-dots { display: none; }
       .perform-setnotes { margin: 0; padding: 0 12px 6px; flex-shrink: 0; font-size: 15px; line-height: 1.35; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
       .perform[data-pane=dots] .perform-setnotes { display: none; }
@@ -334,7 +350,7 @@
         .perform[data-pane=dots] .perform-side { grid-column: 1; }
         .perform[data-pane=dots] .perform-dots { flex: none; overflow: visible; }
       }
-      /* Dot sheets and drill charts on paper: the printed pages (#print-root) and the Print dialog's preview of page 1 share these. */
+      /* Dot sheets and drill charts share styles between the printed pages and the preview. */
       .paper { color: #000; background: #fff; }
       .paper .dot-page { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; height: 10.15in; }
       .paper .dot-card { border: 1px dashed #999; padding: 0.15in; overflow: hidden; font-size: 8pt; background: #fff; border-radius: 0; } /* the phone's My dots card shares the class: paper, not its dark panel */

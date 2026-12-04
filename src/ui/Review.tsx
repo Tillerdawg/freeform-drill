@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { STEP_LIMIT } from '../engine/coords';
 import { dismissIssues, issueKey, restoreIssues, type Issue, type IssueKind } from '../engine/review';
 import { MAX_STEP_LIMIT, MIN_STEP_LIMIT, type Show } from '../engine/show';
@@ -16,18 +16,24 @@ const KIND: Record<IssueKind, [string, string]> = {
  * Once one is picked, the panel shows just that warning, with Previous and Next; Show list brings the list back, and so
  * does fixing it (it leaves the list).
  */
-export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, checking }: {
+export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, checking, move, focused, onFocus }: {
   show: Show; setShow: (f: (s: Show) => Show) => void; issues: Issue[]; all: Issue[]; dismissed: Issue[]; onGo: (x: Issue) => void;
   checking?: boolean; // a big show just opened, still being checked a move at a time: say so, not "Nothing to fix"
+  move: number;
+  focused: boolean;
+  onFocus: (issue: Issue | null) => void;
 }) {
   const [viewDismissed, setViewDismissed] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [at, setAt] = useState<string | null>(null); // the warning gone to: the panel shows only it
+  const [moveFilter, setMoveFilter] = useState<string | null>(null);
   const heading = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const returnTo = useRef<string | null>(null);
   const showingDismissed = viewDismissed && dismissed.length > 0;
-  const list = showingDismissed ? dismissed : issues;
+  const filteredMove = show.sets.findIndex((s) => s.id === moveFilter);
+  const list = (showingDismissed ? dismissed : issues).filter((x) => filteredMove < 1 ||
+    (x.set === filteredMove && (x.kind === 'steps' || x.kind === 'close' || x.kind === 'straight')));
   const keys = list.map((x) => issueKey(show, x));
   const chosen = keys.filter((k) => picked.has(k)); // only what's still listed
   const allChosen = keys.length > 0 && chosen.length === keys.length;
@@ -38,9 +44,11 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
     setPicked(new Set());
     if (showingDismissed && chosen.length === dismissed.length) setViewDismissed(false);
   };
+  const moveName = (i: number) => `Move ${show.sets[i - 1].name} → ${show.sets[i].name}`;
   const where = (x: Issue) => x.kind === 'letters' ? 'Sections' : x.kind === 'unwritten' ? `After set ${show.sets[x.set].name}`
-    : x.set && x.kind !== 'missing' ? `${show.sets[x.set - 1].name} → ${show.sets[x.set].name}` : `Set ${show.sets[x.set].name}`;
+    : x.set && x.kind !== 'missing' ? moveName(x.set) : `Set ${show.sets[x.set].name}`;
   const here = at ? keys.indexOf(at) : -1;
+  useEffect(() => { if (here < 0 && focused) onFocus(null); }, [here, focused, onFocus]);
   const go = (k: number) => { setAt(keys[k]); onGo(list[k]); };
   useLayoutEffect(() => {
     if (here >= 0 && (document.activeElement === document.body ||
@@ -70,7 +78,9 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
             <span style={{ flex: 1, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>{here + 1} of {list.length}</span>
             <button disabled={here === list.length - 1} onClick={() => go(here + 1)}>Next ›</button>
           </div>
-          <button onClick={() => { returnTo.current = at; setAt(null); }}>Show list</button>
+          {!!list[here].ids.length && list[here].kind !== 'missing' &&
+            <button aria-pressed={focused} onClick={() => onFocus(focused ? null : list[here])}>Focus on these performers</button>}
+          <button onClick={() => { returnTo.current = at; setAt(null); onFocus(null); }}>Show list</button>
         </div>
       ) : <>
       <label style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderBottom: '1px solid var(--line)' }}>
@@ -85,6 +95,13 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
           <button role="tab" aria-selected={showingDismissed} onClick={() => view(true)} style={tab(showingDismissed)}>Dismissed ({dismissed.length})</button>
         </div>
       )}
+      <div style={{ display: 'flex', flexWrap: 'wrap', padding: '6px 10px', gap: 6, alignItems: 'center', borderBottom: '1px solid var(--line)' }}>
+        <button aria-pressed={filteredMove > 0} disabled={filteredMove < 1 && move < 1}
+          onClick={() => { setMoveFilter(filteredMove > 0 ? null : show.sets[move]?.id ?? null); setPicked(new Set()); }}>
+          This move
+        </button>
+        {filteredMove > 0 && <span>{moveName(filteredMove)}</span>}
+      </div>
       {list.length > 0 && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderBottom: '1px solid var(--line)' }}>
           <label style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -101,17 +118,20 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
       {list.length ? (
         <ul ref={listRef} style={{ listStyle: 'none', margin: 0, padding: 4, overflowY: 'auto' }}>
           {list.map((x, k) => (
-            <li key={keys[k]} style={{ display: 'flex', gap: 4, alignItems: 'stretch', margin: '2px 0', background: 'var(--surface)' }}>
+            <Fragment key={keys[k]}>
+            {(k === 0 || where(list[k - 1]) !== where(x)) && <li><h3 style={{ fontSize: 12, margin: '8px 6px 4px', color: 'var(--hint)' }}>{where(x)}</h3></li>}
+            <li style={{ display: 'flex', gap: 4, alignItems: 'stretch', margin: '2px 0', background: 'var(--surface)' }}>
               <input type="checkbox" checked={picked.has(keys[k])} onChange={() => toggle(keys[k])} style={{ margin: '6px 2px 6px 8px' }}
                 aria-label={`Select: ${KIND[x.kind][0]}, ${where(x)}, ${x.text}`} />
               <button data-issue={keys[k]} onClick={() => go(k)} style={{ display: 'block', flex: 1, textAlign: 'left', padding: '4px 6px', border: 'none', background: 'none', opacity: showingDismissed ? 0.75 : 1 }}>
-                <span style={{ color: KIND[x.kind][1], fontWeight: 700 }}>{KIND[x.kind][0]}</span> <span style={{ opacity: 0.8 }}>· {where(x)}</span>
+                <span style={{ color: KIND[x.kind][1], fontWeight: 700 }}>{KIND[x.kind][0]}</span>
                 <div>{x.text}</div>
               </button>
             </li>
+            </Fragment>
           ))}
         </ul>
-      ) : <p style={{ margin: 0, padding: 10 }}>{checking ? 'Checking the show…' : dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : 'Nothing to fix: no very big steps, nobody too close, every imported path still fits, every performer has a spot in every set, and every count is written.'}</p>}
+      ) : <p style={{ margin: 0, padding: 10 }}>{checking ? 'Checking the show…' : filteredMove > 0 ? 'No warnings in this move.' : dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : 'Nothing to fix: no very big steps, nobody too close, every imported path still fits, every performer has a spot in every set, and every count is written.'}</p>}
       </>}
     </section>
   );

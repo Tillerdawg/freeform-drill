@@ -999,3 +999,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** PR #46 merged successfully, but the deploy stopped when Linux Chrome timed out after the portrait iPad journey's synthetic touch drag. The drag itself passed. The first log omitted the Playwright locator and call trace.
 - **Other options:** Rerun the deployment as it stood, or keep troubleshooting against the live site's deploy workflow.
 - **Decision:** Pull requests to main run the build and browser checks before merge, with the full browser error in the logs. GitHub Pages still publishes from main. The iPad journey checks shape switching before the synthetic drag and ends by checking the new handle position.
+
+## 2026-12-04 15:47 EST: Finish the editor and rehearsal improvements from the UI review
+- **Who:** Jason approved the remaining UI improvements and asked to merge them when checks pass. Codex chose the details below.
+- **Context:** Writers needed faster ways to navigate long shows, work through warnings, and verify what they send or print. New writers could use a next step after putting dots on the field, and notes could push phone playback controls off screen.
+- **Other options:** Put separate search boxes in the timeline and roster, or build a new workspace for Review and a separate print preview.
+- **Decision:** Use one Find dialog with set and performer searches. Group Review warnings by move, with a move filter and optional field focus. Use two dismissible first-move tips and label the timing on the existing Set tab. Keep Copy link close to the QR fallback. Use the same page plan for print and preview. Keep phone playback controls in reach and return Watch move to its original set card.
