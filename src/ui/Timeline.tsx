@@ -233,6 +233,9 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
         ))}
         {show.sets.map((s, i) => (
           <button key={s.id} aria-label={`Go to set ${s.name}${colorWord(i)}`} title={i ? `Set ${s.name}${colorWord(i)}. ${TOUCH ? 'Tap to go here; touch and hold, then drag, to change which count this set lands on' : 'Click to go here; drag to change which count this set lands on'}` : s.color ? `Set ${s.name}${colorWord(i)}` : undefined}
+            aria-current={i === onSet ? 'step' : undefined}
+            // Keyboard and assistive technology click without a pointer gesture. Pointer-up below distinguishes taps from drags.
+            onClick={(e) => { if (e.detail === 0) setT(starts[i]); }}
             onPointerDown={(e) => {
               if (e.button !== 0) return;
               e.currentTarget.setPointerCapture(e.pointerId);

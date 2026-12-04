@@ -46,7 +46,7 @@ A note on where the ideas came from: FreeFORM is modeled on Pyware and the Ultim
 - Undo for every edit, and every keyboard shortcut on one page (press **?**).
 - A simple screen: the show's name is a menu for opening, saving, and **Show settings…**; one tool row that shows the tools for what you've picked; and a blank show that starts with **Enter section counts** (placed in rows to start from), **Import a roster**, or placing performers one at a time.
 - Your own section letters from the start, in **New show…** and **Enter section counts**, remembered for the next show. Each section has its own letter: FreeFORM won't let two share one.
-- Sidebar on the left or right, and the timeline on the top or bottom (**Layout**, in the top bar).
+- Sidebar on the left or right, and the timeline on the top or bottom (**Layout**, in the top bar). On an upright iPad the inspector docks below the field, clear of the shape handles. **More tools** opens the rest of the drill toolbar on an iPad or in a narrow window.
 - Dark mode or light mode (the sun/moon button, in the editor, on the front page, and in the guide), following your computer's own setting until you choose.
 
 **Timing and music**

@@ -118,6 +118,89 @@ await journey('Remove music, then Undo: the recording is still there to play', a
   check(!(await page.getByText("The recording isn't in this browser").isVisible()), 'the recording is missing after Undo');
 });
 
+await journey('Keyboard activation opens timeline sets and restores focus from a Review warning', async (ctx) => {
+  const page = await editorWith(ctx, draft);
+  const first = page.getByRole('button', { name: 'Go to set 1', exact: true });
+  const second = page.getByRole('button', { name: 'Go to set 2', exact: true });
+  await second.press('Enter');
+  check(await second.getAttribute('aria-current') === 'step', 'Enter did not open set 2');
+  await first.press('Space');
+  check(await first.getAttribute('aria-current') === 'step', 'Space did not open set 1');
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByRole('button', { name: /^Try the practice show/ }).click();
+  await page.getByRole('tab', { name: /^Review/ }).click();
+  const review = page.getByRole('region', { name: 'Review', exact: true });
+  const warning = review.locator('li button').first();
+  const warningText = await warning.innerText();
+  await warning.press('Enter');
+  check(await review.locator('[tabindex="-1"]:focus').count() === 1, 'opening a warning lost focus');
+  await review.getByRole('button', { name: 'Show list' }).press('Enter');
+  check(await review.locator('li button:focus').innerText() === warningText, 'focus did not return to the warning');
+});
+
+await journey('On iPad the tools are reachable and the portrait inspector leaves the shape handles on the field', async (ctx0) => {
+  await ctx0.close();
+  const ctx = await browser.newContext({ ...devices['iPad Mini'], colorScheme: 'dark' });
+  try {
+    const show = {
+      ...draft, props: [], performers: [{ id: 'p1', section: 's1', number: 1 }, { id: 'p2', section: 's1', number: 2 }],
+      sets: draft.sets.map((s) => ({ ...s, pos: { p1: { x: -32, y: 38 }, p2: { x: 32, y: 38 } }, props: {} })),
+    };
+    const page = await editorWith(ctx, show);
+    await page.getByRole('button', { name: 'Go to set 2', exact: true }).tap();
+    await page.getByRole('button', { name: 'More tools' }).tap();
+    const tools = page.locator('#more-drill-tools');
+    await tools.getByRole('button', { name: 'Markup', exact: true }).tap();
+    await page.getByRole('menuitemradio', { name: 'Arrow', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'More tools' }).tap();
+    await page.getByRole('button', { name: 'Sidebar' }).tap();
+    await page.getByRole('tab', { name: 'Select', exact: true }).tap();
+    await page.getByRole('button', { name: 'Select all', exact: true }).tap();
+    await page.getByRole('button', { name: 'More tools' }).tap();
+    for (const name of [/^Delete/, 'Mirror', 'Rotate and scale', 'Path', 'Labels', /^Snap/, /^Reset to set/, 'Move']) {
+      const button = tools.getByRole('button', { name });
+      check(await button.isVisible(), `More tools is missing ${name}`);
+    }
+    await tools.getByRole('button', { name: 'Path', exact: true }).tap();
+    await page.getByRole('region', { name: 'Path', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'More tools' }).tap();
+    await page.getByRole('button', { name: 'Shape', exact: true }).tap();
+    await page.getByRole('radio', { name: 'Arc', exact: true }).tap();
+    const canvas = page.locator('canvas');
+    const field = await canvas.boundingBox();
+    const inspector = await page.locator('.editor-inspector').boundingBox();
+    check(inspector.y >= field.y + field.height, 'the portrait inspector overlays the canvas');
+    // Blue handle fills must receive pointer events on the canvas itself.
+    const readHandles = () => canvas.evaluate(async (c) => {
+      await new Promise(requestAnimationFrame);
+      const r = c.getBoundingClientRect(), image = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+      const blue = getComputedStyle(document.documentElement).getPropertyValue('--blue').trim();
+      const rgb = blue.slice(1).match(/../g).map((s) => parseInt(s, 16));
+      const hits = [];
+      for (let y = 0; y < image.height; y += 5) {
+        for (let x = 0; x < image.width; x += 5) {
+          const i = (y * image.width + x) * 4;
+          if (!rgb.every((v, j) => image.data[i + j] === v)) continue;
+          const screenX = r.left + x * r.width / c.width, screenY = r.top + y * r.height / c.height;
+          hits.push({ x: screenX, y: screenY, reachable: document.elementFromPoint(screenX, screenY) === c });
+        }
+      }
+      return hits;
+    });
+    const handles = await readHandles();
+    check(handles.length > 3 && handles.every((p) => p.reachable), 'blue shape handles are missing or covered');
+    const right = handles.reduce((a, b) => a.x > b.x ? a : b);
+    const touch = await ctx.newCDPSession(page);
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: right.x, y: right.y }] });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: right.x + 28, y: right.y }] });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    check((await readHandles()).some((p) => p.x > right.x + 12), 'a finger drag did not move the right arc handle');
+    await page.getByRole('button', { name: 'Shape', exact: true }).tap();
+    await page.getByRole('radio', { name: 'Bézier', exact: true }).tap();
+    check(await page.getByRole('button', { name: 'Independent handles', exact: true }).isVisible(), 'switching shapes did not update the dock');
+  } finally { await ctx.close(); }
+});
+
 await journey('A phone opens the show, says Ready offline, and still works after losing signal', async (ctx0) => {
   await ctx0.close();
   const ctx = await browser.newContext({ ...devices['iPhone 13'] });

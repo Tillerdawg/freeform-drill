@@ -62,16 +62,22 @@ const SHAPE_ICON: Record<ShapeKind, () => ReactNode> = { line: IconLine, arc: Ic
 const row: React.CSSProperties = { display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 };
 const help: React.CSSProperties = { margin: '6px 0 0', opacity: 0.75, fontSize: 12, whiteSpace: 'normal' };
 
-/**
- * Drill-writing tools, in one row under the top bar. Fixed height and no wrapping (a taller row would resize, and
- * flash, the field); anything with options opens as a small panel below its button instead.
- */
+const COMPACT_TOOLS = '(max-width: 1100px), (pointer: coarse) and (max-width: 1439px)';
+
 export function Toolbar(p: ToolbarProps) {
   const { show, setShow, onSet, selected } = p;
   const ids = [...selected];
   const onASet = onSet >= 0, any = ids.length > 0 && onASet, many = ids.length > 1 && onASet;
   const [note, setNote] = useState(''); // feedback from the last action (mirror refused, stacked dots, straight line…)
   const [snapNote, setSnapNote] = useState('');
+  const [compact, setCompact] = useState(() => matchMedia(COMPACT_TOOLS).matches);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const media = matchMedia(COMPACT_TOOLS);
+    const change = () => { setCompact(media.matches); setMore(false); };
+    media.addEventListener('change', change);
+    return () => media.removeEventListener('change', change);
+  }, []);
   useEffect(() => { setNote(''); setSnapNote(''); }, [selected]);
   const [deg, setDeg] = useState(15);
   const [pct, setPct] = useState(110);
@@ -106,24 +112,28 @@ export function Toolbar(p: ToolbarProps) {
     setShow(() => r.show); p.setSelected(new Set()); p.setSelectedMark(null); p.setSelectedProp(r.id); p.setTool('select'); p.showSidebar();
   };
   const addMain = { label: <><IconAddPerformer />Add<span className="tb-long"> performer</span> ({letter})</>, name: `Add performer (${letter})`, title: `Place ${show.sections.find((s) => s.id === p.section)?.name ?? 'performers'}: click the field for each one (A). ▾ for another section, a set, or a prop`, onClick: () => p.setTool('add') };
+  const panelControls = (
+    <span className="tb-pinned">
+      <button onClick={p.onUndo} disabled={!p.canUndo} title="Undo (⌘Z / Ctrl+Z)" aria-label="Undo" className="icon"><IconUndo /></button>
+      <button onClick={p.onRedo} disabled={!p.canRedo} title="Redo (⇧⌘Z / Ctrl+Y)" aria-label="Redo" className="icon"><IconRedo /></button>
+      {p.timeline && <button onClick={p.timeline.toggle} aria-pressed={p.timeline.open} aria-label="Timeline" title={p.timeline.open ? 'Hide the timeline (more room for the field)' : 'Show the timeline (play, tempo, music, sets)'} className="icon">{p.timeline.top ? <IconTimelineTop /> : <IconTimeline />}</button>}
+      {p.sidebar && <button onClick={p.sidebar.toggle} aria-pressed={p.sidebar.open} aria-label="Sidebar" title={p.sidebar.open ? 'Hide the sidebar' : 'Show the sidebar (show, set notes, selection, sections, roster)'} className="icon">{p.sidebar.left ? <IconSidebarLeft /> : <IconSidebar />}</button>}
+    </span>
+  );
 
   return (
-    <>
-    {/* One fixed row (Jason: the bar shouldn't change height): Select and Add stay put; what's after them follows the
-        selection. Nothing picked: the grid and markup. Performers picked: the tools that change them. Undo and the
-        panel buttons are pinned to the right end, so they stay in reach if a narrow window makes the row scroll. */}
-    <div className="toolbar" role="toolbar" aria-label="Drill tools">
+    <div className={`toolbar${compact ? ' toolbar-compact' : ''}${compact && more ? ' toolbar-expanded' : ''}`} role="toolbar" aria-label="Drill tools">
+      <div className="tb-main">
       <div role="radiogroup" aria-label="Performer tool" style={{ display: 'inline-flex', gap: 4 }}>{/* separate buttons, like Delete (Jason) */}
-        <button role="radio" aria-checked={p.tool === 'select'} onClick={() => p.setTool('select')} title="Select and move performers, markup, and props (V)"><IconSelect on={p.tool === 'select'} />Select</button>
+        <button role="radio" aria-label="Select" aria-checked={p.tool === 'select'} onClick={() => p.setTool('select')} title="Select and move performers, markup, and props (V)"><IconSelect on={p.tool === 'select'} /><span className="tb-main-label">Select</span></button>
         <Menu label={addMain.label} name={addMain.name} openNow={p.openAdd} pressed={p.tool === 'add'} main={addMain}
           title="Choose what Add adds: a set, a section's performers, or a prop">
           {(close) => <AddPanel {...p} close={close} addSet={addSet} addProp={addPropNow} />}
         </Menu>
       </div>
-      <DeleteButton {...p} />
-      <span className="tb-sep" />
-      {any ? <>
-        <Menu label={<><IconShape />Shape</>} name="Shape" disabled={needs(many, ids.length === 1 ? 'Select 2 or more performers' : pick)} pressed={!!p.shape}
+      {!compact && <><DeleteButton {...p} /><span className="tb-sep" /></>}
+      {any &&
+        <Menu label={<><IconShape /><span className="tb-main-label">Shape</span></>} name="Shape" disabled={needs(many, ids.length === 1 ? 'Select 2 or more performers' : pick)} pressed={!!p.shape}
           title="Shape the selection into a line, arc, curve, Bézier, circle, polygon, star, spiral, block, or letters">
           {(close) => <>{/* Pick one here; its options open in the sidebar's Select tab, off the field. */}
             <div style={{ ...row, marginTop: 0 }} role="radiogroup" aria-label="Shape">
@@ -132,6 +142,16 @@ export function Toolbar(p: ToolbarProps) {
             <div style={row}><button onClick={() => { p.openTrace(); close(); }} title="Open the sidebar's Picture to trace: a see-through logo or sketch under the field to place performers on">Picture to trace…</button></div>
           </>}
         </Menu>
+      }
+      {compact && <button onClick={() => setMore(!more)} aria-label="More tools" aria-expanded={more} aria-controls="more-drill-tools">
+        More<span className="tb-main-label"> tools</span> <span aria-hidden className="caret">{more ? '▴' : '▾'}</span>
+      </button>}
+      {compact && panelControls}
+      </div>
+      <div id="more-drill-tools" className="tb-extra" hidden={compact && !more}>
+      {(!compact || more) && <>
+      {compact && <DeleteButton {...p} />}
+      {any ? <>
         <Menu label={<><IconMirror />Mirror</>} name="Mirror" disabled={needs(any, pick)} title="Flip the selection across the 50 or front to back, or copy one side onto the other">
           {() => <>
             <button onClick={() => { setShow((s) => flip(s, onSet, ids, 'x')); setNote(''); }} title="Swap sides: Side 1 ↔ Side 2">Flip across the 50</button>
@@ -218,14 +238,10 @@ export function Toolbar(p: ToolbarProps) {
         title="The move into this set: when the selected performers step off, whether they turn, and anyone who comes too close">
         {() => <MovePanel {...p} ids={ids} />}
       </Menu>
-      <span className="tb-pinned">
-      <button onClick={p.onUndo} disabled={!p.canUndo} title="Undo (⌘Z / Ctrl+Z)" aria-label="Undo" className="icon"><IconUndo /></button>
-      <button onClick={p.onRedo} disabled={!p.canRedo} title="Redo (⇧⌘Z / Ctrl+Y)" aria-label="Redo" className="icon"><IconRedo /></button>
-      {p.timeline && <button onClick={p.timeline.toggle} aria-pressed={p.timeline.open} aria-label="Timeline" title={p.timeline.open ? 'Hide the timeline (more room for the field)' : 'Show the timeline (play, tempo, music, sets)'} className="icon">{p.timeline.top ? <IconTimelineTop /> : <IconTimeline />}</button>}
-      {p.sidebar && <button onClick={p.sidebar.toggle} aria-pressed={p.sidebar.open} aria-label="Sidebar" title={p.sidebar.open ? 'Hide the sidebar' : 'Show the sidebar (show, set notes, selection, sections, roster)'} className="icon">{p.sidebar.left ? <IconSidebarLeft /> : <IconSidebar />}</button>}
-      </span>
+      </>}
+      </div>
+      {!compact && panelControls}
     </div>
-    </>
   );
 }
 
@@ -288,7 +304,7 @@ export function ShapePanel({ shape, startShape, updateShape, endShape, independe
   Pick<ToolbarProps, 'shape' | 'startShape' | 'updateShape' | 'endShape' | 'independentHandles' | 'setIndependentHandles' | 'closestDot' | 'setClosestDot' | 'show' | 'onSet'>) {
   return (
     <>
-      <div style={{ ...row, marginTop: 0 }} role="radiogroup" aria-label="Shape">
+      <div className="inspector-shape-picker" role="radiogroup" aria-label="Shape">
         {SHAPES.map(([k, l, key]) => (
           <button key={k} role="radio" aria-checked={shape?.kind === k} onClick={() => startShape(k)} title={`${l} (${key})`}>{SHAPE_ICON[k]()}{l}</button>
         ))}
