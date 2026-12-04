@@ -1,6 +1,6 @@
 // Review: every problem in the whole show, in show order, each pointing at a count and the performers to select.
 import { brokenPaths, closeCalls, closeCallsMemo, duplicateLetters, label, moveSteps, overLimit, setStarts, showLength, totalCounts, type Show } from './show';
-import { STEP_LIMIT } from './coords';
+import { STEP_LIMIT, YELLOW_PER5 } from './coords';
 
 export type IssueKind = 'steps' | 'close' | 'straight' | 'missing' | 'unwritten' | 'letters';
 /**
@@ -98,4 +98,21 @@ export function newlyStraight(before: Show, after: Show): { set: number; ids: st
     const ids = brokenPaths(after, i).filter((id) => before.sets[j].paths?.[id] && !was.has(id));
     return ids.length ? [{ set: i, ids }] : [];
   });
+}
+
+/**
+ * The timeline's "Max N-to-5" for a move, as somewhere to go: everyone in the move into set i taking a big step (bigger than
+ * a 6-to-5, the timeline's caution sign) or a very big one, to select. Not a Review warning: big steps are fine (Jason), but
+ * the writer may want to see who takes them. Null when no one does.
+ */
+export function bigStepTarget(show: Show, i: number): Issue | null {
+  if (i < 1 || !show.sets[i]) return null;
+  const steps = moveSteps(show, i), ids = Object.keys(steps).filter((id) => steps[id].tier !== 'ok' && show.performers.some((p) => p.id === id));
+  if (!ids.length) return null;
+  const big = Math.round(Math.min(...ids.map((id) => steps[id].per5)) * 10) / 10, n = ids.length;
+  const byId = new Map(show.performers.map((p) => [p.id, p]));
+  const l = ids.map((id) => label(show, byId.get(id)!)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const names = l.length > MAX_NAMES ? `${l.slice(0, MAX_NAMES).join(', ')}, and ${l.length - MAX_NAMES} more` : l.join(', ');
+  return { kind: 'steps', set: i, t: setStarts(show)[i], ids, m: big,
+    text: `${n} ${n === 1 ? 'performer takes' : 'performers take'} steps bigger than a ${YELLOW_PER5}-to-5 into set ${show.sets[i].name} (biggest ${big}-to-5): ${names}` };
 }

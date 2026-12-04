@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { IconAddPerformer, IconArc, IconArrow, IconBezier, IconBlock, IconCircle, IconCurve, IconDraw, IconLabels, IconLetters, IconLine, IconMirror, IconMove, IconPath, IconPolygon,
-  IconRedo, IconRotate, IconSelect, IconShape, IconSidebar, IconSidebarLeft, IconSnap, IconSpiral, IconStar, IconText, IconTimeline, IconTimelineTop, IconUndo } from './icons';
+  IconRedo, IconRotate, IconSelect, IconShape, IconSidebar, IconSidebarLeft, IconSnap, IconSpiral, IconStar, IconText, IconTimeline, IconTimelineTop, IconTrash, IconUndo } from './icons';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { addBezierSegment, addCurvePoint, cleanText, coilGap, placeInner, type Shape, type ShapeKind } from '../engine/shapes';
 import { distance } from '../engine/coords';
@@ -62,7 +62,7 @@ const SHAPE_ICON: Record<ShapeKind, () => ReactNode> = { line: IconLine, arc: Ic
 const row: React.CSSProperties = { display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 };
 const help: React.CSSProperties = { margin: '6px 0 0', opacity: 0.75, fontSize: 12, whiteSpace: 'normal' };
 
-const COMPACT_TOOLS = '(max-width: 1100px), (pointer: coarse) and (max-width: 1439px)';
+const COMPACT_TOOLS = '(max-width: 1150px), (pointer: coarse) and (max-width: 1439px)';
 
 export function Toolbar(p: ToolbarProps) {
   const { show, setShow, onSet, selected } = p;
@@ -111,7 +111,7 @@ export function Toolbar(p: ToolbarProps) {
     const r = addProp(show, `Prop ${props.length + 1}`, 8, 8, false, newPropSpot(show)); // an 8 by 8 square in the middle (Jason)
     setShow(() => r.show); p.setSelected(new Set()); p.setSelectedMark(null); p.setSelectedProp(r.id); p.setTool('select'); p.showSidebar();
   };
-  const addMain = { label: <><IconAddPerformer />Add<span className="tb-long"> performer</span> ({letter})</>, name: `Add performer (${letter})`, title: `Place ${show.sections.find((s) => s.id === p.section)?.name ?? 'performers'}: click the field for each one (A). ▾ for another section, a set, or a prop`, onClick: () => p.setTool('add') };
+  const addMain = { label: <><IconAddPerformer />Add<span className="tb-long tb-word-sm"> performer</span> ({letter})</>, name: `Add performer (${letter})`, title: `Place ${show.sections.find((s) => s.id === p.section)?.name ?? 'performers'}: click the field for each one (A). ▾ for another section, a set, or a prop`, onClick: () => p.setTool('add') };
   const panelControls = (
     <span className="tb-pinned">
       <button onClick={p.onUndo} disabled={!p.canUndo} title="Undo (⌘Z / Ctrl+Z)" aria-label="Undo" className="icon"><IconUndo /></button>
@@ -121,6 +121,18 @@ export function Toolbar(p: ToolbarProps) {
     </span>
   );
 
+  // Every tool keeps its spot whatever is selected (Jason): a tool that can't run is greyed out, never hidden, so a button
+  // you reach for is where it was a moment ago. Only Delete's words change, and it sits at the end of the row.
+  const grid = (
+    <label className="tb-field" title="Grid: the steps performers stick to as you drag or add them">Grid
+      <select aria-label="Grid" value={p.snap} onChange={(e) => p.setSnap(Number(e.target.value) as Snap)}>
+        <option value={1}>Whole step</option>
+        <option value={0.5}>Half step</option>
+        <option value={0.25}>Quarter step</option>
+        <option value={0}>Free</option>
+      </select>
+    </label>
+  );
   return (
     <div className={`toolbar${compact ? ' toolbar-compact' : ''}${compact && more ? ' toolbar-expanded' : ''}`} role="toolbar" aria-label="Drill tools">
       <div className="tb-main">
@@ -131,18 +143,16 @@ export function Toolbar(p: ToolbarProps) {
           {(close) => <AddPanel {...p} close={close} addSet={addSet} addProp={addPropNow} />}
         </Menu>
       </div>
-      {!compact && <><DeleteButton {...p} /><span className="tb-sep" /></>}
-      {any &&
-        <Menu label={<><IconShape /><span className="tb-main-label">Shape</span></>} name="Shape" disabled={needs(many, ids.length === 1 ? 'Select 2 or more performers' : pick)} pressed={!!p.shape}
-          title="Shape the selection into a line, arc, curve, Bézier, circle, polygon, star, spiral, block, or letters">
-          {(close) => <>{/* Pick one here; its options open in the sidebar's Select tab, off the field. */}
-            <div style={{ ...row, marginTop: 0 }} role="radiogroup" aria-label="Shape">
-              {SHAPES.map(([k, l, key]) => <button key={k} role="radio" aria-checked={p.shape?.kind === k} onClick={() => { p.startShape(k); close(); }} title={`${l} (${key})`}>{SHAPE_ICON[k]()}{l}</button>)}
-            </div>
-            <div style={row}><button onClick={() => { p.openTrace(); close(); }} title="Open the sidebar's Picture to trace: a see-through logo or sketch under the field to place performers on">Picture to trace…</button></div>
-          </>}
-        </Menu>
-      }
+      <span className="tb-sep" />
+      <Menu label={<><IconShape /><span className="tb-main-label">Shape</span></>} name="Shape" disabled={needs(many, ids.length === 1 ? 'Select 2 or more performers' : pick)} pressed={!!p.shape}
+        title="Shape the selection into a line, arc, curve, Bézier, circle, polygon, star, spiral, block, or letters (L, R, U, B, O, P, X, S, K, W)">
+        {(close) => <>{/* Pick one here; its options open in the sidebar's Select tab, off the field. */}
+          <div style={{ ...row, marginTop: 0 }} role="radiogroup" aria-label="Shape">
+            {SHAPES.map(([k, l, key]) => <button key={k} role="radio" aria-checked={p.shape?.kind === k} onClick={() => { p.startShape(k); close(); }} title={`${l} (${key})`}>{SHAPE_ICON[k]()}{l}</button>)}
+          </div>
+          <div style={row}><button onClick={() => { p.openTrace(); close(); }} title="Open the sidebar's Picture to trace: a see-through logo or sketch under the field to place performers on">Picture to trace…</button></div>
+        </>}
+      </Menu>
       {compact && <button onClick={() => setMore(!more)} aria-label="More tools" aria-expanded={more} aria-controls="more-drill-tools">
         More<span className="tb-main-label"> tools</span> <span aria-hidden className="caret">{more ? '▴' : '▾'}</span>
       </button>}
@@ -151,93 +161,83 @@ export function Toolbar(p: ToolbarProps) {
       <div id="more-drill-tools" className="tb-extra" hidden={compact && !more}>
       {(!compact || more) && <>
       {compact && <DeleteButton {...p} />}
-      {any ? <>
-        <Menu label={<><IconMirror />Mirror</>} name="Mirror" disabled={needs(any, pick)} title="Flip the selection across the 50 or front to back, or copy one side onto the other">
-          {() => <>
-            <button onClick={() => { setShow((s) => flip(s, onSet, ids, 'x')); setNote(''); }} title="Swap sides: Side 1 ↔ Side 2">Flip across the 50</button>
-            <button onClick={() => { setShow((s) => flip(s, onSet, ids, 'y')); setNote(''); }} title="Swap front and back">Flip front ↔ back</button>
-            {ids.length > 1 && <>
-              <button onClick={() => { setShow((s) => flip(s, onSet, ids, 'y', true)); setNote(''); }} title="Swap front and back without moving the form: it turns over where it stands">Flip front ↔ back in place</button>
-              <button onClick={() => { setShow((s) => flip(s, onSet, ids, 'x', true)); setNote(''); }} title="Swap left and right without moving the form: it turns over where it stands">Flip left ↔ right in place</button>
-              <button onClick={() => mirror(1)} title="Side 2 performers take the mirror image of Side 1">Copy Side 1 → 2</button>
-              <button onClick={() => mirror(2)} title="Side 1 performers take the mirror image of Side 2">Copy Side 2 → 1</button>
-            </>}
-            {note && <p role="alert" style={{ ...help, color: 'var(--danger)', opacity: 1 }}>{note}</p>}
+      <Menu label={<><IconMirror /><span className="tb-word-sm">Mirror</span></>} name="Mirror" disabled={needs(any, pick)} title="Flip the selection across the 50 or front to back, or copy one side onto the other">
+        {() => <>
+          <button onClick={() => { setShow((s) => flip(s, onSet, ids, 'x')); setNote(''); }} title="Swap sides: Side 1 ↔ Side 2">Flip across the 50</button>
+          <button onClick={() => { setShow((s) => flip(s, onSet, ids, 'y')); setNote(''); }} title="Swap front and back">Flip front ↔ back</button>
+          {ids.length > 1 && <>
+            <button onClick={() => { setShow((s) => flip(s, onSet, ids, 'y', true)); setNote(''); }} title="Swap front and back without moving the form: it turns over where it stands">Flip front ↔ back in place</button>
+            <button onClick={() => { setShow((s) => flip(s, onSet, ids, 'x', true)); setNote(''); }} title="Swap left and right without moving the form: it turns over where it stands">Flip left ↔ right in place</button>
+            <button onClick={() => mirror(1)} title="Side 2 performers take the mirror image of Side 1">Copy Side 1 → 2</button>
+            <button onClick={() => mirror(2)} title="Side 1 performers take the mirror image of Side 2">Copy Side 2 → 1</button>
           </>}
-        </Menu>
-        {/* On a narrow iPad the label shortens to "Rotate"; the name stays "Rotate and scale" for screen readers. */}
-        <Menu label={<><IconRotate />Rotate<span className="tb-long-md tb-long-xl"> and scale</span></>} name="Rotate and scale" disabled={needs(many, ids.length === 1 ? 'Select 2 or more performers' : pick)}
-          title="Rotate the selection by a number of degrees, or expand or contract it">
-          {() => <>
-            <label style={{ fontSize: 12 }}>Around{' '}
-              <select aria-label="Rotate around" value={ids.includes(pivot) ? pivot : ''} onChange={(e) => setPivot(e.target.value)}
-                title="The point the group turns around, here and with the frame's knob and corners on the field: its center, or one performer's spot (a gate turn on the end of a line)">
-                <option value="">The center</option>
-                {byName.map((id) => <option key={id} value={id}>{label(show, show.performers.find((x) => x.id === id)!)}</option>)}
-              </select>
-            </label>
-            <div style={{ ...row, marginTop: 0 }}>
-              <NumberField aria-label="Rotation in degrees" min={1} max={180} integer value={deg} style={{ width: 52 }} onValue={setDeg} />°
-              <button onClick={() => turn(deg, 1)} title="Rotate counterclockwise">↺</button>
-              <button onClick={() => turn(-deg, 1)} title="Rotate clockwise">↻</button>
+          {note && <p role="alert" style={{ ...help, color: 'var(--danger)', opacity: 1 }}>{note}</p>}
+        </>}
+      </Menu>
+      {/* On a narrow iPad the label shortens to "Rotate"; the name stays "Rotate and scale" for screen readers. */}
+      <Menu label={<><IconRotate /><span className="tb-word-sm">Rotate</span><span className="tb-long-md tb-long-xl"> and scale</span></>} name="Rotate and scale" disabled={needs(many, ids.length === 1 ? 'Select 2 or more performers' : pick)}
+        title="Rotate the selection by a number of degrees, or expand or contract it">
+        {() => <>
+          <label style={{ fontSize: 12 }}>Around{' '}
+            <select aria-label="Rotate around" value={ids.includes(pivot) ? pivot : ''} onChange={(e) => setPivot(e.target.value)}
+              title="The point the group turns around, here and with the frame's knob and corners on the field: its center, or one performer's spot (a gate turn on the end of a line)">
+              <option value="">The center</option>
+              {byName.map((id) => <option key={id} value={id}>{label(show, show.performers.find((x) => x.id === id)!)}</option>)}
+            </select>
+          </label>
+          <div style={{ ...row, marginTop: 0 }}>
+            <NumberField aria-label="Rotation in degrees" min={1} max={180} integer value={deg} style={{ width: 52 }} onValue={setDeg} />°
+            <button onClick={() => turn(deg, 1)} title="Rotate counterclockwise">↺</button>
+            <button onClick={() => turn(-deg, 1)} title="Rotate clockwise">↻</button>
+          </div>
+          <div style={{ ...row, marginTop: 0 }}>
+            <NumberField aria-label="Scale percent" min={101} max={400} integer value={pct} style={{ width: 52 }} onValue={setPct} />%
+            <button onClick={() => turn(0, pct / 100)}>Expand</button>
+            <button onClick={() => turn(0, 100 / pct)}>Contract</button>
+          </div>
+          {note && <p role="alert" style={{ ...help, color: 'var(--danger)', opacity: 1 }}>{note}</p>}
+        </>}
+      </Menu>
+      <Menu label={<><IconPath /><span className="tb-word">Path</span></>} name="Path" disabled={needs(any && onSet > 0, onSet === 0 ? 'Set 1 has no move into it' : pick)}
+        title="How the selected performers get to their spots in this set: straight, follow the leader, or a custom path">
+        {(close) => <FtlPanel {...p} ids={ids} close={close} />}
+      </Menu>
+      <Menu label={<><IconLabels /><span className="tb-word">Labels</span></>} name="Labels" disabled={needs(any, pick)} title="Where the selected performers' labels sit in this set">
+        {() => <>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <LabelCompass value={sides.size === 1 ? ([...sides][0] as LabelSide | '') : 'mixed'} onPick={(side) => { setShow((s) => setLabelSide(s, onSet, ids, side)); setNote(''); }} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'stretch' }}>
+              {ids.length > 2 && <>
+                <button onClick={() => pinCurve(false)} title="Labels on the inside of the curve the dots form">Inside curve</button>
+                <button onClick={() => pinCurve(true)} title="Labels on the outside of the curve the dots form">Outside curve</button>
+              </>}
+              <button aria-pressed={sides.size === 1 && sides.has('hidden')} onClick={() => { setShow((s) => setLabelSide(s, onSet, ids, 'hidden')); setNote(''); }}
+                title="No label for these dots in this set">Hide</button>
             </div>
-            <div style={{ ...row, marginTop: 0 }}>
-              <NumberField aria-label="Scale percent" min={101} max={400} integer value={pct} style={{ width: 52 }} onValue={setPct} />%
-              <button onClick={() => turn(0, pct / 100)}>Expand</button>
-              <button onClick={() => turn(0, 100 / pct)}>Contract</button>
-            </div>
-            {note && <p role="alert" style={{ ...help, color: 'var(--danger)', opacity: 1 }}>{note}</p>}
-          </>}
-        </Menu>
-        <Menu label={<><IconPath />Path</>} name="Path" disabled={needs(any && onSet > 0, onSet === 0 ? 'Set 1 has no move into it' : pick)}
-          title="How the selected performers get to their spots in this set: straight, follow the leader, or a custom path">
-          {(close) => <FtlPanel {...p} ids={ids} close={close} />}
-        </Menu>
-        <Menu label={<><IconLabels />Labels</>} name="Labels" disabled={needs(any, pick)} title="Where the selected performers' labels sit in this set">
-          {() => <>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <LabelCompass value={sides.size === 1 ? ([...sides][0] as LabelSide | '') : 'mixed'} onPick={(side) => { setShow((s) => setLabelSide(s, onSet, ids, side)); setNote(''); }} />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'stretch' }}>
-                {ids.length > 2 && <>
-                  <button onClick={() => pinCurve(false)} title="Labels on the inside of the curve the dots form">Inside curve</button>
-                  <button onClick={() => pinCurve(true)} title="Labels on the outside of the curve the dots form">Outside curve</button>
-                </>}
-                <button aria-pressed={sides.size === 1 && sides.has('hidden')} onClick={() => { setShow((s) => setLabelSide(s, onSet, ids, 'hidden')); setNote(''); }}
-                  title="No label for these dots in this set">Hide</button>
-              </div>
-            </div>
-            <p style={help}>Set {show.sets[onSet]?.name}. Center <strong>A</strong> = automatic: a free side, hidden when there's no room (zoom in to see it).</p>
-            {note && <p role="status" style={help}>{note}</p>}
-          </>}
-        </Menu>
-        <button disabled={!any} onClick={snapSel}
-          title={any ? `Round the selected performers onto ${snapUnit === 1 ? 'whole' : snapUnit === 0.5 ? 'half' : 'quarter'} steps${p.snap ? '' : ' (Free has no grid, so whole steps)'}, for dots left off the grid by a rotate, a shape, or an import` : `Rounds selected performers onto the grid (${pick.toLowerCase()})`} ><IconSnap />Snap<span className="tb-long-xl"> selected</span></button>
-        {snapNote && <span role="alert" className="tb-note" title={snapNote}>{snapNote}</span>}
-        <button disabled={!(any && onSet > 0)} onClick={() => setShow((s) => placeInSet(s, onSet, Object.fromEntries(ids.map((id) => [id, s.sets[onSet - 1].pos[id]]))))}
-          title={onSet > 0 ? `Put the selected performers back where they were in set ${show.sets[onSet - 1].name} (Undo reverses it)` : onSet === 0 ? 'Set 1 has no set before it' : pick} aria-label={`Reset to set ${onSet > 0 ? show.sets[onSet - 1].name : '…'}`}>
-          Reset<span className="tb-long-sm tb-long-xl"> to set {onSet > 0 ? show.sets[onSet - 1].name : '…'}</span>
-        </button>
-      </> : <>
-        <label className="tb-field" title="Snap to grid: the grid performers stick to as you drag or add them">Snap<span className="tb-long-md"> to grid</span>
-          <select value={p.snap} onChange={(e) => p.setSnap(Number(e.target.value) as Snap)}>
-            <option value={1}>Whole step</option>
-            <option value={0.5}>Half step</option>
-            <option value={0.25}>Quarter step</option>
-            <option value={0}>Free</option>
-          </select>
-        </label>
-      </>}
-      {(!any || markup) && <>
-        <Menu label={<>{markup ? MARKUP_ICON[markup[0]]!() : <IconDraw />}{markup ? markup[1].replace(' (T)', '') : 'Markup'}</>} name={markup ? markup[1].replace(' (T)', '') : 'Markup'} pressed={!!markup} title="Notes, arrows, and drawing on this set's page">
-          {(close) => MARKUP.map(([t, l]) => (
-            <button key={t} role="menuitemradio" aria-checked={p.tool === t} onClick={() => { p.setTool(t); close(); }}>{MARKUP_ICON[t]!()}{l}</button>
-          ))}
-        </Menu>
-      </>}
-      <Menu label={<><IconMove />Move</>} name="Move" disabled={needs(onSet > 0, onSet === 0 ? 'Set 1 has no move into it' : 'Scrub to a set first')}
+          </div>
+          <p style={help}>Set {show.sets[onSet]?.name}. Center <strong>A</strong> = automatic: a free side, hidden when there's no room (zoom in to see it).</p>
+          {note && <p role="status" style={help}>{note}</p>}
+        </>}
+      </Menu>
+      <button disabled={!any} onClick={snapSel} aria-label="Snap to grid"
+        title={any ? `Snap to grid: round the selected performers onto ${snapUnit === 1 ? 'whole' : snapUnit === 0.5 ? 'half' : 'quarter'} steps${p.snap ? '' : ' (Free has no grid, so whole steps)'}, for dots left off the grid by a rotate, a shape, or an import` : `Snap to grid: rounds selected performers onto the grid (${pick.toLowerCase()})`}><IconSnap />Snap<span className="tb-long-xl"> to grid</span></button>
+      {snapNote && <span role="alert" className="tb-note" title={snapNote}>{snapNote}</span>}
+      <button disabled={!(any && onSet > 0)} onClick={() => setShow((s) => placeInSet(s, onSet, Object.fromEntries(ids.map((id) => [id, s.sets[onSet - 1].pos[id]]))))}
+        title={!any ? `Put the selected performers back where they were in the set before (${pick.toLowerCase()})` : onSet > 0 ? `Put the selected performers back where they were in set ${show.sets[onSet - 1].name} (Undo reverses it)` : onSet === 0 ? 'Set 1 has no set before it' : pick} aria-label={`Reset to set ${onSet > 0 ? show.sets[onSet - 1].name : '…'}`}>
+        Reset<span className="tb-long-sm tb-long-xl"> to set {onSet > 0 ? show.sets[onSet - 1].name : '…'}</span>
+      </button>
+      <span className="tb-sep" />
+      {grid}
+      <Menu label={<>{markup ? MARKUP_ICON[markup[0]]!() : <IconDraw />}<span className="tb-word">{markup ? markup[1].replace(' (T)', '') : 'Markup'}</span></>} name={markup ? markup[1].replace(' (T)', '') : 'Markup'} pressed={!!markup} title="Notes, arrows, and drawing on this set's page (T for a text note)">
+        {(close) => MARKUP.map(([t, l]) => (
+          <button key={t} role="menuitemradio" aria-checked={p.tool === t} onClick={() => { p.setTool(t); close(); }}>{MARKUP_ICON[t]!()}{l}</button>
+        ))}
+      </Menu>
+      <Menu label={<><IconMove /><span className="tb-word">Move</span></>} name="Move" disabled={needs(onSet > 0, onSet === 0 ? 'Set 1 has no move into it' : 'Scrub to a set first')}
         title="The move into this set: when the selected performers step off, whether they turn, and anyone who comes too close">
         {() => <MovePanel {...p} ids={ids} />}
       </Menu>
+      {!compact && <span className="tb-end"><DeleteButton {...p} /></span>}
       </>}
       </div>
       {!compact && panelControls}
@@ -594,7 +594,7 @@ function DeleteButton(p: ToolbarProps) {
   let what: string, run: (() => void) | null, short = ''; // short: what the button names, so it's clear before the click
   if (ids.length) {
     what = `the ${ids.length === 1 ? 'selected performer' : `${ids.length} selected performers`} from the whole show`;
-    short = ids.length === 1 ? label(show, show.performers.find((x) => x.id === ids[0])!) : `${ids.length} performers`;
+    short = ids.length === 1 ? label(show, show.performers.find((x) => x.id === ids[0])!) : String(ids.length); // "Delete N3", "Delete 18": the tooltip says the rest
     run = () => { if (!confirmDelete(show, ids)) return; setShow((s) => removePerformers(s, selected)); p.setSelected(new Set()); };
   } else if (p.selectedProp) {
     const name = show.props?.find((x) => x.id === p.selectedProp)?.name ?? 'prop';
@@ -605,9 +605,9 @@ function DeleteButton(p: ToolbarProps) {
     what = 'the selected markup';
     short = 'markup';
     run = () => { setShow((s) => setMarks(s, onSet, (ms) => ms.filter((m) => m.id !== p.selectedMark))); p.setSelectedMark(null); };
-  } else {
-    return null; // nothing picked: nothing to delete here (a set is deleted from the sidebar, beside its name)
+  } else { // nothing picked: greyed out, but in its place (a set is deleted from the sidebar, beside its name)
+    what = ''; run = null;
   }
-  return <button disabled={!run} className="danger" onClick={() => run?.()} title={`Delete ${what}`} aria-label={`Delete ${what}`}
-    style={{ maxWidth: 170, overflow: 'hidden', textOverflow: 'ellipsis' }}>Delete{short && <span className="tb-long-sm"> {short}</span>}</button>;
+  return <button disabled={!run} className="danger" onClick={() => run?.()} title={run ? `Delete ${what} (Delete key)` : 'Delete: select performers, a prop, or markup first'}
+    aria-label={run ? `Delete ${what}` : 'Delete'} style={{ maxWidth: 190, overflow: 'hidden', textOverflow: 'ellipsis' }}><IconTrash />Delete{short && <span className="tb-long-sm"> {short}</span>}</button>;
 }

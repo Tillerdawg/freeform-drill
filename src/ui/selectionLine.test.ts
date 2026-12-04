@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { sampleShow } from '../engine/sample';
 import { label } from '../engine/show';
-import { selectionLine } from './selectionLine';
+import { SELECTION_CHARS, selectionLine } from './selectionLine';
 
 const show = sampleShow();
 const ids = (n: number, keep = (_: string) => true) => new Set(show.performers.filter((p) => keep(p.section)).slice(0, n).map((p) => p.id));
@@ -20,5 +20,13 @@ test('several performers: the count, then their sections in order, at most three
   expect(selectionLine(show, two)).toBe(`${two.size} selected: ${a.name} and ${b.name}`);
   const all = ids(show.performers.length);
   const n = show.sections.filter((s) => show.performers.some((p) => p.section === s.id)).length;
-  expect(selectionLine(show, all)).toBe(`${all.size} selected: ${show.sections.slice(0, 3).map((s) => s.name).join(', ')}, and ${n - 3} more`);
+  expect(selectionLine(show, all, undefined, undefined, 200)).toBe(`${all.size} selected: ${show.sections.slice(0, 3).map((s) => s.name).join(', ')}, and ${n - 3} more`);
+});
+
+test('a long list names fewer sections so the line fits, and always ends "and N more"', () => {
+  const all = ids(show.performers.length);
+  const line = selectionLine(show, all);
+  expect(line.length).toBeLessThanOrEqual(SELECTION_CHARS);
+  expect(line).toMatch(/^\d+ selected: .+ and \d+ more$/);
+  expect(selectionLine(show, all, undefined, undefined, 1)).toMatch(new RegExp(`^${all.size} selected: ${show.sections[0].name} and \\d+ more$`)); // never fewer than one name
 });

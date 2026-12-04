@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { openingTempo, tempoMap } from './engine/tempo';
 import { insidePolygon, readout, type FieldSpec, type Point } from './engine/coords';
-import { newlyStraight, reviewShow, splitDismissed, type Issue } from './engine/review';
+import { bigStepTarget, newlyStraight, reviewShow, splitDismissed, type Issue } from './engine/review';
 import { ReviewPanel } from './ui/Review';
 import { FindDrill, type FindMode } from './ui/FindDrill';
 import { emptyHistory, record, redo, undo } from './engine/history';
@@ -183,7 +183,7 @@ export function App() {
   useEffect(() => { if (!reviewing) setReviewFocus(null); }, [reviewing]);
   const setReviewing = (on: boolean) => (on ? openTab('review') : setSideTab('set'));
   const [sideLeft, setSideLeft] = useState(() => layoutPref('sideLeft')); // sidebar on the left instead of the right
-  const [bigButtons, setBigButtons] = useState(() => layoutPref('bigButtons')); // Layout → Large buttons; big() reads it, this re-renders
+  const [bigButtons, setBigButtons] = useState(() => layoutPref('bigButtons')); // View → Large buttons; big() reads it, this re-renders
   const [whiteField, setWhiteField] = useState(() => layoutPref('whiteField')); // a white field with black lines, instead of green turf
   const fieldLook: 'white' | 'screen' = whiteField ? 'white' : 'screen';
   const [timelineTop, setTimelineTop] = useState(() => layoutPref('timelineTop')); // timeline above the field instead of below
@@ -992,7 +992,7 @@ export function App() {
       if (penSeen.current) return; // a lone finger or palm while the Pencil is in use
     }
     const p = world(e);
-    setHover(readout(p, fieldOf(show)));
+    setHover(`Pointer: ${readout(p, fieldOf(show))}`); // labeled: it's where the mouse is, not the selected performer's spot (Jason)
     setPointedAt(e.pointerType === 'mouse' ? hit(p) ?? '' : '');
     const d = drag.current;
     if (!d) return;
@@ -1272,6 +1272,7 @@ export function App() {
     else if (focused) fit();
   };
   const showOverLimit = (i: number) => { const x = issues.find((y) => y.kind === 'steps' && y.set === i); if (x) goToIssue(x); };
+  const showBigSteps = (i: number) => { const x = bigStepTarget(show, i); if (x) goToIssue(x); }; // the timeline's yellow Max: not a Review warning, but somewhere to go
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -1288,7 +1289,7 @@ export function App() {
             status says the most urgent thing in a word or two; the menu says the rest. */}
         <span className="topbar-show" style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 8 }}>
           <Menu label={<strong>{show.title || 'Untitled show'}</strong>} name={`Show: ${show.title || 'Untitled show'}`} panelName="Show" title="Open, save, and set up this show">{(close) => (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 300 }}>
+            <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 300 }}>
               <button onClick={() => { close(); setLibrary(true); }} title="The shows kept in this browser: open, rename, duplicate, or delete one, and earlier versions of this one">My shows…</button>
               <button onClick={() => { close(); setNewing(true); }} title="Start a new show (this one stays under My shows)">New show…</button>
               <button onClick={() => { close(); fileRef.current?.click(); }} title="Open a .freeform show file (or an older .freeform.json), a Pyware 3D drill (.3dj or .3dz), or an OpenMarch .dots show as a new show (this one stays under My shows)">Import…</button>
@@ -1322,16 +1323,16 @@ export function App() {
         </span>
         <span style={{ flex: 'none' }}>
           <Menu label={<><IconExport />Export</>} name="Export" title="Print dot sheets and drill charts, or make a video" disabled={show.performers.length ? undefined : 'Add performers first'}>{(close) => (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>
+            <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>
               <button onClick={() => { close(); setPrinting(true); }} title="Dot sheets and drill charts (print or save as PDF)">Print…</button>
               <button onClick={() => { close(); setVideo(true); }} title="An MP4 video of the show, with the music, for a group chat or the boosters">Video…</button>
             </div>
           )}</Menu>
         </span>
-        <button style={{ flex: 'none' }} onClick={() => setFinding('set')} title="Go to a set or find a performer">Find…</button>
+        <button style={{ flex: 'none' }} onClick={() => setFinding('set')} title="Go to a set or measure, or find a performer">Find<span className="find-long"> set or performer</span>…</button>
         <span style={{ flex: 'none' }}>
           <Menu label={<><IconHelp />Help</>} name="Help" title="The how-to guide, step-by-step checklists, getting a show back, and the sample and practice shows">{(close) => (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 280 }}>
+            <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 280 }}>
               <span className="menu-head">Learn</span>
               <button onClick={() => { close(); window.open(GUIDE, '_blank', 'noopener'); }} title="The step-by-step guide, with pictures (opens in a new tab)">How-to guide</button>
               <button onClick={() => { close(); startGs(); }} disabled={!!gsDid} title={gsDid ? 'The checklist is already on for this show' : 'A short checklist from a blank field to your first move, checked in Review'}>Getting started checklist</button>
@@ -1351,17 +1352,18 @@ export function App() {
           )}</Menu>
         </span>
         <span style={{ flex: 'none' }}>
-          <Menu label={<><IconLayout />Layout</>} name="Layout" title={`Put the sidebar on the left or right and the timeline on the top or bottom, or switch to a white ${show.surface ? 'floor' : 'field'}`}>{(close) => (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>
-              <button onClick={() => { close(); setSideLeft(!sideLeft); setLayoutPref('sideLeft', !sideLeft); }}>{sideLeft ? 'Sidebar on the right' : 'Sidebar on the left'}</button>
-              <button onClick={() => { close(); setTimelineTop(!timelineTop); setLayoutPref('timelineTop', !timelineTop); }}>{timelineTop ? 'Timeline at the bottom' : 'Timeline at the top'}</button>
-              <button onClick={() => { close(); setWhiteField(!whiteField); setLayoutPref('whiteField', !whiteField); }}
+          {/* View (Jason): on/off settings for how the editor looks, each with a check when it's on. */}
+          <Menu label={<><IconLayout />View</>} name="View" title={`Put the sidebar on the left and the timeline on top, switch to a white ${show.surface ? 'floor' : 'field'}, or use large buttons`}>{(close) => (
+            <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>
+              <button aria-pressed={sideLeft} onClick={() => { close(); setSideLeft(!sideLeft); setLayoutPref('sideLeft', !sideLeft); }}><Check on={sideLeft} />Sidebar on the left</button>
+              <button aria-pressed={timelineTop} onClick={() => { close(); setTimelineTop(!timelineTop); setLayoutPref('timelineTop', !timelineTop); }}><Check on={timelineTop} />Timeline at the top</button>
+              <button aria-pressed={whiteField} onClick={() => { close(); setWhiteField(!whiteField); setLayoutPref('whiteField', !whiteField); }}
                 title={`The ${show.surface ? 'floor' : 'field'}'s look while you write. Printed charts are always black on white.`}>
                 {/* A court or a custom floor isn't green: it switches between its floor color and white. */}
-                {show.surface ? (whiteField ? 'Colored floor' : 'White floor') : (whiteField ? 'Green field' : 'White field')}</button>
+                <Check on={whiteField} />{show.surface ? 'White floor' : 'White field'}</button>
               {/* A touch screen always has them. */}
-              {!coarse() && <button onClick={() => { close(); setBig(!bigButtons); setBigButtons(!bigButtons); }}
-                title="Every button and box at least 44 by 44 pixels: easier to hit, with a little less room for the field">{bigButtons ? 'Regular buttons' : 'Large buttons'}</button>}
+              {!coarse() && <button aria-pressed={bigButtons} onClick={() => { close(); setBig(!bigButtons); setBigButtons(!bigButtons); }}
+                title="Every button and box at least 44 by 44 pixels: easier to hit, with a little less room for the field"><Check on={bigButtons} />Large buttons</button>}
               {/* On a narrow touch screen the sun/moon button leaves the top bar to make room, and lives here (index.html). */}
               <button className="topbar-narrow-only" onClick={() => { close(); setTheme(theme === 'light' ? 'dark' : 'light'); }}>{theme === 'light' ? 'Dark mode' : 'Light mode'}</button>
             </div>
@@ -1471,7 +1473,7 @@ export function App() {
         {/* Hidden, not unmounted, like the sidebar: its zoom and menus survive. */}
         <section aria-label="Timeline" style={timelineOpen ? { [timelineTop ? 'borderBottom' : 'borderTop']: '1px solid var(--line)' } : { display: 'none' }}>
         <Timeline click={{ on: clickOn, set: (on) => { setClickOn(on); setClickWanted(on); if (on) wakeClick(); } }} wave={wave && show.music && show.music.taps.length >= 2 ? { peaks: wave, taps: show.music.taps } : undefined} show={show} checked={reviewed ?? undefined} setShow={setShow} t={t} setT={(x) => { setPlaying(false); setT(x); }} playing={playing} setPlaying={setPlaying} bpm={bpm} setBpm={setBpm}
-          range={range} setRange={setRange} span={span} onCloseCall={showCloseCall} onOverLimit={showOverLimit}
+          range={range} setRange={setRange} span={span} onCloseCall={showCloseCall} onOverLimit={showOverLimit} onBigSteps={showBigSteps}
           firstSetTip={show.performers.length > 0 && show.sets.length === 1 && showTip('set') ? { onGuide: startGs, onDismiss: () => dismissTip('set') } : undefined}
           music={<MusicMenu key={show.id} show={show} setShow={setShow} audio={audio} onAudio={() => setAudioTick((n) => n + 1)} useMusic={useMusic} setUseMusic={setUseMusic} />} />
         </section>
@@ -1517,4 +1519,9 @@ export function App() {
         onChange={(e) => { const f = e.target.files?.[0]; if (f) open(f); e.target.value = ''; }} />
     </div>
   );
+}
+
+/** A menu setting's check mark: shown when it's on, and its space kept when it's off so the words line up. */
+function Check({ on }: { on: boolean }) {
+  return <span aria-hidden style={{ display: 'inline-block', width: '1.2em', fontWeight: 700 }}>{on ? '✓' : ''}</span>;
 }

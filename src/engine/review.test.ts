@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { insidePolygon, stepSize } from './coords';
-import { dismissIssues, issueKey, newlyStraight, restoreIssues, reviewShow, splitDismissed } from './review';
-import { addPerformer, addSetAfter, brokenPaths, closeCalls, closeCallsMemo, newShow, overLimit, parseShow, placeInSet, setCounts, type Show } from './show';
+import { bigStepTarget, dismissIssues, issueKey, newlyStraight, restoreIssues, reviewShow, splitDismissed } from './review';
+import { addPerformer, addSetAfter, brokenPaths, closeCalls, closeCallsMemo, newShow, overLimit, parseShow, placeInSet, setCounts, setStarts, type Show } from './show';
 
 /** Two trumpets 16 steps apart, then a 16-count move: T1 marches 16 steps (8-to-5), T2 holds. */
 function show2() {
@@ -28,6 +28,20 @@ describe('step limit', () => {
     const { show } = show2();
     expect(parseShow(JSON.stringify({ ...show, stepLimit: 6 })).stepLimit).toBe(6);
     for (const bad of [0, 1, 9, 'x', null]) expect(() => parseShow(JSON.stringify({ ...show, stepLimit: bad }))).toThrow(/step limit/);
+  });
+});
+
+describe("the timeline's big steps, as somewhere to go", () => {
+  it('selects everyone taking a step bigger than a 6-to-5, red or yellow, and no one else', () => {
+    const { show, a } = show2(); // T1: 16 steps in 16 counts, an 8-to-5; T2 holds
+    expect(bigStepTarget(show, 1)).toBeNull();
+    expect(bigStepTarget(show, 0)).toBeNull(); // set 1 has no move into it
+    expect(bigStepTarget(setCounts(show, 1, 12), 1)).toBeNull(); // 16 steps in 12 counts: a 6-to-5 exactly, no sign
+    const eleven = setCounts(show, 1, 11), yellow = bigStepTarget(eleven, 1)!; // 16 steps in 11 counts: a 5.5-to-5, the caution sign
+    expect(yellow.ids).toEqual([a]);
+    expect(yellow.t).toBe(setStarts(eleven)[1]);
+    expect(yellow.text).toBe('1 performer takes steps bigger than a 6-to-5 into set 2 (biggest 5.5-to-5): F1'); // the new show's first section is Flute
+    expect(bigStepTarget(setCounts(show, 1, 4), 1)!.ids).toEqual([a]); // very big (red) counts too
   });
 });
 

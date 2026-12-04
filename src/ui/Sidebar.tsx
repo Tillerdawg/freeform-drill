@@ -174,6 +174,7 @@ export function Sidebar(p: Props) {
                 <strong>{label(show, one)}</strong> on set {show.sets[onSet].name}:<br />{readout(show.sets[onSet].pos[one.id], fieldOf(show))}
               </p>
             )}
+            {onSet >= 0 && !show.surface && <CoordEntry onPlace={(x, y) => setShow((s) => placeInSet(s, onSet, { [one.id]: { x, y: y(s.hash) } }))} />}
             <StepLine show={show} i={cur} id={one.id} />
             <details style={{ margin: '4px 0 0' }}>
               <summary>All sets</summary>
@@ -185,7 +186,6 @@ export function Sidebar(p: Props) {
                 ))}
               </ol>
             </details>
-            {onSet >= 0 && !show.surface && <CoordEntry onPlace={(x, y) => setShow((s) => placeInSet(s, onSet, { [one.id]: { x, y: y(s.hash) } }))} />}
           </>
         )}
       </section>
@@ -305,8 +305,9 @@ function CoordEntry({ onPlace }: { onPlace: (x: number, y: (h: HashPreset) => nu
   const [ys, setYs] = useState(0);
   const [yd, setYd] = useState<FrontDir>('on');
   return (
-    <details style={{ marginTop: 10 }}>
-      <summary>Place exactly (this set)</summary>
+    // Open from the start, right under the performer's spot (Jason): writers type coordinates all the time. It still folds away.
+    <details open style={{ marginTop: 4, marginBottom: 6 }}>
+      <summary style={{ fontWeight: 600 }}>Place exactly (this set)</summary>
     <fieldset style={{ marginTop: 6, border: '1px solid var(--line)' }}>
       <div style={row}>
         <NumberField aria-label="Side-to-side steps" min={0} step={0.25} value={xs} onValue={setXs} style={{ width: 52 }} />

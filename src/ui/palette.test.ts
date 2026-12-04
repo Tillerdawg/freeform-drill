@@ -78,7 +78,7 @@ describe('no loose colors in the code', () => {
 // three common kinds (Machado, Oliveira & Fernandes 2009, full strength) and measure the difference (CIE76 ΔE: about 2 is
 // barely visible, 10+ easy to see, 20+ clearly different). A pure red can't stay far from both green and yellow for everyone,
 // so panel signals ask for 12 and lean on their words; field paths ask for 20.
-describe('the white field (Layout → White field)', () => {
+describe('the white field (View → White field)', () => {
   const full = (h: string) => (h.length === 4 ? '#' + [...h.slice(1)].map((c) => c + c).join('') : h); // #111 → #111111
   const lum = (h: string) => { h = full(h); const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };

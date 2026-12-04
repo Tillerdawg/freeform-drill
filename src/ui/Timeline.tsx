@@ -37,12 +37,13 @@ interface Props {
   click: { on: boolean; set: (on: boolean) => void }; // the metronome click while playing at a tempo
   onCloseCall?: (i: number) => void; // a move's "too close" warning was clicked: show the closest pair
   onOverLimit?: (i: number) => void; // a move's red "max" step was clicked: show who takes steps over the limit
+  onBigSteps?: (i: number) => void; // a move's yellow "max" step was clicked: show who takes big steps
   firstSetTip?: { onGuide: () => void; onDismiss: () => void };
 }
 
 /** One segment per move, width proportional to its counts; click or drag to scrub by whole counts. */
 
-export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying, bpm, setBpm, range, setRange, span, music, wave, click, onCloseCall, onOverLimit, firstSetTip }: Props) {
+export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying, bpm, setBpm, range, setRange, span, music, wave, click, onCloseCall, onOverLimit, onBigSteps, firstSetTip }: Props) {
   const total = showLength(show); // the timeline runs through any part not written yet (count-first)
   const written = totalCounts(show);
   const starts = setStarts(show);
@@ -68,7 +69,14 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
   // A move's biggest step; over the show's limit (red), it's a button that goes to the set and picks who takes those steps.
   // Said three ways (color is never the only signal): the color, a caution sign or a stop sign, and "very big" in words.
   const sign = (Icon: () => React.ReactNode) => <span style={{ display: 'inline-block', verticalAlign: '-0.2em', fontSize: '0.85em', marginRight: 3 }}><Icon /></span>;
-  const maxStep = (i: number, per5: number, tier: keyof typeof STEP_TEXT) => tier !== 'red' ? <span style={{ color: STEP_TEXT[tier] }}>{tier === 'yellow' && sign(IconWarning)}Max {fmtStep(per5)}</span> : (
+  // A big (yellow) one is a button too (Jason): it goes to the set and picks who takes steps bigger than a 6-to-5.
+  const maxStep = (i: number, per5: number, tier: keyof typeof STEP_TEXT) => tier === 'ok' ? <span style={{ color: STEP_TEXT[tier] }}>Max {fmtStep(per5)}</span> : tier === 'yellow' ? (
+    <span role="button" tabIndex={0} style={{ color: STEP_TEXT.yellow, textDecoration: 'underline', cursor: 'pointer' }}
+      title="Big steps: click to go to the set and select who takes them"
+      onPointerDown={(e) => e.stopPropagation()} onClick={() => onBigSteps?.(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBigSteps?.(i); } }}>
+      {sign(IconWarning)}Max {fmtStep(per5)}
+    </span>
+  ) : (
     <span role="button" tabIndex={0} style={{ color: STEP_TEXT.red, textDecoration: 'underline', cursor: 'pointer' }}
       title="Very big steps: click to go to the set and select who takes them"
       onPointerDown={(e) => e.stopPropagation()} onClick={() => onOverLimit?.(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOverLimit?.(i); } }}>
@@ -172,11 +180,11 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
       <div style={{ ...fixedRow, marginBottom: 4 }}>
         {/* The controls scroll sideways in a narrow window, with the edge faded where more are hidden; the status stays put. */}
         <div ref={ctlRow} className="fade-x" data-more={more} onScroll={checkMore} style={{ ...fixedRow, flex: '1 1 auto', minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
-        <button aria-label="Back to start" onClick={() => setT(0)}><IconStart /></button>
-        <button aria-label="Previous count" onClick={() => setT(Math.max(0, Math.ceil(t) - 1))}><IconPrev /></button>
+        <button aria-label="Back to start" title="Back to the start (Home, with the timeline focused)" onClick={() => setT(0)}><IconStart /></button>
+        <button aria-label="Previous count" title="Back one count (←, with no one selected)" onClick={() => setT(Math.max(0, Math.ceil(t) - 1))}><IconPrev /></button>
         <button aria-label={playing ? 'Pause' : 'Play'} onClick={() => { if (click.on) wakeClick(); setPlaying(!playing); }} disabled={!total || (!playing && !playPlan(t, span, total, range.loop))}
-          title={!playing && t >= total ? 'End of the show: pick a set to play from there' : undefined}>{playing ? <IconPause /> : <IconPlay />}</button>
-        <button aria-label="Next count" onClick={() => setT(Math.min(total, Math.floor(t) + 1))}><IconNext /></button>
+          title={!playing && t >= total ? 'End of the show: pick a set to play from there' : `${playing ? 'Pause' : 'Play'} (Space)`}>{playing ? <IconPause /> : <IconPlay />}</button>
+        <button aria-label="Next count" title="Forward one count (→, with no one selected)" onClick={() => setT(Math.min(total, Math.floor(t) + 1))}><IconNext /></button>
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }} title="The opening tempo in beats per minute (♩ = 120), kept with the show (phones start there too). A set can change it for the move into that set: its Tempo in the sidebar.">
           <span aria-hidden style={{ fontSize: 15 }}><IconQuarter /></span><span aria-hidden>=</span>
           <NumberField aria-label="Opening tempo, in beats per minute" min={MIN_TEMPO} max={MAX_TEMPO} integer value={bpm} onValue={setBpm} style={{ width: 56 }} />
