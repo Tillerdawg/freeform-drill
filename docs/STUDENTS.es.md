@@ -27,7 +27,7 @@ Los números de set de arriba van directo a un set (desliza la fila para ver má
 
 ![Mis puntos en un teléfono vertical](img/phone.png)
 
-**"No es en línea recta (mira el movimiento)"** quiere decir que tu camino se curva o gira: un follow-the-leader, un giro o un camino que dibujó tu director. No camines derecho al nuevo lugar. Toca **▶ Ver el movimiento** en esa tarjeta para ver el camino.
+**"No es en línea recta (mira el movimiento)"** quiere decir que tu camino se curva o gira: un follow-the-leader, un giro o un camino que dibujó tu director. No camines derecho al nuevo lugar. Toca **▶ Ver el movimiento** en esa tarjeta para ver el camino. **Volver a mi punto** te lleva a la tarjeta de ese set. Los controles de reproducción y repetición siguen a la vista al recorrer las notas.
 
 **"Mantener (mismo lugar que en el set 3)"** quiere decir que no te desplazas. Tus notas dicen qué hacer ahí, como marcar el paso o un visual.
 

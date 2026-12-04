@@ -202,6 +202,101 @@ await journey('On iPad the tools are reachable and the portrait inspector leaves
   } finally { await ctx.close(); }
 });
 
+await journey('Find a measure and performer, focus a move warning, and preview a later print page', async (ctx) => {
+  const page = await editorWith(ctx, draft);
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByRole('button', { name: /^Try the practice show/ }).click();
+  const find = page.getByRole('button', { name: 'Find…', exact: true });
+  await find.click();
+  const measure = page.getByRole('searchbox', { name: 'Search by set or measure' });
+  await measure.fill('m. 7');
+  await measure.press('Enter');
+  await page.locator('button[aria-current=step][aria-label="Go to set 3"]').waitFor();
+  const inspector = page.locator('.editor-inspector');
+  await inspector.getByText('Move from 2 to 3', { exact: true }).waitFor();
+  await page.getByRole('tab', { name: /^Review/ }).click();
+  await page.getByRole('button', { name: 'This move' }).click();
+  const review = page.getByRole('region', { name: 'Review', exact: true });
+  check(await review.getByRole('heading').allTextContents().then((a) => a.join() === 'Move 2 → 3'), 'Review showed a warning outside the chosen move');
+  await review.locator('li button').first().click();
+  const focus = review.getByRole('button', { name: 'Focus on these performers' });
+  await focus.click();
+  check(await focus.getAttribute('aria-pressed') === 'true', 'the warning did not focus its performers');
+  await review.getByRole('button', { name: 'Show list' }).click();
+  await find.click();
+  await page.getByRole('button', { name: 'Find performer', exact: true }).click();
+  const performer = page.getByRole('searchbox', { name: 'Search by name or dot' });
+  await performer.fill('P1');
+  await performer.press('Enter');
+  await inspector.getByText(/^P1\b/).first().waitFor();
+  check(await page.locator('.zoom-pct').textContent() !== '100%', 'Find did not frame the performer');
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('button', { name: 'Print…', exact: true }).click();
+  const print = page.getByRole('dialog', { name: 'Print', exact: true });
+  await print.getByText('1 performer · 1 page', { exact: true }).waitFor();
+  await print.getByRole('radio', { name: /^Everyone/ }).check();
+  const first = await print.locator('.dot-card header').first().innerText();
+  await print.getByRole('button', { name: 'Next page' }).click();
+  await print.getByText(/^Page 2 of/).waitFor();
+  check((await print.locator('.dot-card header').first().innerText()) !== first, 'print preview still showed the first page');
+  await print.getByRole('radio', { name: /^Drill charts/ }).check();
+  await print.getByRole('button', { name: 'Next page' }).click();
+  await print.getByRole('img', { name: /Drill chart.*Set 2/ }).waitFor();
+  await print.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Share…', exact: true }).click();
+  const share = page.getByRole('dialog', { name: 'Share with performers' });
+  await share.getByText(/Link is too long for a QR code|QR code is hard to scan from a distance/).waitFor();
+  check(await share.getByRole('button', { name: 'Copy link' }).isEnabled(), 'the snapshot has no copy action');
+  await share.getByRole('button', { name: 'Use Keep phones up to date' }).click();
+  await share.getByRole('button', { name: 'Publish to phones' }).waitFor();
+});
+
+await journey('A new writer gets from the opening dots to the next set and Shape', async (ctx) => {
+  const show = { ...draft, id: 'journey-first-move', props: [],
+    performers: [{ id: 'p1', section: 's1', number: 1 }, { id: 'p2', section: 's1', number: 2 }],
+    sets: [{ ...draft.sets[0], props: {}, pos: { p1: { x: -4, y: 30 }, p2: { x: 4, y: 30 } } }],
+  };
+  const page = await editorWith(ctx, show);
+  await page.getByRole('button', { name: 'Add your next set' }).click();
+  await page.keyboard.press('Control+a');
+  const tip = page.getByRole('complementary', { name: 'First move' });
+  await tip.getByText('Use Shape in the toolbar to form this group.').waitFor();
+  await page.getByRole('button', { name: 'Shape', exact: true }).click();
+  await page.getByRole('radio', { name: 'Arc', exact: true }).click();
+  await tip.waitFor({ state: 'hidden' });
+});
+
+await journey('On a phone, playback stays in reach with long notes and Watch returns to the set card', async (ctx0) => {
+  await ctx0.close();
+  const ctx = await browser.newContext({ ...devices['iPhone 13'] });
+  try {
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}app/#perform`);
+    await page.evaluate((fixture) => {
+      const show = { ...fixture, music: undefined, sets: fixture.sets.map((s) => ({ ...s, note: 'Keep the bell up through the turn. '.repeat(130) })) };
+      localStorage.setItem('freeform:performer', JSON.stringify({ shows: [{ show, me: 'p1', facingFront: false, follow: true }], current: 0 }));
+    }, withMusic);
+    await page.reload();
+    await page.getByRole('button', { name: /Next set/ }).click();
+    await page.getByRole('button', { name: /Watch move/ }).click();
+    await page.setViewportSize({ width: 844, height: 390 });
+    const transport = page.getByRole('group', { name: 'Playback controls' });
+    const reachable = await transport.evaluate(async (el) => {
+      const side = el.closest('.perform-side');
+      side.scrollTop = side.scrollHeight;
+      await new Promise(requestAnimationFrame);
+      const loop = [...el.querySelectorAll('button')].find((b) => b.textContent === 'Loop');
+      const r = loop.getBoundingClientRect();
+      return loop.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    });
+    check(reachable, 'long ensemble notes pushed Loop out of reach');
+    await transport.getByRole('button', { name: 'Loop', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Loop sets' }).getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('button', { name: 'Back to my dot' }).click();
+    await page.locator('.dot-card .set-name').getByText('Set 2', { exact: true }).waitFor();
+  } finally { await ctx.close(); }
+});
+
 await journey('A phone opens the show, says Ready offline, and still works after losing signal', async (ctx0) => {
   await ctx0.close();
   const ctx = await browser.newContext({ ...devices['iPhone 13'] });

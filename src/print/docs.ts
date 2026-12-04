@@ -37,8 +37,8 @@ export function dotCards(show: Show, performers: Performer[], perCard = ROWS_PER
       counts: i === 0 ? '—' : String(s.counts),
       measures: s.measures ?? '',
       cue: [stepOff(show, i, p.id), s.cues?.[p.id]].filter(Boolean).join(' · '),
-      side: sideToSide(s.pos[p.id].x, fieldOf(show)),
-      front: frontToBack(s.pos[p.id].y, fieldOf(show)),
+      side: s.pos[p.id] ? sideToSide(s.pos[p.id].x, fieldOf(show)) : '—',
+      front: s.pos[p.id] ? frontToBack(s.pos[p.id].y, fieldOf(show)) : '—',
     })).slice(sets[0], sets[1] + 1).filter((r) => !keepRow || keepRow(p.id, r.index)); // a rehearsal packet: just these sets
     if (!rows.length) continue;
     const parts = Math.max(1, Math.ceil(rows.length / perCard));

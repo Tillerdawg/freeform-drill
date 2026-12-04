@@ -202,6 +202,8 @@ export function Perform() {
   const loopPanel = useDialog(() => setPicking(null), !!picking); // focus moves in when it opens and back to Loop after; Esc closes it
   // Watch on a My dots card: play just the move into that set, once, on the field. Cleared when play stops.
   const [watch, setWatch] = useState<number | null>(null);
+  const [watchBack, setWatchBack] = useState<string | null>(null);
+  useEffect(() => { setWatchBack(null); }, [lib.current, state?.me, show?.id]);
   const span = useMemo<[number, number]>(() => (watch != null ? [starts[watch - 1], starts[watch]] : loop ? [starts[loop[0]], starts[loop[1]]] : [0, total]), [watch, loop, starts, total]);
   // Play with the recording when this phone has it and the show has tapped counts; "♪ Music" off goes back to Tempo.
   const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
@@ -227,6 +229,7 @@ export function Perform() {
     stopCount();
     setChosen('field'); // the move plays on the field; My dots is a tap away
     setWatch(i); setT(starts[i - 1]);
+    setWatchBack(show!.sets[i].id);
     if (clickOn) wakeClick(); // sound starts only inside a tap
     if (music) music.audio.play().catch(() => {});
     setPlaying(true);
@@ -319,12 +322,18 @@ export function Perform() {
     m.addEventListener('change', turn);
     return () => m.removeEventListener('change', turn);
   }, []);
-  const pane = paneFor(!me, chosen, portrait);
+  const pane = paneFor(!me, chosen ?? (watchBack ? 'field' : null), portrait);
   // The field is always laid out sideways (Jason, 2026-11-21): held upright, the page is drawn turned a quarter turn, so
   // turning the phone reads it, rotation lock on or off. (A web page can't turn the phone itself.)
   const sideways = pane === 'field' && portrait;
   // My dots shows one set at a time, as a card; All sets is the whole list, like the printed dot sheet.
   const [allSets, setAllSets] = useState(false);
+  const backToDots = () => {
+    stopCount(); setPlaying(false); setWatch(null); setChosen('dots');
+    const arrival = watchBack ? show?.sets.findIndex((s) => s.id === watchBack) ?? -1 : -1;
+    if (arrival >= 0) { setT(starts[arrival]); setAllSets(false); }
+    setWatchBack(null);
+  };
   const rows = useMemo(() => (show && me ? myDots(show, me.id, lang) : []), [show, me]);
   const listRef = useRef<HTMLOListElement>(null);
   // What the last update changed for me, until Got it: a box at the top of My dots, and a line on each changed card.
@@ -574,7 +583,7 @@ export function Perform() {
         <div className="perform-who">
           <WhoPicker show={show} value={state!.me} staff={STAFF} onPick={(v) => { update({ me: v }); setZoom(1); setCenter({ x: 0, y: 42 }); }} />
           {me && <div className="perform-pane" role="group" aria-label={tr('Show my dots or the field')}>
-            <button aria-pressed={pane === 'dots'} onClick={() => setChosen('dots')}>{tr('My dots')}</button>
+            <button aria-pressed={pane === 'dots'} onClick={backToDots}>{watchBack ? tr('Back to my dot') : tr('My dots')}</button>
             <button aria-pressed={pane === 'field'} onClick={() => setChosen('field')}>{tr('Field')}</button>
           </div>}
         </div>
@@ -593,6 +602,17 @@ export function Perform() {
         {me ? <span> · {readout(positions[me.id], fieldOf(show), lang)}</span>
           : state!.me === STAFF ? null : <span> · {tr('Pick who you are above to see your spot.')}</span>}
       </p>
+      <div className="perform-buttons perform-transport" role="group" aria-label={tr('Playback controls')}>
+          <button style={btn} aria-label={tr('Previous count')} onClick={() => { setPlaying(false); setT(Math.max(0, Math.ceil(t) - 1)); }}><IconPrev /></button>
+          <button style={btn} aria-label={playing || counting ? tr('Pause') : tr('Play')} disabled={!total || (!playing && !counting && t >= total && !loop)} title={t >= total && !loop ? tr('End of the show: tap set 1 (or another set) to play from there') : undefined} onClick={togglePlay}>{playing || counting ? <IconPause /> : <IconPlay />}</button>
+          <button style={btn} aria-label={tr('Next count')} onClick={() => { setPlaying(false); setT(Math.min(total, Math.floor(t) + 1)); }}><IconNext /></button>
+          {audio && <button aria-pressed={useMusic} title={useMusic ? tr('Playing with the music. Tap to use a tempo instead.') : tr('Play with the music')} onClick={() => { setPlaying(false); setUseMusic(!useMusic); }} style={{ fontSize: 14, minHeight: 44 }}>{tr('♪ Music')}</button>}
+          {!music && <label style={{ fontSize: 14, whiteSpace: 'nowrap' }}><NumberField aria-label={tr('Tempo')} min={20} max={300} integer value={bpm} onValue={setBpm} style={{ width: 52, fontSize: 16 }} /><span className="perform-bpm"> bpm</span></label>}
+          {show.sets.length > 1 && <button aria-pressed={!!loop} onClick={() => setPicking(loop ?? [Math.max(0, cur - 1), Math.min(show.sets.length - 1, Math.max(1, cur))])}
+            title={loop ? tr('Looping sets {a} to {b}. Tap to change or stop.', { a: show.sets[loop[0]].name, b: show.sets[loop[1]].name }) : tr('Practice a few sets over and over')} style={{ fontSize: 14, minHeight: 44 }}>
+            {loop ? tr('Loop {a}–{b}', { a: show.sets[loop[0]].name, b: show.sets[loop[1]].name }) : tr('Loop')}</button>}
+          {!music && <button aria-pressed={clickOn} title={clickOn ? tr('A click on every count. Tap to turn it off.') : tr('A click on every count while it plays')} onClick={() => { setClickOn(!clickOn); setClickWanted(!clickOn); if (!clickOn) wakeClick(); }} style={{ fontSize: 14, minHeight: 44 }}>{tr('Click')}</button>}
+      </div>
       {/* Field: this set's notes too, mine and the ensemble's, as on the My dots card (Shubreet Kaur asked, 2026-11-21). */}
       {(s.note || (me && s.cues?.[me.id])) && <p className="perform-setnotes">
         {me && s.cues?.[me.id] && <span><span className="perform-k">{tr('My notes')}<span className="sr-only">: </span></span>{s.cues[me.id]}<span className="sr-only">. </span></span>}
@@ -667,17 +687,6 @@ export function Perform() {
           ))}
         </div>
         <input type="range" aria-label={tr('Count')} min={0} max={total} step={1} value={t} style={{ '--fill': `${total ? (t / total) * 100 : 0}%` } as React.CSSProperties} onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} disabled={!total} />
-        <div className="perform-buttons">
-          <button style={btn} aria-label={tr('Previous count')} onClick={() => { setPlaying(false); setT(Math.max(0, Math.ceil(t) - 1)); }}><IconPrev /></button>
-          <button style={btn} aria-label={playing || counting ? tr('Pause') : tr('Play')} disabled={!total || (!playing && !counting && t >= total && !loop)} title={t >= total && !loop ? tr('End of the show: tap set 1 (or another set) to play from there') : undefined} onClick={togglePlay}>{playing || counting ? <IconPause /> : <IconPlay />}</button>
-          <button style={btn} aria-label={tr('Next count')} onClick={() => { setPlaying(false); setT(Math.min(total, Math.floor(t) + 1)); }}><IconNext /></button>
-          {audio && <button aria-pressed={useMusic} title={useMusic ? tr('Playing with the music. Tap to use a tempo instead.') : tr('Play with the music')} onClick={() => { setPlaying(false); setUseMusic(!useMusic); }} style={{ fontSize: 14, minHeight: 44 }}>{tr('♪ Music')}</button>}
-          {!music && <label style={{ fontSize: 14, whiteSpace: 'nowrap' }}><NumberField aria-label={tr('Tempo')} min={20} max={300} integer value={bpm} onValue={setBpm} style={{ width: 52, fontSize: 16 }} /><span className="perform-bpm"> bpm</span></label>}
-          {show.sets.length > 1 && <button aria-pressed={!!loop} onClick={() => setPicking(loop ?? [Math.max(0, cur - 1), Math.min(show.sets.length - 1, Math.max(1, cur))])}
-            title={loop ? tr('Looping sets {a} to {b}. Tap to change or stop.', { a: show.sets[loop[0]].name, b: show.sets[loop[1]].name }) : tr('Practice a few sets over and over')} style={{ fontSize: 14, minHeight: 44 }}>
-            {loop ? tr('Loop {a}–{b}', { a: show.sets[loop[0]].name, b: show.sets[loop[1]].name }) : tr('Loop')}</button>}
-          {!music && <button aria-pressed={clickOn} title={clickOn ? tr('A click on every count. Tap to turn it off.') : tr('A click on every count while it plays')} onClick={() => { setClickOn(!clickOn); setClickWanted(!clickOn); if (!clickOn) wakeClick(); }} style={{ fontSize: 14, minHeight: 44 }}>{tr('Click')}</button>}
-        </div>
       </footer>
       <div className="perform-meta">{meta}</div>
       </div>

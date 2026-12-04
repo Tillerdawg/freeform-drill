@@ -87,6 +87,8 @@ export const ES: Record<string, string> = {
   'Field orientation: facing the front. Tap to turn it around.': 'Vista del campo: mirando al frente. Toca para darle la vuelta.',
   'Follow my dot': 'Seguir mi punto',
   'My dots': 'Mis puntos',
+  'Back to my dot': 'Volver a mi punto',
+  'Playback controls': 'Controles de reproducción',
   'White field': 'Campo blanco',
   'White floor': 'Piso blanco',
   'A white floor with black lines, instead of its color': 'Un piso blanco con líneas negras, en vez de su color',

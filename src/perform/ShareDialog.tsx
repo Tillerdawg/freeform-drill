@@ -139,21 +139,25 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
           <p style={{ margin: '0 0 8px' }}>
             <strong>Included:</strong> the drill, sets, counts, and notes. <strong>Not included:</strong> performers' names (anyone with the link can read it) and the music (a link can't carry audio).
           </p>
-          <textarea aria-label="Share link" readOnly value={url || 'Making the link…'} rows={3} onFocus={(e) => e.currentTarget.select()}
-            style={{ width: '100%', boxSizing: 'border-box', font: 'inherit', fontSize: 12 }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <input aria-label="Share link" readOnly value={url || 'Making the link…'} onFocus={(e) => e.currentTarget.select()}
+              style={{ flex: 1, minWidth: 0 }} />
+            <button className="primary" disabled={!url} onClick={() => copy(url)}>Copy link</button>
+          </div>
           <p style={{ margin: '6px 0 10px', fontSize: 12, opacity: 0.75 }}>
             {url && `${kb} KB link. `}Anyone with the link can view the show.
-            {url && !qr && ' Too big for a QR code: use Keep phones up to date instead.'}
-            {/* A long link makes a dense code: fine on a phone held close, hard from the back of a band room. */}
-            {qr && url.length > 1200 && <> This code is packed tight, so it can be hard to scan from across a room. Keep phones up to date makes a short link with a simpler code. <button className="link" onClick={() => setMode('live')}>Switch to it</button></>}
           </p>
+          {url && (!qr || url.length > 1200) && <div style={{ display: 'grid', gap: 6, justifyItems: 'start', margin: '0 0 10px' }}>
+            <strong>{qr ? 'QR code is hard to scan from a distance' : 'Link is too long for a QR code'}</strong>
+            <span style={{ fontSize: 12 }}>{qr ? 'For a slide or handout, publish a shorter link with a simpler code.' : 'Copy the link to share this version, or publish a shorter link for a QR code.'}</span>
+            <button onClick={() => setMode('live')}>Use Keep phones up to date</button>
+          </div>}
           {qr && <div role="img" aria-label="QR code for the share link" style={{ background: FIELD.white, width: 200, margin: '0 auto 10px' }} dangerouslySetInnerHTML={{ __html: qr }} />}
           {qr && <QrExport text={url} title={show.title} />}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' }}>
             <button disabled={!url} onClick={() => { location.hash = url.slice(url.indexOf('#')); }}
               title="Switch this app to the performer view of this show (← Editor comes back)">Open performer view here</button>
             {'share' in navigator && <button disabled={!url} onClick={() => navigator.share({ title: show.title, url }).catch(() => {})}>Share…</button>}
-            <button className="primary" disabled={!url} onClick={() => copy(url)}>Copy link</button>
           </div>
         </> : <>
           <p style={{ margin: '0 0 8px' }}>
@@ -179,17 +183,20 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
             Include the music ({show.music!.name}, {(audio.size / 1e6).toFixed(1)} MB), so phones play the drill with it</label>}
           {!audio && synced(show.music) && <p style={{ ...small, margin: '0 0 6px' }}>To include the music, load {show.music!.name} in Music ▾ first.</p>}
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <button className="primary" disabled={busy === 'Publishing…'} onClick={publishFF}>{onService ? 'Publish update' : 'Publish to phones'}</button>
+            <button className={hosted ? undefined : 'primary'} disabled={busy === 'Publishing…'} onClick={publishFF}>{onService ? 'Publish update' : 'Publish to phones'}</button>
             <span style={{ fontSize: 12, opacity: 0.8 }}>Free, with no account. Shows nobody opens for six months are deleted.</span>
           </div>
           {busy && <p role="status" style={{ fontSize: 12, margin: '6px 0 0' }}>{busy}</p>}
           {hosted && <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
+              <input aria-label="Published link" readOnly value={hosted} onFocus={(e) => e.currentTarget.select()} style={{ flex: 1, minWidth: 0 }} />
+              <button className="primary" onClick={() => copy(hosted)}>Copy link</button>
+            </div>
             {hostedQr && <div role="img" aria-label="QR code for the hosted link" style={{ background: FIELD.white, width: 200, margin: '8px auto' }} dangerouslySetInnerHTML={{ __html: hostedQr }} />}
             {hostedQr && <QrExport text={hosted} title={show.title} />}
             <p role="status" style={{ fontSize: 12, margin: '4px 0' }}>{check}</p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
               {onService && <button onClick={stopSharing} title="Take the show off FreeFORM's service: the link stops working">Stop sharing</button>}
-              <button onClick={() => copy(hosted)}>Copy link</button>
             </div>
             <p style={{ fontSize: 12, opacity: 0.75, margin: '6px 0 0' }}>
               <strong>To update</strong> after edits, publish again: the link stays the same, and phones pick up the new version. <strong>To cut off a
