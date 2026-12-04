@@ -13,9 +13,9 @@ export function gettingStarted(show: Show, did: Done, openIssues: number): Step[
   const moved = !!b && show.performers.some((p) => a.pos[p.id] && b.pos[p.id] && (a.pos[p.id].x !== b.pos[p.id].x || a.pos[p.id].y !== b.pos[p.id].y));
   return [
     { id: 'performers', title: 'Put performers on the field', done: show.performers.length > 0,
-      hint: 'Click Add Performer in the toolbar, then click the field for each one. On a blank field, Import a roster… brings in a list from Excel.' },
+      hint: 'Click Add performer in the toolbar, then click the field for each one. On a blank field, Import a roster… brings in a list from Excel.' },
     { id: 'set', title: 'Add the next set', done: show.sets.length > 1,
-      hint: 'Click the ▾ next to Add Performer, then Set. It goes right after the set you\'re on.' },
+      hint: 'Click the ▾ next to Add performer, then Set. It goes right after the set you\'re on.' },
     { id: 'move', title: 'Move performers to their new spots', done: moved,
       hint: 'On set 2, drag performers to new spots, or select a group and use Shape to make a line, an arc, or a block.' },
     { id: 'play', title: 'Watch the move', done: !!did.played && moved,

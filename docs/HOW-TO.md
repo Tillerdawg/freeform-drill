@@ -52,14 +52,20 @@ One thing to know up front: **your shows are saved in the browser you're using.*
 
 From top to bottom:
 
-- **The top bar** has the logo, then the show's name. Click the name for the show menu: **My shows…** (every show in this browser), **New show…**, **Import…**, **Show settings…** (the show's name, the field, the hashes, and letters or dots), the save buttons, and **Get a show back…**. Beside the name, a word or two says whether your work is saved (see [Is my work saved?](#saving-backing-up-and-opening-files)). On the right are **Review**, **Share…**, **Export** (**Print…** and **Video…**), **Help** (in three groups. **Learn**: the **How-to guide**, which opens this guide in a new tab at freeformdrill.org/guide/, the **Getting started checklist**, **Send it to your band**, and **Get a show back**. **Examples**: **Try the sample show**, a finished show to look around in, and **Try the practice show**, the same show with three problems to find and fix. **FreeFORM Drill**: **Send feedback**, a short form to report a problem or suggest something (it goes straight to the developer, with no account needed), **Support FreeFORM**, a tip jar on Ko-fi (FreeFORM is free either way), **About FreeFORM Drill**, the front page, **See the code on GitHub**, where FreeFORM Drill's code, plan, and decision log are open for anyone to read, and **Open-source credits**, the open-source work FreeFORM Drill is built with and each one's license), **Layout** (**Sidebar on the left** or right, **Timeline at the top** or bottom, **White field** or green, or **White floor** for a court or custom floor, and on a computer, **Large buttons**, which makes every button and box at least 44 by 44 pixels, the size they are on an iPad, for easier clicking, with a little less room for the field; this browser remembers your choices), and at the far right the sun/moon button, which switches between dark mode and light mode (on an upright iPad it's **Dark mode** or **Light mode** in **Layout**, to make room). Until you click it, FreeFORM follows your computer's or iPad's own light or dark setting. The field looks the same either way. The front page and this guide have the same button at the top right, and all three remember the same choice.
-- **The drill toolbar** is one row. **Select** and **Add Performer** are always at the left. What comes after them depends on what you've picked. With nothing picked, you see **Snap to grid**, **Markup**, and **Move**. With performers picked, you see **Delete**, **Shape**, **Mirror**, **Rotate & Scale**, **Path**, **Labels**, **Snap selected**, **Reset to set**, and **Move**. At the right end are Undo, Redo, the timeline button, and the sidebar button.
+- **The top bar** has the logo, then the show's name. Click the name for the show menu: **My shows…** (every show in this browser), **New show…**, **Import…**, **Show settings…** (the show's name, the field, the hashes, and letters or dots), the save buttons, and **Get a show back…**. Beside the name, a word or two says whether your work is saved (see [Is my work saved?](#saving-backing-up-and-opening-files)). On the right are **Share…**, **Export** (**Print…** and **Video…**), **Help** (in three groups. **Learn**: the **How-to guide**, which opens this guide in a new tab at freeformdrill.org/guide/, the **Getting started checklist**, **Send it to your band**, and **Get a show back**. **Examples**: **Try the sample show**, a finished show to look around in, and **Try the practice show**, the same show with three problems to find and fix. **FreeFORM Drill**: **Send feedback**, a short form to report a problem or suggest something (it goes straight to the developer, with no account needed), **Support FreeFORM**, a tip jar on Ko-fi (FreeFORM is free either way), **About FreeFORM Drill**, the front page, **See the code on GitHub**, where FreeFORM Drill's code, plan, and decision log are open for anyone to read, and **Open-source credits**, the open-source work FreeFORM Drill is built with and each one's license), **Layout** (**Sidebar on the left** or right, **Timeline at the top** or bottom, **White field** or green, or **White floor** for a court or custom floor, and on a computer, **Large buttons**, which makes every button and box at least 44 by 44 pixels, the size they are on an iPad, for easier clicking, with a little less room for the field; this browser remembers your choices), and at the far right the sun/moon button, which switches between dark mode and light mode (on an upright iPad it's **Dark mode** or **Light mode** in **Layout**, to make room). Until you click it, FreeFORM follows your computer's or iPad's own light or dark setting. The field looks the same either way. The front page and this guide have the same button at the top right, and all three remember the same choice.
+- **The drill toolbar** is one row. **Select** and **Add performer** are always at the left. What comes after them depends on what you've picked. With nothing picked, you see **Snap to grid**, **Markup**, and **Move**. With performers picked, you see **Delete**, **Shape**, **Mirror**, **Rotate and scale**, **Path**, **Labels**, **Snap selected**, **Reset to set**, and **Move**. Each has a small picture beside its name. On a smaller screen some names get shorter (**Rotate**, **Snap**, **Reset**), and hovering over one shows the whole name. At the right end are Undo, Redo, the timeline button, and the sidebar button.
 - **The field** is in the middle. You're looking at it from the press box: the front sideline is at the bottom and Side 1 is on the left. To move around, scroll, or drag with the right mouse button (the wheel button works too). Plain dragging on open field draws a selection box instead. Pinch (or hold ⌘ or Ctrl and scroll) to zoom. The zoom buttons sit in the field's top-right corner: **−** and **+** zoom out and in, the number between them is how far you're zoomed (100% shows the whole field), and **Fit** zooms back out to the whole field.
 - **A white field.** If you'd rather write on paper colors, choose **Layout → White field**. The turf turns white with black lines, letters, and labels. Selected performers keep their gold, with a dark ring, and step warnings keep their colors on a dark edge. **Layout → Green field** switches back. On a basketball court or a custom floor, the same choice says **White floor** and **Colored floor**. It only changes what you see on this computer or iPad: printed charts are always black on white, and videos stay green. Phones have their own **White field** button.
 
   ![The sample show on a white field](img/white-field.png)
 - **The timeline** runs across the bottom. Each set has a numbered button, and each move between sets starts with the set it goes to (**To 3:**), then shows its counts, measures, and biggest step size, plus the new tempo where one starts (**tempo = 132**). Movement names show on the moves, drawn over the recording's waveform so it never hides them.
-- **The sidebar** on the right (or the left, under **Layout**) is about what you're working on. With performers picked, they come first: their name, section, notes, and spot. Then the set you're on: its name (click it to rename it, or to renumber every set), **Counts**, **Measures**, **Tempo**, **Ensemble notes**, and **Delete set**. Then the **Sections**, **Props**, **Picture to trace**, and **Roster** lists. The sidebar button (at the right end of the toolbar) shows and hides it.
+- **The sidebar** on the right (or the left, under **Layout**) works like FileMaker's inspector. Its top two lines are always there: the set you're on (with its counts and measures) and what you've picked (**Nothing selected**, **G1 Jude Patel, Color Guard**, or **30 selected: Flutes, Clarinets, Alto Sax, and 2 more**). Under them are four tabs, each with its own picture, and they stay in place: nothing moves around when you pick something.
+  - **Set**: the set's name (click it to rename it, or to renumber every set), **Counts**, **Measures**, **Tempo**, which movement it's in, and **Ensemble notes**. **Delete set** sits at the bottom, away from the rest.
+  - **Select**: **Lasso**, **Add to selection**, **Select all**, picking a section, **Copy spots** and **Paste spots**, and the name, section, notes, and spot of whoever you've picked.
+  - **Show**: **Movements**, **Sections**, **Props**, **Picture to trace**, and **Roster**, the things that belong to the whole show.
+  - **Review**: every problem in the show (see [Review the whole show](#review-the-whole-show)). The number on the tab says how many are left to check.
+
+  The tabs don't switch on their own when you pick something, so you stay where you were. The sidebar button (at the right end of the toolbar) shows and hides the sidebar.
 
 ## Set up a new show
 
@@ -93,7 +99,7 @@ When the field has no performers, the **Add performers** note in the middle of t
    **Indoor shows.** **Basketball court** draws a 94 by 50 foot court with its lines. **Custom floor** is a plain floor or tarp: type how **Wide** and **Deep** it is in feet. Indoors, coordinates read from the center line and the nearer front or back edge, like "3 steps Side 1 of center, 2.5 steps behind Front Sideline" on a court or "… behind Front Edge" on a floor. The step grid works the same as outside. If you switch a show you've already written onto a floor, performers keep their spots in steps, and FreeFORM tells you if any end up off the floor. **Place exactly** is for football fields only for now.
 
    ![An indoor show on a basketball court](img/court.png)
-3. **Letters or dots.** By default each performer is drawn as their section letter with their number beside it (a P with a 4). In **Show settings…**, switch **Letters** to **Dots** if you'd rather see plain dots labeled P4.
+3. **Letters or dots.** By default each performer is drawn as their section letter. In the editor, FreeFORM draws its own letters, each built around a dot at the performer's exact spot, so you can tell exactly where they stand: the dot sits on the H's crossbar, in the middle of the O, and where the K's arms meet. A two-letter section like TP gets the dot between its letters, and a three-letter one gets it in the middle letter. A performer's number shows when you select them or point at them, which keeps a full band from turning into a wall of numbers. Zoom to 300% or more and every number shows, since there's room. Printed charts and phones show the letter with the number beside it (a P with a 4). In **Show settings…**, switch **Letters** to **Dots** if you'd rather see plain dots labeled P4.
 4. **Check your sections.** Open **Sections** in the sidebar.
 
 ![The Sections list](img/sections.png)
@@ -106,7 +112,7 @@ In the Sections list you can:
 - Give a section a color with the swatch. Its dots show in that color on the field, on phones, and on printed charts. **Clear colors** goes back to plain dots.
 - Change how many are in a section with the number beside its name. Type a bigger number to add players: they get the next numbers and wait in a row on the front sideline, centered on the 50, in every set. They're picked when they arrive, so you can drag them right into place. Type a smaller number and FreeFORM asks which players go: pick them on the field (Shift-click for more than one), and the note under the section lists who you've picked. **Remove** takes them out of the whole show, drill and all, and Undo brings them back.
 - Delete a section. If it has performers, you pick where they go. (New sections are added from **Add**; see below.)
-- Move performers to another section: select them on the field, then pick the new section from **Section** in the sidebar's Selection area (see [Select and move performers](#select-and-move-performers)).
+- Move performers to another section: select them on the field, then pick the new section from **Section** in the sidebar's **Select** tab (see [Select and move performers](#select-and-move-performers)).
 - Reorder the list by dragging the dotted grip at the left of a row, or use **Sort** for score order, by letter, or by name. Dot sheets print in this order.
 - Renumber a section with **#**: **Close the gaps** (X4, X5, X6 become X1, X2, X3), **Left to right** (Side 1 to Side 2), or **Front to back** (rank by rank), as they stand in the current set.
 
@@ -116,17 +122,17 @@ If your program always uses the same sections, set them up once and choose **Sta
 
 ![The Add menu: a set, a section's performers, or a prop](img/add-performers.png)
 
-**Add Performer** is two buttons in one. The main part places performers of the section in its name: **Add Performer (P)** places trumpets. The **▾** part opens its menu, where you pick another section, a set, or a prop. The main button always adds performers, whatever you picked last.
+**Add performer** is two buttons in one. The main part places performers of the section in its name: **Add performer (P)** places trumpets. The **▾** part opens its menu, where you pick another section, a set, or a prop. The main button always adds performers, whatever you picked last.
 
 After **Start the show** you land here: the field is blank, adding performers is on, and the **Add** menu is open.
 
-1. Click **Add**'s **▾** and pick a section under **Performers**. For a section that isn't there yet (a drum major, a soloist), click **Create New Section**, type its name and letter, and click **Add**: it's made and picked in one step. The letter has to be one no other section uses; if it's taken, FreeFORM says which section has it. Later, **Add Performer (P)** (or whichever section you used last) picks up where you left off, and so does the A key.
+1. Click **Add**'s **▾** and pick a section under **Performers**. For a section that isn't there yet (a drum major, a soloist), click **Create New Section**, type its name and letter, and click **Add**: it's made and picked in one step. The letter has to be one no other section uses; if it's taken, FreeFORM says which section has it. Later, **Add performer (P)** (or whichever section you used last) picks up where you left off, and so does the A key.
 2. Click the field wherever you want each one. They're numbered in order: P1, P2, P3, and so on.
 3. Press **V** or Esc (or click **Select**) when you're done.
 
 Performers are part of the whole show, so a performer you add appears in every set, on the same spot, until you move them.
 
-**Names.** Each dot can have the name of the student who marches it. Click a dot and type the name at the top of **Selection** in the sidebar. The **Roster** list shows every dot and its name.
+**Names.** Each dot can have the name of the student who marches it. Click a dot and type the name in **Name**, in the sidebar's **Select** tab. The **Roster** list (in the **Show** tab) shows every dot and its name.
 
 ![The Roster list](img/roster.png)
 
@@ -150,7 +156,7 @@ With **Select** on:
 - **Option-drag** (Alt-drag on Windows) on open field to draw a **lasso**: a freeform outline around the performers you want, for shapes a box can't fit, like one side of an arc. Everyone inside the outline is selected when you let go.
 - **Drag** any selected performer to move the whole selection.
 
-On a touch screen there's no Shift key, so turn on **Add to selection** in the sidebar's Selection area. Every tap, box, or lasso then adds to what's already selected. There's no Option key either, so turn on **Lasso**, next to it, and dragging on open field draws a lasso instead of a box. (Shift and Option work together too: Shift-Option-drag adds a lasso's performers to the selection.)
+On a touch screen there's no Shift key, so turn on **Add to selection** in the sidebar's **Select** tab. Every tap, box, or lasso then adds to what's already selected. There's no Option key either, so turn on **Lasso**, next to it, and dragging on open field draws a lasso instead of a box. (Shift and Option work together too: Shift-Option-drag adds a lasso's performers to the selection.)
 
 The Selection area also has **Select all** (⌘A, or Ctrl+A on Windows) and **Select a section…**, which picks every performer in that section. With two performers selected, it shows how many steps apart they are.
 
@@ -162,13 +168,13 @@ The Selection area also has **Select all** (⌘A, or Ctrl+A on Windows) and **Se
 
 **Dimming or hiding sections.** When the field is crowded, open **Sections** in the sidebar and click the first button on a section's row. It cycles **On**, **Dim** (drawn faint, with no labels), and **Off** (hidden). Dimmed and hidden performers can't be clicked, boxed, or picked by **Select all**, and their paths aren't drawn, so you can write the guard without grabbing the horns. **Show all** brings everyone back. This only changes your view in the editor, in this browser: printed charts and phones always show everyone.
 
-**Reading coordinates.** Click one performer and the sidebar shows exactly where they are, in standard drill language.
+**Reading coordinates.** Click one performer and the sidebar's **Select** tab shows exactly where they are, in standard drill language.
 
 ![A selected performer's coordinate in the sidebar](img/coordinates.png)
 
 Coordinates read side to side first, then front to back, from the nearest yard line and the nearest sideline or hash, rounded to quarter steps. For example: "2 steps outside the Side 2 45, 2 steps in front of Front Hash," "Splitting 40 and 45 on Side 1," or "On the 50." Open **All sets** to see that performer's spot in every set.
 
-**Step size.** Under the coordinate, the sidebar gives that performer's exact step size for the move into the set, even a normal one, like "Move into set 3: 8.3-to-5, 16 counts." A delayed step-off says how many counts they actually move ("12 of 16 counts"), and a hold says so. The line under it, **Half time**, is the same move marched on every other count, so each step is twice as long: an 8-to-5 move is a 4-to-5 at half time. Use it to see whether a move will look as big as you want before you write it that way. Performers see the half-time step on their phones too, under their step. A step past the warnings says so in words (⚠ a big step, ⚠ over the step limit), not only in color.
+**Step size.** Under the coordinate, the sidebar gives that performer's exact step size for the move into the set, even a normal one, like "Move into set 3: 8.3-to-5, 16 counts." A delayed step-off says how many counts they actually move ("12 of 16 counts"), and a hold says so. The line under it, **Half time**, is the same move marched on every other count, so each step is twice as long: an 8-to-5 move is a 4-to-5 at half time. Use it to see whether a move will look as big as you want before you write it that way. Performers see the half-time step on their phones too, under their step. A step past the warnings says so in words (a big step, a very big step), not only in color.
 
 **Placing someone exactly.** Open **Place exactly (this set)** under the coordinate, fill in the steps, inside or outside, the side and yard line, then the steps in front of or behind a sideline or hash, and click **Place**.
 
@@ -184,14 +190,14 @@ A set is one picture of the drill, and the move into it takes a number of counts
 
 **Between sets, you're previewing.** When the playhead is partway through a move, the field shows where everyone is on that count, but you can't move or add performers there: edits go on a set. The sidebar shows this in place of the set's name, for example **Ct 6 of 16, go to Set 3**. When a warning in **Review** takes you to a count between two counts, like 7.5, it says **Ct 7.5**, the same count the warning gives. Click it to jump to set 3. If you try to drag or add a performer mid-move, a note at the bottom of the field says the same thing.
 
-- **+ Set**, at the right end of the timeline's top row, adds a set 16 counts after the one you're on, and the sets after it move along. (**Add Performer**'s **▾**, then **Set**, does the same.) The new set starts as a copy of the one you were on, so you only move the people who move.
-- Change a set's **Counts** and **Measures** at the top of the sidebar's set section, under its name. New counts take effect when you press Enter or tap away, so the set doesn't jump around while you type. Type measures the way the score numbers them (a pickup bar is m. 1).
-- Change the tempo partway through with the set's **Tempo**, next to **Measures**. Like **Counts** and **Measures**, it's for the move *into* that set, and it holds until another set changes it. So if the move into set 5 is at 144, type 144 on set 5. This is how Pyware keeps tempos too. Set 1 has no move into it, so its **Tempo** is grayed out: **Opening tempo**, beside Play on the timeline, is its tempo. Blank means no change, and the box shows the tempo that carries on, grayed out. The **×** next to a tempo takes the change away. On the timeline, a move with a new tempo says so (**tempo = 132**), so you can see every tempo change at a glance. The sample show has one, on the move into set 3. (See [Play it back](#play-it-back).)
-- **Delete set** (in the sidebar, under the set's notes) removes the set you're on, after asking. **Delete** on the toolbar deletes what you've picked: **Delete P4**, **Delete 6 performers**, **Delete prop**, or **Delete markup**. The Delete key never deletes a set. Until you name a set yourself (see below), the sets stay numbered in order: delete set 7 of 8 and the old 8 becomes 7. Adding a set in the middle moves the later ones up a number the same way. Sub-sets keep their place after the set before them and stay lettered in order (the old 8A becomes 7A).
+- **+ Set**, at the right end of the timeline's top row, adds a set 16 counts after the one you're on, and the sets after it move along. (**Add performer**'s **▾**, then **Set**, does the same.) The new set starts as a copy of the one you were on, so you only move the people who move.
+- Change a set's **Counts** and **Measures** in the sidebar's **Set** tab, next to its name. New counts take effect when you press Enter or tap away, so the set doesn't jump around while you type. Type measures the way the score numbers them (a pickup bar is m. 1).
+- Change the tempo partway through with the set's **Tempo**, next to **Measures**. Like **Counts** and **Measures**, it's for the move *into* that set, and it holds until another set changes it. So if the move into set 5 is at 144, type 144 on set 5. This is how Pyware keeps tempos too. Set 1 has no move into it, so its **Tempo** is grayed out: the opening tempo (**♩ =**, beside Play on the timeline) is its tempo. Blank means no change, and the box shows the tempo that carries on, grayed out. The **×** next to a tempo takes the change away. On the timeline, a move with a new tempo says so (**tempo = 132**), so you can see every tempo change at a glance. The sample show has one, on the move into set 3. (See [Play it back](#play-it-back).)
+- **Delete set** (at the bottom of the sidebar's **Set** tab) removes the set you're on, after asking. **Delete** on the toolbar deletes what you've picked: **Delete P4**, **Delete 6 performers**, **Delete prop**, or **Delete markup**. The Delete key never deletes a set. Until you name a set yourself (see below), the sets stay numbered in order: delete set 7 of 8 and the old 8 becomes 7. Adding a set in the middle moves the later ones up a number the same way. Sub-sets keep their place after the set before them and stay lettered in order (the old 8A becomes 7A).
 - **Click a set's button** on the timeline to go to it, or click any count to see where everyone is on that count.
 - **Drag a set's button** to move it to a different count. The sets around it stay where they are.
 
-**Naming, coloring, and renumbering sets.** Click the set's name in the sidebar (**Set 2 ▾**) to change it. Type the new name in **Name** and click **Rename** (or press Enter). A name can be up to 8 characters (12, 4A, or Hit), and two sets can't share one. If you'd rather write the last picture first, add it as a set, name it 12, and fill in the sets before it as you go.
+**Naming, coloring, and renumbering sets.** Click the set's name in the sidebar's **Set** tab (**Set 2 ▾**) to change it. Type the new name in **Name** and click **Rename** (or press Enter). A name can be up to 8 characters (12, 4A, or Hit), and two sets can't share one. If you'd rather write the last picture first, add it as a set, name it 12, and fill in the sets before it as you go.
 
 ![Renaming set 2, with its colors](img/set-name.png)
 
@@ -205,9 +211,9 @@ In a narrow window, the row of play controls at the top of the timeline scrolls 
 
 The timeline scrolls sideways for a long show. Use the mouse wheel or a swipe over it, or right-drag. The magnifying glasses at the right end zoom the timeline in and out, and **Fit** shows the whole show.
 
-**Movements: laying out the show by counts first.** If you know your music's length before you write, open **Movements** (under the field, beside Music) and type each tune's total counts.
+**Movements: laying out the show by counts first.** If you know your music's length before you write, open **Movements** in the sidebar's **Show** tab and type each tune's total counts. The **Set** tab says which movement the set you're on is in (**In Opener (counts 1 to 48)**); click that line to go to **Movements**.
 
-![The Movements menu](img/movements.png)
+![Movements in the Show tab](img/movements.png)
 
 The timeline then runs the full length, with the part you haven't written yet striped *Not written yet*. To add a set at a particular count, click that count on the timeline, then click **Add Set** (or **Add**'s **▾**, then **Set**). Or type the count in the **at count** box next to **Set**. No other set moves. A set added in the middle of a move splits it and gets a sub-set name (1A after 1), the way Pyware names them. You can rename it, or renumber all the sets, from the set's name in the sidebar.
 
@@ -217,14 +223,16 @@ The timeline then runs the full length, with the part you haven't written yet st
 
 1. Select the performers you want in the shape.
 2. Open **Shape** and pick **Line**, **Arc**, **Curve**, **Bézier**, **Circle**, **Polygon**, **Star**, **Spiral**, **Block**, or **Letters**. Or press its letter (see [Keyboard shortcuts](#keyboard-shortcuts)).
-3. Drag the blue handles on the field to adjust the shape. Choose **Even** spacing, or **Every** so many steps.
+3. The sidebar opens to its **Select** tab, where the shape's options are, so nothing covers the field. Drag the blue handles on the field to adjust the shape. Choose **Even** spacing, or **Every** so many steps.
 4. Click **Done** (or press Esc) when it looks right.
+
+While you shape, anyone whose new spot is less than a step from someone else gets a dashed red ring on the field, and the shape's options say how many pairs ("2 pairs stand less than a step apart"). Move the shape or its handles until the rings go away. (A dashed ring is different from the solid red ring for a very big step.)
 
 **Moving handles with the keyboard.** With a shape open, press Tab (click the field first if a button has focus) to step to its first handle: a gold ring goes around it, and a note at the bottom of the field names it and says where it is, like "Arc, middle: 2 steps inside the Side 1 45, 3 steps in front of Back Hash." Tab goes to the next handle and Shift+Tab to the one before. The arrow keys move the handle 1 step (Shift for 4 steps, Option or Alt for half a step), Enter keeps it where it is, and Esc puts it back where it was when you picked it. Tab past the last handle goes on to the rest of the page as usual.
 
-FreeFORM decides who goes to which spot by keeping total travel from the previous set as short as it can, so the paths don't cross. If you've already set the performers roughly where you want them in this set, check **Closest dot** in **Shape** instead: each performer takes the spot closest to where they're standing now, so a rough circle tidies up without anyone crossing to the far side. It keeps doing that as you drag the handles, and it stays on for the next shape until you uncheck it. Curves can take extra points (**+ Curve point**) and Béziers extra segments (**+ Segment**). Blocks also take a number of **Columns**.
+FreeFORM decides who goes to which spot by keeping total travel from the previous set as short as it can, so the paths don't cross. If you've already set the performers roughly where you want them in this set, check **Closest dot** in the shape's options (the **Select** tab) instead: each performer takes the spot closest to where they're standing now, so a rough circle tidies up without anyone crossing to the far side. It keeps doing that as you drag the handles, and it stays on for the next shape until you uncheck it. Curves can take extra points (**+ Curve point**) and Béziers extra segments (**+ Segment**). Blocks also take a number of **Columns**.
 
-**Bézier handles.** In **Shape**, turn on **Independent handles** to drag one handle at a time with a finger, Apple Pencil, or mouse. Turn it off and drag a round handle at a joint to make that joint smooth again. The switch itself leaves the curve in place. If the panel covers a handle, tap **Shape** to tuck it away while you edit, then tap **Shape** again to bring it back. You can also hold Option (Alt on Windows) while dragging to move a single handle.
+**Bézier handles.** In the shape's options (the **Select** tab), turn on **Independent handles** to drag one handle at a time with a finger, Apple Pencil, or mouse. Turn it off and drag a round handle at a joint to make that joint smooth again. The switch itself leaves the curve in place. You can also hold Option (Alt on Windows) while dragging to move a single handle.
 
 ![Independent Bézier handles on an iPad](img/shape-bezier.png)
 
@@ -242,7 +250,7 @@ FreeFORM decides who goes to which spot by keeping total travel from the previou
 
 ![The winds and battery spelling GO](img/letters.png)
 
-**Tracing a picture.** To copy a logo or a sketch onto the field, open **Picture to trace** in the sidebar (or click **Picture to trace…** at the bottom of the **Shape** menu) and click **Add a picture…**. It shows under the field, see-through. Set how **Wide** it is in steps, where it sits (**Across** is steps from the 50, **Up** is steps from the front sideline), and how strong it shows with **See-through**. Then place performers on it by hand or with the shapes. The picture stays in the browser you added it in: it isn't saved in the ordinary show file (only in a **Full backup…**), printed, or sent to phones. **Remove** takes it away, and Undo (or an earlier version) brings it back.
+**Tracing a picture.** To copy a logo or a sketch onto the field, open **Picture to trace** in the sidebar's **Show** tab (or click **Picture to trace…** at the bottom of the **Shape** menu) and click **Add a picture…**. It shows under the field, see-through. Set how **Wide** it is in steps, where it sits (**Across** is steps from the 50, **Up** is steps from the front sideline), and how strong it shows with **See-through**. Then place performers on it by hand or with the shapes. The picture stays in the browser you added it in: it isn't saved in the ordinary show file (only in a **Full backup…**), printed, or sent to phones. **Remove** takes it away, and Undo (or an earlier version) brings it back.
 
 ![A picture to trace under the field](img/trace.png)
 
@@ -252,7 +260,7 @@ Select two or more performers and a dashed frame appears around them.
 
 ![A selected arc with its rotate knob and corner handles](img/select-frame.png)
 
-- **Drag the round knob** above the frame to rotate the selection around its center (or around a performer you pick in **Rotate & Scale**'s **Around**). It lands on whole degrees and pulls toward multiples of 15°, so 45° and 90° are easy to hit.
+- **Drag the round knob** above the frame to rotate the selection around its center (or around a performer you pick in **Rotate and scale**'s **Around**). It lands on whole degrees and pulls toward multiples of 15°, so 45° and 90° are easy to hit.
 - **Drag a corner** to stretch. Drag sideways to make the group wider or narrower, up or down to make it deeper or shallower, or diagonally for both. Each direction pulls toward 100%, so a slightly crooked sideways drag won't change the depth.
 
 The amount shows in the bottom-left corner of the field while you drag, and each drag is one Undo. Stretching follows the field's lines (side to side and front to back), even after you've rotated a group.
@@ -265,9 +273,9 @@ Two menus do the same jobs with exact numbers.
 - **Flip front ↔ back in place** and **Flip left ↔ right in place** turn the form over where it stands: they flip across the middle of the selection, so an arc that opens to the back now opens to the front, in the same spot, and a diagonal line that rises toward Side 2 now rises toward Side 1. They need 2 or more performers selected.
 - **Copy Side 1 → 2** (or 2 → 1) gives the other side the mirror image. FreeFORM pairs each performer with the one in the mirror-opposite spot. The other side moves the same way, too: a delayed step-off, a turning move, or a follow-the-leader group on the side you copy comes along, so each partner holds, turns, or follows just like its twin.
 
-**Rotate & Scale** turns the selection by a typed number of degrees (**↺** counterclockwise, **↻** clockwise), and **Expand** and **Contract** scale it evenly by a typed percent. **Around** picks what it turns around: the center, or one of the selected performers. Pick the performer on the end of a line for a gate turn. The knob and corners on the field use the same choice, with a blue cross on that performer, and the readout says who it turns around ("Rotate 90° counterclockwise around T1"). It needs 2 or more performers selected.
+**Rotate and scale** turns the selection by a typed number of degrees (**↺** counterclockwise, **↻** clockwise), and **Expand** and **Contract** scale it evenly by a typed percent. **Around** picks what it turns around: the center, or one of the selected performers. Pick the performer on the end of a line for a gate turn. The knob and corners on the field use the same choice, with a blue cross on that performer, and the readout says who it turns around ("Rotate 90° counterclockwise around T1"). It needs 2 or more performers selected.
 
-Mirror and Rotate & Scale keep the form you have and move or resize it. To change the form itself, like a block into an arc, use **Shape**.
+**Mirror** and **Rotate and scale** keep the form you have and move or resize it. To change the form itself, like a block into an arc, use **Shape**.
 
 Rotating or stretching usually leaves performers between grid steps. Select them and click **Snap selected** (next to **Snap to grid**) if you want them back on whole, half, or quarter steps.
 
@@ -308,7 +316,7 @@ The **Move** menu (in the toolbar) is about the move into the set you're on.
 
 **Delayed step-offs.** Not everyone has to move on count 1. Select the performers, open **Move**, type the counts to **Hold** and the counts to **then move**, and click **Apply**. Hold 4, then move 12 means they stand still for 4 counts, step off on count 5, and arrive on count 16. If the two numbers add up to less than the move's counts, they hold at the end. **Move all counts** puts them back to stepping off on count 1. They take one step size the whole time they move, and the step-size warnings count only the counts they move.
 
-**Turning moves.** When you rotate a group, its move into the set is a straight line for each performer by default, so a block turning 90° shrinks through its middle on the way. To march it as a real turn, select the group, open **Move**, and click **Turn as a group**. FreeFORM finds the turn that takes the group from its old spots to its new ones, and each performer marches an arc around it, at one step size. A gate turn on the end of a line keeps the end performer standing still. **Straight instead** goes back to straight lines. Rotate the group first (with **Rotate & Scale** or the knob on the field); a group that only slides has no turn to march.
+**Turning moves.** When you rotate a group, its move into the set is a straight line for each performer by default, so a block turning 90° shrinks through its middle on the way. To march it as a real turn, select the group, open **Move**, and click **Turn as a group**. FreeFORM finds the turn that takes the group from its old spots to its new ones, and each performer marches an arc around it, at one step size. A gate turn on the end of a line keeps the end performer standing still. **Straight instead** goes back to straight lines. Rotate the group first (with **Rotate and scale** or the knob on the field); a group that only slides has no turn to march.
 
 A delayed step-off and a turning move work together: hold 4, then turn in 12, for example.
 
@@ -316,7 +324,7 @@ A delayed step-off and a turning move work together: hold 4, then turn in 12, fo
 
 ![The Props list in the sidebar, with the platform picked](img/props.png)
 
-Props are things on the field that aren't performers: a platform, a backdrop, a ramp. Click **Add Performer**'s **▾**, then **Prop**. It starts as a square 8 steps wide and 8 deep in the middle of the field (if a prop is already there, 2 steps right and 2 down from it, so they don't land on top of each other), in every set, and it's picked, with its box open in the sidebar. (**+ Prop** under **Props** in the sidebar does the same.)
+Props are things on the field that aren't performers: a platform, a backdrop, a ramp. Click **Add performer**'s **▾**, then **Prop**. It starts as a square 8 steps wide and 8 deep in the middle of the field (if a prop is already there, 2 steps right and 2 down from it, so they don't land on top of each other), in every set, and it's picked, with its box open in the sidebar. (**+ Prop** under **Props** in the sidebar does the same.)
 
 - Type its name and pick its **Shape**: **Rectangle**, **Oval** (an oval or a circle), or **Triangle**. Sizes are in steps unless you pick **inches** in **Sizes in** at the top of the list, handy when you're working from a builder's measurements (a step is 22.5 inches). (That choice stays on this computer; the show itself always keeps steps, so it opens the same everywhere.)
 - For a rectangle or an oval, set how **Wide** (side to side) and **Deep** (front to back) it is.
@@ -335,11 +343,11 @@ Props show on the field, on printed charts, and on phones.
 FreeFORM checks every move against the counts it has:
 
 - **Yellow** means someone's step is bigger than a 6-to-5.
-- **Red** means it's over the show's **step limit**: bigger than a 4-to-5 unless you change it, which is about as big a step as anyone should take.
+- **Red** means a very big step: bigger than a 4-to-5 unless you change it. That's a rule of thumb, not a hard line: it's about as big a step as most performers can take.
 
-The colors show on the path lines on the field and in the timeline's **Max** readout for each move. A red path is also solid and wider than the others (the rest are dashed), so it stands out even for someone who can't tell red from green. On the field, everyone over the limit in the move you're looking at also gets a red ring, so you can see who it is. When a move's "max" is red, it's underlined: click it to go to that set with everyone over the limit selected, and a note at the bottom of the field names them. To fix a red move, add counts, shorten the distance, or split the move with a sub-set.
+The colors show on the path lines on the field and in the timeline's **Max** readout for each move. A red path is also solid and wider than the others (the rest are dashed), so it stands out even for someone who can't tell red from green. On the timeline, a big step's **Max** has a caution sign (a triangle), and a very big one has a stop sign (an octagon) and says **very big**. On the field, everyone taking a very big step in the move you're looking at also gets a red ring, so you can see who it is. When a move's "max" is red, it's underlined: click it to go to that set with everyone taking very big steps selected, and a note at the bottom of the field names them. To fix a red move, add counts, shorten the distance, or split the move with a sub-set.
 
-**Changing the step size limit.** Open **Review** (in the top bar) and type a number in **Step size limit** at the top. It's a setting, not a warning: it tells Review when to warn. The number works like the step size itself: the smaller the number, the bigger the step. So a smaller limit allows bigger steps, and a bigger limit is stricter. A younger band might use 6 (anything bigger than a 6-to-5, about 30 inches, turns red). A corps-style show with big moves might use 3 (only steps bigger than a 3-to-5, about 60 inches, turn red). For reference, an 8-to-5 is 22.5 inches, a 6-to-5 is 30, a 4-to-5 is 45, and a 3-to-5 is 60. It's saved with the show, from a 2-to-5 up to an 8-to-5.
+**Changing what counts as very big.** Open the sidebar's **Review** tab and type a number in **Very big: bigger than** at the top. It's a setting, not a warning: it tells Review when to warn. The number works like the step size itself: the smaller the number, the bigger the step. So a smaller number allows bigger steps, and a bigger number is stricter. A younger band might use 6 (anything bigger than a 6-to-5, about 30 inches, turns red). A corps-style show with big moves might use 3 (only steps bigger than a 3-to-5, about 60 inches, turn red). For reference, an 8-to-5 is 22.5 inches, a 6-to-5 is 30, a 4-to-5 is 45, and a 3-to-5 is 60. It's saved with the show, from a 2-to-5 up to an 8-to-5.
 
 **Too close.** FreeFORM also checks every move, start to finish, for two performers less than a step apart, even if they're fine at both ends. It catches fast crossings that happen between counts, too, and performers who come close partway around a turn or a follow-the-leader corner. The timeline shows how many pairs come too close in each move ("2 too close" in red). Click that warning to jump to the count where the closest pair is nearest: both performers are selected, and a note at the bottom of the field says who they are and how close they get. Open **Move** to see every pair, how close they get, and on what count. **Select** picks a pair so you can fix them, by spreading their spots, giving one a delayed step-off, or changing who goes to which spot.
 
@@ -347,11 +355,11 @@ The colors show on the path lines on the field and in the timeline's **Max** rea
 
 ## Review the whole show
 
-![The Review list, with the step limit](img/review.png)
+![The Review tab, with its very big steps setting](img/review.png)
 
-The warnings on the timeline cover one move at a time. **Review**, in the top bar, lists the problems it checks for across the whole show in one place, in show order. The button shows how many there are, like **Review (3)**. It lists:
+The warnings on the timeline cover one move at a time. The sidebar's **Review** tab lists the problems it checks for across the whole show in one place, in show order. It stays open beside the field while you fix them, and the number on the tab shows how many there are. It lists:
 
-- **Steps**: everyone over the step limit in a move.
+- **Very big steps**: everyone taking a step bigger than the setting (a 4-to-5 unless you change it) in a move.
 - **Too close**: each pair of performers who come within a step of each other, and on what count.
 - **Straight now**: imported Pyware paths that are straight lines now (see below).
 - **No spot**: performers missing a spot in a set (this can happen with an imported show).
@@ -374,7 +382,7 @@ FreeFORM keeps labels from overlapping each other or covering another dot. Each 
 
 To place labels yourself, select performers, open **Labels**, and click a direction on the compass for the current set. The center **A** goes back to automatic, and **Hide** hides them. For a curve of three or more performers, **Inside curve** and **Outside curve** point every label toward or away from the curve's center.
 
-Labels hide while a show plays (they'd jump around) and come back when you stop. Printed charts always show every label, with a thin leader line when one has to move away from its dot to find room.
+In the editor, a lettered performer's number shows only when they're selected or under the pointer (the letter's dot already marks the spot), or for everyone at 300% zoom and up. With **Dots**, every label shows, except while a show plays (they'd jump around). Printed charts always show every label, with a thin leader line when one has to move away from its dot to find room.
 
 ## Markup and notes
 
@@ -396,8 +404,8 @@ There are two kinds of written notes in the sidebar:
 The play controls are at the left end of the timeline: back to the start, back one count, play or pause, and forward one count.
 
 - Play starts where you are and goes forward. Pick a set, then press Play (or Space).
-- **Opening tempo** is the show's tempo from the start. It's saved with the show, and phones start there too. A set can change it, starting with the move into that set (its **Tempo** in the sidebar; see [Sets, counts, and the timeline](#sets-counts-and-the-timeline)), and playback, the click, videos, and phones all follow the changes. The **Tempo** box only sets the opening tempo: sets that change it play as written.
-- Check **Click** for a metronome: a click on every count, and a higher click where each set lands. It plays only at the tempos; when playback follows your recording, the music is the click (and sets the pace, so tempo changes in the sets don't apply).
+- The opening tempo (**♩ =**, beside Play) is the show's tempo from the start. It's saved with the show, and phones start there too. A set can change it, starting with the move into that set (its **Tempo** in the sidebar; see [Sets, counts, and the timeline](#sets-counts-and-the-timeline)), and playback, the click, videos, and phones all follow the changes. The **Tempo** box only sets the opening tempo: sets that change it play as written.
+- Check **Metronome** for a click: a click on every count, and a higher click where each set lands. It plays only at the tempos; when playback follows your recording, the music is the click (and sets the pace, so tempo changes in the sets don't apply).
 - **Play all** opens a menu to limit playback to a range of sets (**Play set … to …**) and to check **Loop** to repeat it. Its button then says what will play, like **Play 2–5, loop**. **Whole show** goes back to playing everything.
 - The left and right arrow keys step one count at a time (when no one is selected).
 
@@ -445,7 +453,7 @@ Click **Export** in the top bar, then **Print…**.
 
 ![The Print dialog](img/print.png)
 
-Choose **Dot sheets** or **Drill charts**, and who to print for: **Everyone**, one **Section**, or the performers you have **Selected**. **Sets … to …** prints just part of the show, for a rehearsal packet ("work sets 8 to 10 tonight"); **All** puts it back to the whole show. FreeFORM opens your browser's print dialog. To get a PDF instead of paper, pick **Save as PDF** there.
+Choose **Dot sheets** or **Drill charts**, and who to print for: **Everyone**, one **Section**, or the performers you have **Selected**. **Sets … to …** prints just part of the show, for a rehearsal packet ("work sets 8 to 10 tonight"); **All** puts it back to the whole show. Beside your choices, a small picture shows page 1 the way it will print, on a letter sheet with its margins, and it changes as you change the choices, so you can check it before using paper. When you click **Print**, FreeFORM opens your browser's print dialog. To get a PDF instead of paper, pick **Save as PDF** there.
 
 **Only what changed.** After a revision, you don't have to reprint the whole show. Check **Only what changed since** and pick what to compare with: the copy you last sent to phones ("Revision 6, sent to phones Nov 18, 7:05 PM"), or one of the show's earlier versions. FreeFORM lists the sets that changed. Drill charts print just those sets. Dot sheets go only to performers whose spot, counts, route, or notes changed, with just those sets on their card, so a change to two trumpets' dots prints two cards, not the whole band's. **Who** still narrows it to a section or the performers you selected. The paper says what it is, like "rev 7 · changes since rev 6" (publish first, so the number matches the phones). FreeFORM keeps the copy each time you publish, or download a locked file, so this works from your next publish on.
 
@@ -596,7 +604,7 @@ They can search by name, by dot (P4), or by section, and **Staff (whole band)** 
 
 Students can add FreeFORM to their home screen. In the home-screen app, they open a show with **Scan QR code** or by pasting the link, and add more with **＋ Add a show…**.
 
-To check a performer's view while you write, select one performer and click **Performer view** under **Selection** in the sidebar. (It's there only when exactly one performer is selected.) You see the show you're editing the way they see it on their phone, starting on them, and you can pick someone else, or **Staff (whole band)**, from the list at the top. It's a preview: it doesn't replace a show saved on that computer or iPad from a link. **← Editor** takes you back. **Open performer view here** in the Share dialog opens a share link on the same screen.
+To check a performer's view while you write, select one performer and click **Performer view** in the sidebar's **Select** tab. (It's there only when exactly one performer is selected.) You see the show you're editing the way they see it on their phone, starting on them, and you can pick someone else, or **Staff (whole band)**, from the list at the top. It's a preview: it doesn't replace a show saved on that computer or iPad from a link. **← Editor** takes you back. **Open performer view here** in the Share dialog opens a share link on the same screen.
 
 ## Using an iPad
 
@@ -610,7 +618,7 @@ The editor works on an iPad the same way it does on a computer, with a few touch
 - **With an Apple Pencil**, the Pencil does the editing. Once you've used it on the field, a single finger or a palm resting on the screen does nothing there, so you can rest your hand while you work. Two fingers still pan and zoom, and they never undo what the Pencil just did. To go back to editing with your finger, reload the page.
 - Turn on **Add to selection** to build up a selection without a Shift key.
 - On the timeline, tap a set to go to it and swipe to scroll. To move a set to a new count, touch and hold its button until it lifts, then drag. This works the same with a finger or an Apple Pencil. That way a tap or a swipe can't move a set by accident.
-- On an iPad held upright, the sidebar starts hidden. The sidebar button opens it over the side of the field it sits on.
+- On an iPad held upright, the sidebar starts hidden. On a smaller iPad on its side, the metronome shows just its picture (a metronome) beside its box. The sidebar button opens it over the side of the field it sits on.
 - For more room while you write drill, hide the timeline, the sidebar, or both. The timeline button (a window with a bar along the bottom, or along the top if you moved the timeline there) and the sidebar button (a window with a bar on the right, or on the left) are at the right end of the toolbar's second row, and each one shows and hides its panel. The field grows to fill the space and zooms back out to fit. You can still change sets with the arrows at the top, and the keyboard shortcuts still work.
 
 With a keyboard attached, the [keyboard shortcuts](#keyboard-shortcuts) work too.
@@ -663,7 +671,7 @@ When something isn't saved somewhere it could be, the words turn yellow with a d
   If a file looks locked or encrypted, FreeFORM says so plainly instead of calling it damaged. Drill writers can lock a show they sell, and FreeFORM never unlocks or decrypts drill, so for a locked show, ask the drill writer for an unlocked copy. If a show of your own won't open, please tell me with **Send feedback**, and say which version of Pyware saved it.
 - **OpenMarch files (`.dots`)**: **Import…** opens these too. You get the pages as sets, with OpenMarch's names (0, 1, 1A, 2, and so on, kept as they are when you add or delete sets), their counts, measures, and notes; a section for each of OpenMarch's sections, with each marcher's drill number (T12 stays T12) and name; and the field, a football field with the nearest of FreeFORM's hashes, or a floor the same size. A curved path comes in count by count, with even steps. If the show file has its music in it, the recording comes along, timed to OpenMarch's beats, so playback follows the music right away. Midsets, shapes, tags, colors, and the field picture don't come over. If a show doesn't come in right, please tell me with **Send feedback**.
 
-  **After a Pyware or OpenMarch import**, a summary says what came in: performers and sections, sets and counts, measure numbers (or that there aren't any), curved and follow-the-leader routes, and the recording. Under **Check before you teach it**, it lists anything FreeFORM had to work out or leave behind (a follow-the-leader rebuilt from straight lines, a marcher with no spot in the first set, midsets that didn't come over) and what **Review** finds, like moves with steps over the limit. **Go to the first problem** jumps there, and **Open Review** opens the whole list.
+  **After a Pyware or OpenMarch import**, a summary says what came in: performers and sections, sets and counts, measure numbers (or that there aren't any), curved and follow-the-leader routes, and the recording. Under **Check before you teach it**, it lists anything FreeFORM had to work out or leave behind (a follow-the-leader rebuilt from straight lines, a marcher with no spot in the first set, midsets that didn't come over) and what **Review** finds, like moves with very big steps. **Go to the first problem** jumps there, and **Open Review** opens the whole list.
 
   ![The summary after opening an OpenMarch show](img/import-summary.png)
 

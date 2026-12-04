@@ -74,6 +74,6 @@ function build(practice: boolean): Show {
   show = placeInSet(show, 2, { [a]: show.sets[2].pos[b], [b]: show.sets[2].pos[a] }); // neighbors in the arc swap spots, so they pass each other
   const passed = [...new Set(closeCalls(show, 2).flatMap((c) => [c.a, c.b]))].filter((id) => id !== a && id !== b).map(name); // who they cut past (F1)
   show = setNote(show, 2, `Practice: ${name(a)} and ${name(b)} trade places in this move, so they cut through the line and pass too close to ${passed.join(' and ')}. Open Review and click a too-close warning, then swap ${name(a)} and ${name(b)} back in this set.`);
-  show = setNote(show, 3, 'Practice: this move is too fast: 8 counts for a long move. Open Review to see who is over the step limit, then give the move 16 counts. The Opener is also 64 counts, and the sets stop short of that: Review lists the counts with no sets, so add sets (Add Set) to fill them.');
+  show = setNote(show, 3, 'Practice: this move is too fast: 8 counts for a long move. Open Review to see who takes very big steps, then give the move 16 counts. The Opener is also 64 counts, and the sets stop short of that: Review lists the counts with no sets, so add sets (Add Set) to fill them.');
   return show;
 }

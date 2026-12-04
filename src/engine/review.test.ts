@@ -65,7 +65,7 @@ describe('whole-show review', () => {
     expect(close.text).toMatch(/^F1 and F2 [\d.]+ steps apart on count [\d.]+$/); // T2 passes T1 on the way
     expect(steps).toMatchObject({ set: 1, t: 4 });
     expect(steps.ids.sort()).toEqual([a, b].sort());
-    expect(steps.text).toMatch(/^2 performers over the 4-to-5 limit \(biggest 1-to-5\): F1, F2$/);
+    expect(steps.text).toMatch(/^2 performers taking steps bigger than 4-to-5 \(biggest 1-to-5\): F1, F2$/);
     expect(straight).toMatchObject({ set: 1, ids: [a] });
     expect(unwritten).toMatchObject({ t: 4, ids: [], text: "Counts 5 to 32 aren't written yet" });
   });

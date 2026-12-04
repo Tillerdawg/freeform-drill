@@ -49,6 +49,21 @@
 - No tempo on dot sheets or drill charts (Jason, 2026-11-29): the tempos are on the score, and staff know them from it.
 - [x] Ask: tell Dale both are in. Sent 2026-11-29.
 
+## From Claude's look at the whole app (2026-12-04)
+- [x] Printed dot sheets on white (they picked up the phone card's dark background), "File needs saving" clears after undo, no leftover **Delete markup**.
+- [x] The sidebar as an inspector, like FileMaker's: a strip that always says the set and what's selected, and **Set**, **Select**, **Show**, and **Review** tabs. **Review** moved into its tab, **Movements** into **Show**.
+- [x] One icon family (Material Symbols Rounded, weight 600, plus ones drawn for FreeFORM: Line, Arc, Curve, Bézier, Spiral, the metronome, and the notes), with words, on the toolbar, the Shape menu, the top bar, the tabs, and the timeline bar.
+- [x] The opening tempo written as ♩ = 120; **Click** is **Metronome**; the bottom bar fits both iPad sizes.
+- [x] Step warnings in three ways: color, a caution or stop sign, and "very big" in words (no "limit": a 4-to-5 is a rule of thumb).
+- [x] The Shape options are in the **Select** tab, which opens when a shape starts; the Shape menu just picks one.
+- [x] While a shape is edited, anyone less than a step from someone gets a dashed red ring, and the options say how many pairs.
+- [x] Dot labels that collide in arcs and tight files (Jason, 2026-12-04): in the editor, FreeFORM's own letters, each built around a dot at the performer's spot, and numbers only for selected and pointed-at performers, or everyone at 300% zoom and up. Printed charts and phones still show every number.
+- [ ] Dot-centered letters on printed charts and phones too (paper has no pointer, so it needs its own answer: numbers kept, or a choice in **Print…**).
+- [x] A preview of page 1 in the Print dialog (the paper styles are shared, so it looks exactly like the print).
+- [x] The front page: lines of about 70 characters, the Pyware section as paragraphs, and a short privacy summary linking to the details at privacy/ (and es/privacy/).
+- [x] The front page's and the guide's sun and moon button use the same icons as the app.
+- [x] Dot sheet headers: a long show label wraps to its own line instead of squeezing the performer's name onto two.
+
 ## Later milestones (rough order)
 - ✅ Shape tools: line, arc, curve, Bézier, circle, polygon, star, spiral, block (select, then shape; even or interval spacing; least-travel assignment).
 - ✅ Keyboard shortcuts for drill writing: one letter per shape, arrow-key nudges (1 step, Shift 4, Option/Alt half), ⌘/Ctrl +/− zoom the field, F or ⌘0 fit. ✅ A **?** cheat sheet (also **Help → Keyboard shortcuts**, 2026-11-16), kept in step with the guide by a test. Later: a customizable keymap.

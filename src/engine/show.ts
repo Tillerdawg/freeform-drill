@@ -847,6 +847,9 @@ export const TOO_CLOSE = 1;
  * Moves with arcs or corners between counts (turning groups, follow-the-leader) are sampled every eighth of a count instead,
  * so a performer cutting across the inside of a curve can't hide between samples.
  */
+/** Pairs closer than TOO_CLOSE standing on set i's own spots (not during the move into it): for a shape being edited. */
+export const closeInSet = (show: Show, i: number) => closeCalls({ ...show, sets: [show.sets[i]] }, 0);
+
 export function closeCalls(show: Show, i: number): { a: string; b: string; count: number; d: number }[] {
   const best = new Map<string, { a: string; b: string; count: number; d: number }>();
   const note = (id: string, o: string, d: number, count: number) => {

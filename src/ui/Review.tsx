@@ -5,19 +5,19 @@ import { MAX_STEP_LIMIT, MIN_STEP_LIMIT, type Show } from '../engine/show';
 import { NumberField } from './NumberField';
 
 const KIND: Record<IssueKind, [string, string]> = {
-  steps: ['Steps', 'var(--danger)'], close: ['Too close', 'var(--danger)'], straight: ['Straight now', 'var(--warn)'],
+  steps: ['Very big steps', 'var(--danger)'], close: ['Too close', 'var(--danger)'], straight: ['Straight now', 'var(--warn)'],
   missing: ['No spot', 'var(--warn)'], unwritten: ['Not written', 'var(--text)'], letters: ['Same letter', 'var(--warn)'],
 };
 
 /**
- * Every problem in the show, in show order: click one to go to its count with its performers selected. Floats over the
- * field (so opening it can't resize the field) and isn't a dialog, so keyboard shortcuts keep working while it's open.
+ * Every problem in the show, in show order: click one to go to its count with its performers selected. It's the inspector's
+ * Review tab, so it stays open beside the field while you fix things, and keyboard shortcuts keep working.
  * Warnings that are fine as written can be checked off and dismissed (saved with the show), and brought back the same way.
- * Once one is picked, the panel shrinks to just that warning, with Previous and Next, so it covers little of the field
- * while it's being fixed; Show list brings the list back, and so does fixing it (it leaves the list).
+ * Once one is picked, the panel shows just that warning, with Previous and Next; Show list brings the list back, and so
+ * does fixing it (it leaves the list).
  */
-export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClose, checking }: {
-  show: Show; setShow: (f: (s: Show) => Show) => void; issues: Issue[]; all: Issue[]; dismissed: Issue[]; onGo: (x: Issue) => void; onClose: () => void;
+export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, checking }: {
+  show: Show; setShow: (f: (s: Show) => Show) => void; issues: Issue[]; all: Issue[]; dismissed: Issue[]; onGo: (x: Issue) => void;
   checking?: boolean; // a big show just opened, still being checked a move at a time: say so, not "Nothing to fix"
 }) {
   const [viewDismissed, setViewDismissed] = useState(false);
@@ -41,11 +41,9 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClo
   const go = (k: number) => { setAt(keys[k]); onGo(list[k]); };
   const tab = (on: boolean) => ({ flex: 1, border: 'none', borderBottom: `2px solid ${on ? 'var(--gold)' : 'transparent'}`, background: 'none', color: 'var(--text)', borderRadius: 0, fontWeight: on ? 700 : 400, padding: '6px 4px' }); // a tab, not a toggle: not the gold pressed style, which made it dark on dark
   return (
-    <section aria-label="Review" style={{ position: 'absolute', top: 8, right: 8, width: 360, maxWidth: 'calc(100% - 16px)', maxHeight: 'calc(100% - 16px)', zIndex: 5,
-      display: 'flex', flexDirection: 'column', background: 'var(--bg)', border: '1px solid var(--line-strong)', boxShadow: 'var(--raise)', fontSize: 14 }}>
+    <section aria-label="Review" style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, fontSize: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderBottom: '1px solid var(--line)' }}>
-        <strong style={{ flex: 1 }}>Review · {issues.length ? `${issues.length} to check` : 'all clear'}</strong>
-        <button onClick={onClose} aria-label="Close Review">Close</button>
+        <strong style={{ flex: 1 }}>{issues.length ? `${issues.length} to check` : 'All clear'}</strong>
       </div>
       {here >= 0 ? (
         <div style={{ padding: '6px 10px', display: 'grid', gap: 6 }}>
@@ -62,8 +60,8 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClo
         </div>
       ) : <>
       <label style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderBottom: '1px solid var(--line)' }}>
-        <span style={{ flex: 1 }}>Step size limit: warn above a</span>
-        <NumberField aria-label="Step size limit, as N-to-5" min={MIN_STEP_LIMIT} max={MAX_STEP_LIMIT} step={0.5} value={show.stepLimit ?? STEP_LIMIT} style={{ width: 52, flex: 'none' }}
+        <span style={{ flex: 1, whiteSpace: 'nowrap' }}>Very big: bigger than</span>
+        <NumberField aria-label="Very big steps: bigger than this, as N-to-5" min={MIN_STEP_LIMIT} max={MAX_STEP_LIMIT} step={0.5} value={show.stepLimit ?? STEP_LIMIT} style={{ width: 52, flex: 'none' }}
           onValue={(n) => setShow(({ stepLimit: _, ...s }) => (n === STEP_LIMIT ? s : { ...s, stepLimit: n }))} />
         <span style={{ whiteSpace: 'nowrap' }}>-to-5</span>
       </label>
@@ -99,7 +97,7 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, onClo
             </li>
           ))}
         </ul>
-      ) : <p style={{ margin: 0, padding: 10 }}>{checking ? 'Checking the show…' : dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : 'Nothing to fix: no steps over the limit, nobody too close, every imported path still fits, every performer has a spot in every set, and every count is written.'}</p>}
+      ) : <p style={{ margin: 0, padding: 10 }}>{checking ? 'Checking the show…' : dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : 'Nothing to fix: no very big steps, nobody too close, every imported path still fits, every performer has a spot in every set, and every count is written.'}</p>}
       </>}
     </section>
   );

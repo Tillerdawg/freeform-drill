@@ -7,8 +7,8 @@ import { emptyHistory, record, redo, undo } from './engine/history';
 import { addInk, hitMark, moveMark, type Mark } from './engine/marks';
 import { dealShape, fitShape, fitText, handleName, isControl, moveHandle, samplePath, slots, type Shape, type ShapeKind } from './engine/shapes';
 import { colorOf,
-  addPerformer, closeCalls, closeCallsMemo, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
-  rotateScale, setAt, setStarts, withShowId, type Show, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
+  addPerformer, closeCalls, closeCallsMemo, closeInSet, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
+  rotateScale, setAt, setStarts, withShowId, type Show, type Performer, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
   showLength,
   revisionLabel, withRevisionOf,
 } from './engine/show';
@@ -16,7 +16,7 @@ import { pinchView } from './perform/gestures';
 import { coarse } from './perform/device';
 import { HANDLE_PX, drawField, drawHandleFocus, drawMarks, drawPerformers, drawProps, drawShape, fitClearOfBox, fitView, toScreen, toWorld, type Path, type View } from './field/drawField';
 import { frameDrag, selectionFrame } from './field/frame';
-import { Sidebar, type Snap, type Tool } from './ui/Sidebar';
+import { Sidebar, type SideTab, type Snap, type Tool } from './ui/Sidebar';
 import { Timeline } from './ui/Timeline';
 import { hasOwnStartingSections, saveStartingList, startingSections } from './ui/startingSections';
 import { saveStartingField, startingField } from './ui/startingField';
@@ -26,7 +26,7 @@ import { getAudio, putAudio } from './ui/audioStore';
 import { addVersion, filesUsed, forgetShow, keepPublished, keepShow, listShows, loadShow, readAutosave, sweepFiles, writeAutosave } from './ui/showStore';
 import { ShowsDialog, type ShowActions } from './ui/Shows';
 import { peaks } from './engine/music';
-import { confirmDelete, Menu, SHAPES, Toolbar } from './ui/Toolbar';
+import { confirmDelete, Menu, ShapePanel, SHAPES, Toolbar } from './ui/Toolbar';
 import { importPyware } from './engine/pyware';
 import { parseDots } from './engine/openmarch';
 import { importSummary, type ImportSummary } from './engine/importSummary';
@@ -53,7 +53,7 @@ import { RosterImport } from './ui/RosterImport';
 import { practiceShow, sampleShow } from './engine/sample';
 
 import { AUTOSAVE } from './ui/showStore';
-import { IconFit, IconZoomIn, IconZoomOut } from './ui/icons';
+import { IconExport, IconFit, IconHelp, IconLayout, IconShare, IconZoomIn, IconZoomOut } from './ui/icons';
 import { useSettled } from './ui/useSettled';
 import { ShortcutsDialog } from './ui/Shortcuts';
 import { backupDue, DAY, readTime, UNEXPORTED, unexportedKey, writeTime } from './ui/backupReminder';
@@ -135,6 +135,7 @@ export function App() {
   const [view, setView] = useState<View | null>(null);
   const theme = useTheme();
   const [hover, setHover] = useState('');
+  const [pointedAt, setPointedAt] = useState(''); // the performer under the mouse: its number shows
   const [selected, setSelected] = useState<Set<string>>(new Set());
   // Rotate & Scale's Around: '' = the selection's center, or a selected performer the group turns around (a gate turn).
   // Kept here so the toolbar's buttons and the frame's knob and corners on the field use the same point.
@@ -164,7 +165,8 @@ export function App() {
   const [box, setBox] = useState<[Point, Point]>();
   const [lasso, setLasso] = useState<Point[]>(); // the outline being drawn (Option/Alt-drag, or with Lasso on)
   const [lassoOn, setLassoOn] = useState(false); // dragging on open field lassos instead of boxing (touch screens: no Option key)
-  const [reviewing, setReviewing] = useState(false);
+  const [sideTab, setSideTab] = useState<SideTab>('set'); // the inspector's tab
+  const openTab = (tab: SideTab) => { setSideChoice(true); setSideTab(tab); }; // the sidebar may be closed (a narrow window)
   const drag = useRef<Drag | null>(null);
   // Sidebar: beside the field on a wide window; on a narrow one (an iPad in portrait, Split View), or a short touch screen
   // (an open iPhone Duo on its side, 585 px tall), hidden until asked for, then over the field's right side, so opening
@@ -175,6 +177,8 @@ export function App() {
   const [sideChoice, setSideChoice] = useState<boolean | null>(null); // null: the default for this width
   useEffect(() => setSideChoice(null), [narrow]);
   const sideOpen = sideChoice ?? !narrow;
+  const reviewing = sideOpen && sideTab === 'review';
+  const setReviewing = (on: boolean) => (on ? openTab('review') : setSideTab('set'));
   const [sideLeft, setSideLeft] = useState(() => layoutPref('sideLeft')); // sidebar on the left instead of the right
   const [bigButtons, setBigButtons] = useState(() => layoutPref('bigButtons')); // Layout → Large buttons; big() reads it, this re-renders
   const [whiteField, setWhiteField] = useState(() => layoutPref('whiteField')); // a white field with black lines, instead of green turf
@@ -444,6 +448,7 @@ export function App() {
   // Paths into the current set, colored by step size. Mid-move, the move being made (so FTL trails show there too).
   const pathSet = onSet >= 0 ? onSet : t < starts.at(-1)! ? locate(show, t).to : -1;
   const paths: Path[] = useMemo(() => (pathSet < 1 ? [] : moveSegments(show, pathSet, (id) => !faded.has(id))), [show, pathSet, faded]);
+  const crowd = useMemo(() => (shapeEdit && onSet >= 0 ? new Set(closeInSet(show, onSet).flatMap((c) => [c.a, c.b])) : undefined), [shapeEdit, show, onSet]); // a shape's spots landing on someone
   const warn = useMemo(() => new Set(pathSet < 1 ? [] : overLimit(show, pathSet)), [show, pathSet]); // ringed: over the step limit in this move
   // Review and the timeline's close calls check every move, which takes a second or more for a big band with many sets.
   // For a big show just opened, the moves are checked a slice at a time after the editor is up (warming the per-move
@@ -558,10 +563,13 @@ export function App() {
     }
     drawProps(ctx, view, show.props ?? [], propsAt(show, t), selectedProp, fieldLook, 12 * dpr);
     const pins = onSet >= 0 ? show.sets[onSet].labels : undefined;
-    const shown = !playing; // labels jump around as dots move; selected performers keep theirs either way
-    const dots = show.performers.filter((p) => positions[p.id] && faded.get(p.id) !== 'hide').map((p) => { const m = mark(show, p), dim = faded.has(p.id); return { id: p.id, dim, label: (shown || selected.has(p.id)) && !dim ? m.label : '', glyph: m.glyph, at: positions[p.id], pin: pins?.[p.id], color: colorOf(show, p) }; });
+    // Lettered performers show their number only when selected or pointed at, or for everyone at 300% and up, where there's
+    // room (Jason): the letter's dot already marks the spot, and hundreds of numbers bury the drill. Plain dots keep their
+    // labels (the label is all they have). Not while playing, since labels jump around as dots move.
+    const shown = (p: Performer, m: ReturnType<typeof mark>) => selected.has(p.id) || p.id === pointedAt || (!playing && (!m.glyph || zoomPct >= 300));
+    const dots = show.performers.filter((p) => positions[p.id] && faded.get(p.id) !== 'hide').map((p) => { const m = mark(show, p), dim = faded.has(p.id); return { id: p.id, dim, label: shown(p, m) && !dim ? m.label : '', glyph: m.glyph, at: positions[p.id], pin: pins?.[p.id], color: colorOf(show, p) }; });
     if (onSet >= 0) drawMarks(ctx, view, show.sets[onSet].marks ?? [], fieldLook, selectedMark);
-    drawPerformers(ctx, view, dots, selected, paths, box, dpr, { warn, lasso, look: fieldLook });
+    drawPerformers(ctx, view, dots, selected, paths, box, dpr, { warn, crowd, lasso, look: fieldLook, dotted: true });
     if (ftlGroup?.turns) drawShape(ctx, view, [], false, ftlGroup.turns, [], [], fieldLook); // the selected FTL group's turns: drag to move
     if (!shapeEdit && keyHandle !== null && ftlGroup?.turns?.[keyHandle]) drawHandleFocus(ctx, view, ftlGroup.turns[keyHandle]); // the one the keyboard is on
     const fr = frameNow();
@@ -583,7 +591,7 @@ export function App() {
       drawShape(ctx, view, guide.pts, guide.closed, h, h.map((_, k) => isControl(sh, k)), arms, fieldLook);
       if (keyHandle !== null && h[keyHandle]) drawHandleFocus(ctx, view, h[keyHandle]);
     }
-  }, [view, show, positions, selected, paths, box, lasso, warn, shapeEdit, keyHandle, onSet, selectedMark, selectedProp, playing, t, theme, tool, trace, faded, fieldLook, pivotId]);
+  }, [view, show, positions, selected, paths, box, lasso, warn, crowd, shapeEdit, keyHandle, onSet, selectedMark, selectedProp, playing, t, theme, tool, trace, faded, fieldLook, pivotId, pointedAt]);
 
   // Empty text notes are removed as soon as they're not the one being edited (no timing to get wrong).
   useEffect(() => {
@@ -618,8 +626,10 @@ export function App() {
     setShow((s) => placeInSet(s, onSet, Object.fromEntries(order.map((id, k) => [id, spots[k]])), base));
   };
 
+  const setIndependent = (on: boolean) => setShapeEdit((edit) => edit?.shape.kind === 'bezier' ? { ...edit, handleMode: on ? 'independent' : 'smooth' } : edit);
   const startShape = (kind: ShapeKind) => {
     if (onSet < 0 || selected.size < 2) return;
+    openTab('select'); // the shape's options are in the Select tab
     const ids = [...selected];
     const here = ids.map((id) => show.sets[onSet].pos[id]);
     const prev = shapeEdit && shapeEdit.shape.kind === kind ? shapeEdit.shape : null;
@@ -946,6 +956,7 @@ export function App() {
     }
     const p = world(e);
     setHover(readout(p, fieldOf(show)));
+    setPointedAt(e.pointerType === 'mouse' ? hit(p) ?? '' : '');
     const d = drag.current;
     if (!d) return;
     // A click isn't a drag: nothing moves (or snaps to the grid) until the pointer has really traveled.
@@ -1259,16 +1270,12 @@ export function App() {
           {fileError ? <span role="alert" style={{ color: 'var(--danger)' }}>{fileError}</span>
             : tool === 'turn' && <span style={{ color: 'var(--gold)' }}>{coarse() ? "Tap the field for each of the leader's turns, in marching order, then tap Select" : "Click the field for each of the leader's turns, in marching order. Esc when done"}</span>}
         </span>
-        <span style={{ flex: 'none' }}>
-          <button aria-pressed={reviewing} onClick={() => setReviewing(!reviewing)} title="Every problem in the show: steps over the limit, performers too close, imported paths gone straight, missing spots, and counts not written">
-            Review{issues.length ? ` (${issues.length})` : ''}</button>
-        </span>
         {/* Getting the drill to the band is the payoff: Share in reach, printing and video under Export. */}
         <span style={{ flex: 'none' }}>
-          <button className="primary" onClick={() => setSharing(true)} disabled={!show.performers.length} title="A link that opens this show on performers' and staff phones">{show.revision ? 'Publish update…' : 'Share…'}</button>
+          <button className="primary" onClick={() => setSharing(true)} disabled={!show.performers.length} title="A link that opens this show on performers' and staff phones"><IconShare />{show.revision ? 'Publish update…' : 'Share…'}</button>
         </span>
         <span style={{ flex: 'none' }}>
-          <Menu label="Export" title="Print dot sheets and drill charts, or make a video" disabled={show.performers.length ? undefined : 'Add performers first'}>{(close) => (
+          <Menu label={<><IconExport />Export</>} name="Export" title="Print dot sheets and drill charts, or make a video" disabled={show.performers.length ? undefined : 'Add performers first'}>{(close) => (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>
               <button onClick={() => { close(); setPrinting(true); }} title="Dot sheets and drill charts (print or save as PDF)">Print…</button>
               <button onClick={() => { close(); setVideo(true); }} title="An MP4 video of the show, with the music, for a group chat or the boosters">Video…</button>
@@ -1276,7 +1283,7 @@ export function App() {
           )}</Menu>
         </span>
         <span style={{ flex: 'none' }}>
-          <Menu label="Help" title="The how-to guide, step-by-step checklists, getting a show back, and the sample and practice shows">{(close) => (
+          <Menu label={<><IconHelp />Help</>} name="Help" title="The how-to guide, step-by-step checklists, getting a show back, and the sample and practice shows">{(close) => (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 280 }}>
               <span className="menu-head">Learn</span>
               <button onClick={() => { close(); window.open(GUIDE, '_blank', 'noopener'); }} title="The step-by-step guide, with pictures (opens in a new tab)">How-to guide</button>
@@ -1297,7 +1304,7 @@ export function App() {
           )}</Menu>
         </span>
         <span style={{ flex: 'none' }}>
-          <Menu label="Layout" title={`Put the sidebar on the left or right and the timeline on the top or bottom, or switch to a white ${show.surface ? 'floor' : 'field'}`}>{(close) => (
+          <Menu label={<><IconLayout />Layout</>} name="Layout" title={`Put the sidebar on the left or right and the timeline on the top or bottom, or switch to a white ${show.surface ? 'floor' : 'field'}`}>{(close) => (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>
               <button onClick={() => { close(); setSideLeft(!sideLeft); setLayoutPref('sideLeft', !sideLeft); }}>{sideLeft ? 'Sidebar on the right' : 'Sidebar on the left'}</button>
               <button onClick={() => { close(); setTimelineTop(!timelineTop); setLayoutPref('timelineTop', !timelineTop); }}>{timelineTop ? 'Timeline at the bottom' : 'Timeline at the top'}</button>
@@ -1316,14 +1323,14 @@ export function App() {
         <span className="topbar-wide-only" style={{ flex: 'none' }}><ThemeButton /></span>
       </div>
       <Toolbar openAdd={openAdd} t={t} setT={(x) => { setPlaying(false); setT(x); }} selectedProp={selectedProp} setSelectedProp={setSelectedProp}
-        selectedMark={selectedMark} setSelectedMark={setSelectedMark} showSidebar={() => setSideChoice(true)} openTrace={() => { setSideChoice(true); setTraceAsk((n) => n + 1); }} show={show} setShow={setShow} onSet={onSet} selected={selected} setSelected={setSelected} tool={tool} setTool={setTool}
+        selectedMark={selectedMark} setSelectedMark={setSelectedMark} showSidebar={() => setSideChoice(true)} openTrace={() => { openTab('show'); setTraceAsk((n) => n + 1); }} show={show} setShow={setShow} onSet={onSet} selected={selected} setSelected={setSelected} tool={tool} setTool={setTool}
         section={section} setSection={setSection} snap={snap} setSnap={setSnap} pivot={pivotId} setPivot={setPivotId}
         onUndo={() => step('undo')} onRedo={() => step('redo')} canUndo={!!hist.past.length} canRedo={!!hist.future.length}
         sidebar={{ open: sideOpen, toggle: () => setSideChoice(!sideOpen), left: sideLeft }}
         timeline={{ open: timelineOpen, toggle: () => setTimelineOpen(!timelineOpen), top: timelineTop }}
         shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)}
         independentHandles={shapeEdit?.handleMode === 'independent'} closestDot={closestDot} setClosestDot={setClosest}
-        setIndependentHandles={(on) => setShapeEdit((edit) => edit?.shape.kind === 'bezier' ? { ...edit, handleMode: on ? 'independent' : 'smooth' } : edit)} />
+        setIndependentHandles={setIndependent} />
       </header>
       <div style={{ flex: 1, display: 'flex', flexDirection: sideLeft ? 'row-reverse' : 'row', minHeight: 0, position: 'relative' }}>
       <main style={{ flex: 1, display: 'flex', flexDirection: timelineTop ? 'column-reverse' : 'column', minWidth: 0 }}>
@@ -1341,7 +1348,7 @@ export function App() {
             if (e.pointerType === 'pen') { drag.current = null; atDown.current = null; setBox(undefined); setLasso(undefined); } // keep what the Pencil did
             else if (!(finger && penSeen.current)) cancelGesture();
           }}
-          onPointerLeave={() => setHover('')}
+          onPointerLeave={() => { setHover(''); setPointedAt(''); }}
         />
         {/* A blank field: the Start note in the middle of the field (Jason). With the checklist on, the note is its step 1.
             While placing performers, both get out of the field's middle: the checklist moves to the corner, the note goes. */}
@@ -1403,7 +1410,6 @@ export function App() {
             doneText={<>Your band has the show. Each time you change the drill, publish again: the save status at the bottom of the sidebar says when phones are behind. <strong>Close</strong> puts this list away.</>} />
           : gsSteps && show.performers.length > 0 && <GettingStarted steps={gsSteps} onHide={hideGs}
             doneText={<>All five done: you've written your first move and checked it. When you're ready for your band to learn it: <button onClick={() => { hideGs(); startSb(); }}>Send it to your band</button></>} />)}
-        {reviewing && <ReviewPanel show={checked} setShow={setShow} checking={!reviewed} issues={issues} all={allIssues} dismissed={dismissed} onGo={goToIssue} onClose={() => setReviewing(false)} />}
         {/* Floats over the field so its changing length can't move the layout. */}
         {(notice?.t === t || hover) && (
           <div role={notice?.t === t ? 'status' : undefined} style={{ position: 'absolute', left: 8, bottom: 8, maxWidth: 'calc(100% - 16px)', padding: '4px 8px', borderRadius: 4,
@@ -1429,6 +1435,10 @@ export function App() {
         clip={clip ? Object.keys(clip).length : 0} onCopy={copySpots} onPaste={pasteSpots} selectedProp={selectedProp} setSelectedProp={setSelectedProp} onTrace={() => setTraceTick((n) => n + 1)} traceAsk={traceAsk}
         onUndo={() => step('undo')} onRedo={() => step('redo')} canUndo={!!hist.past.length} canRedo={!!hist.future.length}
         onFit={fit} shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)}
+        tab={sideTab} setTab={setSideTab} issueCount={issues.length}
+        shapePanel={<ShapePanel shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)} show={show} onSet={onSet}
+          independentHandles={shapeEdit?.handleMode === 'independent'} closestDot={closestDot} setClosestDot={setClosest} setIndependentHandles={setIndependent} />}
+        review={<ReviewPanel show={checked} setShow={setShow} checking={!reviewed} issues={issues} all={allIssues} dismissed={dismissed} onGo={goToIssue} />}
       />
       </div>
       </div>

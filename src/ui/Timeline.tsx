@@ -6,7 +6,7 @@ import { addSetHere, biggestStep, closeCallsMemo, locate, MAX_MOVEMENT, MAX_NAME
 import { Menu } from './Toolbar';
 import { STEP_TEXT } from '../field/drawField';
 import { countShown, fmtStep } from './format';
-import { IconNext, IconPause, IconPlay, IconPrev, IconStart, IconZoomIn, IconZoomOut } from './icons';
+import { IconAdd, IconMetronome, IconNext, IconPause, IconPlay, IconPlayRange, IconPrev, IconQuarter, IconStart, IconStop, IconWarning, IconZoomIn, IconZoomOut } from './icons';
 import { coarse } from '../perform/device';
 import { big } from './layout';
 import { NumberField } from './NumberField';
@@ -65,11 +65,13 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
     </span>
   );
   // A move's biggest step; over the show's limit (red), it's a button that goes to the set and picks who takes those steps.
-  const maxStep = (i: number, per5: number, tier: keyof typeof STEP_TEXT) => tier !== 'red' ? <span style={{ color: STEP_TEXT[tier] }}>{tier === 'yellow' ? '⚠ ' : ''}Max {fmtStep(per5)}</span> : (
+  // Said three ways (color is never the only signal): the color, a caution sign or a stop sign, and "very big" in words.
+  const sign = (Icon: () => React.ReactNode) => <span style={{ display: 'inline-block', verticalAlign: '-0.2em', fontSize: '0.85em', marginRight: 3 }}><Icon /></span>;
+  const maxStep = (i: number, per5: number, tier: keyof typeof STEP_TEXT) => tier !== 'red' ? <span style={{ color: STEP_TEXT[tier] }}>{tier === 'yellow' && sign(IconWarning)}Max {fmtStep(per5)}</span> : (
     <span role="button" tabIndex={0} style={{ color: STEP_TEXT.red, textDecoration: 'underline', cursor: 'pointer' }}
-      title="Steps bigger than the show's step limit: click to go to the set and select who takes them"
+      title="Very big steps: click to go to the set and select who takes them"
       onPointerDown={(e) => e.stopPropagation()} onClick={() => onOverLimit?.(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOverLimit?.(i); } }}>
-      ⚠ Max {fmtStep(per5)}
+      {sign(IconStop)}Max {fmtStep(per5)}, very big
     </span>
   );
   const past = t > written; // in the part not written yet: performers hold on the last set
@@ -173,11 +175,12 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
         <button aria-label={playing ? 'Pause' : 'Play'} onClick={() => { if (click.on) wakeClick(); setPlaying(!playing); }} disabled={!total || (!playing && !playPlan(t, span, total, range.loop))}
           title={!playing && t >= total ? 'End of the show: pick a set to play from there' : undefined}>{playing ? <IconPause /> : <IconPlay />}</button>
         <button aria-label="Next count" onClick={() => setT(Math.min(total, Math.floor(t) + 1))}><IconNext /></button>
-        <label title="The opening tempo, kept with the show (phones start there too). A set can change it for the move into that set: its Tempo in the sidebar.">
-          Opening tempo <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer value={bpm} onValue={setBpm} style={{ width: 56 }} /> bpm
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }} title="The opening tempo in beats per minute (♩ = 120), kept with the show (phones start there too). A set can change it for the move into that set: its Tempo in the sidebar.">
+          <span aria-hidden style={{ fontSize: 15 }}><IconQuarter /></span><span aria-hidden>=</span>
+          <NumberField aria-label="Opening tempo, in beats per minute" min={MIN_TEMPO} max={MAX_TEMPO} integer value={bpm} onValue={setBpm} style={{ width: 56 }} />
         </label>
-        <label title="A click on every count while playing at the tempo, higher where a set lands (with the recording, the music is the click)">
-          <input type="checkbox" checked={click.on} onChange={(e) => click.set(e.target.checked)} /> Click
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }} title="A click on every count while playing at the tempo, higher where a set lands (with the recording, the music is the click)">
+          <input type="checkbox" checked={click.on} onChange={(e) => click.set(e.target.checked)} /> <span aria-hidden style={{ fontSize: 13 }}><IconMetronome /></span><span className="tb-long-md">Metronome</span>
         </label>
         {show.sets.length > 1 && (() => {
           // The range and Loop in one menu, before Music and Movements (set up once): in a narrow window (an iPad) they were
@@ -186,7 +189,7 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
           const ranged = !!(range.from || range.to);
           const label = `${ranged ? `Play ${name(range.from, show.sets[0].name)}–${name(range.to, show.sets.at(-1)!.name)}` : 'Play all'}${range.loop ? ', loop' : ''}`;
           return (
-            <Menu label={label} title="Play a range of sets, and loop it" pressed={ranged || range.loop}>
+            <Menu label={<><IconPlayRange />{label}</>} name={label} title="Play a range of sets, and loop it" pressed={ranged || range.loop}>
               {() => <>
                 <label>
                   Play set{' '}
@@ -209,11 +212,10 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
           );
         })()}
         {music}
-        <Movements show={show} setShow={setShow} />
         </div>
         {/* Just the count: which set you're on shows on the timeline itself. The full position is in the tooltip. */}
         <span title={`${status}. Count ${Math.floor(t)} of ${total}`} style={{ flex: 'none', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }} aria-label={`Count ${Math.floor(t)} of ${total}`}>{Math.floor(t)} / {total}</span>
-        <button onClick={() => { const r = addSetHere(show, t, null); setShow(() => r.show); setT(r.t); }} title="Add a set after this one (or at this count, between sets or past the last one)" style={{ flex: 'none' }}>+ Set</button>
+        <button onClick={() => { const r = addSetHere(show, t, null); setShow(() => r.show); setT(r.t); }} title="Add a set after this one (or at this count, between sets or past the last one)" style={{ flex: 'none' }} aria-label="+ Set"><IconAdd />Set</button>
       </div>
       {/* Set buttons sit above the line where each set lands. */}
       {/* Click a set to go to it; drag it (not set 1) to land it on a different count. Its neighbors stay put. */}
@@ -384,12 +386,12 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
 /**
  * A set's Tempo: a new tempo for the move into this set, like its Counts and Measures, holding until a later set changes it
  * (Dale Hallerberg asked, 2026-11-28; "into", as Pyware keeps them: Jason, 2026-11-29). Blank shows the tempo it carries
- * on from before, faintly; the × takes a change away. The opening set has no move into it: Opening tempo, beside Play, is its tempo.
+ * on from before, faintly; the × takes a change away. The opening set has no move into it: the opening tempo (♩ =), beside Play, is its tempo.
  */
 function SetTempo({ show, setShow, i }: { show: Show; setShow: (f: (s: Show) => Show) => void; i: number }) {
   const own = i > 0 ? show.sets[i].tempo : undefined, before = i > 1 ? tempoInto(show, i - 1) : openingTempo(show), name = show.sets[i].name;
   return (
-    <label title={i === 0 ? 'The opening set has no move into it. Its tempo is Opening tempo, beside Play on the timeline.'
+    <label title={i === 0 ? 'The opening set has no move into it. Its tempo is the opening tempo (♩ =), beside Play on the timeline.'
       : `A new tempo for the move into set ${name}, until a later set changes it. Blank: it stays ${before} bpm from before. Playing with the recording, the music sets the pace.`}>
       Tempo{' '}
       <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone aria-label={`Tempo into set ${name}`} placeholder={String(before)} disabled={i === 0}
@@ -461,29 +463,32 @@ function SetColorPicker({ show, setShow, i }: { show: Show; setShow: (f: (s: Sho
   </>;
 }
 
-/** The show's music in named stretches, typed up front (count-first). The timeline runs to their total. */
-function Movements({ show, setShow }: { show: Show; setShow: (f: (s: Show) => Show) => void }) {
+/** The show's music in named stretches, typed up front (count-first). The timeline runs to their total. In the inspector's Show tab. */
+export function Movements({ show, setShow, ask }: { show: Show; setShow: (f: (s: Show) => Show) => void; ask?: number }) {
   const list = show.movements ?? [];
   const edit = (f: (m: NonNullable<Show['movements']>) => NonNullable<Show['movements']>) =>
     setShow((s) => { const m = f(s.movements ?? []); if (m.length) return { ...s, movements: m }; const { movements: _, ...rest } = s; return rest; });
   const total = list.reduce((n, m) => n + m.counts, 0), written = totalCounts(show);
+  const [open, setOpen] = useState(false), box = useRef<HTMLDetailsElement>(null);
+  useEffect(() => { if (ask) { setOpen(true); requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'nearest' })); } }, [ask]); // the Set tab's "In Opener" line
   return (
-    <Menu label={list.length ? `Movements (${total} cts)` : 'Movements'} title="Set the show's length in counts up front, one movement per tune">
-      {() => <>
-        <p style={{ margin: 0, fontSize: 12, maxWidth: 300, whiteSpace: 'normal' }}>Type each tune's total counts. The timeline runs to the total, so you can add sets at any count, in any order (Add, then Set, at count).</p>
+    <details ref={box} open={open} onToggle={(e) => setOpen(e.currentTarget.open)} style={{ borderTop: '1px solid var(--line)', padding: '10px 0' }}>
+      <summary><strong>Movements</strong> <span style={{ fontSize: 12, opacity: 0.7 }}>{list.length ? `(${list.length}, ${total} counts)` : '(none yet)'}</span></summary>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 6, marginTop: 6 }}>
+        <p style={{ margin: 0, fontSize: 12, opacity: 0.75 }}>The show's music, one tune at a time. Type each tune's total counts. The timeline runs to the total, so you can add sets at any count, in any order (Add, then Set, at count).</p>
         {list.map((m, i) => (
           <div key={m.id} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <input aria-label={`Movement ${i + 1} name`} value={m.name} maxLength={100} style={{ width: 120 }}
+            <input aria-label={`Movement ${i + 1} name`} value={m.name} maxLength={100} style={{ flex: 1, minWidth: 0 }}
               onChange={(e) => edit((l) => l.map((x) => (x.id === m.id ? { ...x, name: e.target.value } : x)))} />
             <NumberField aria-label={`Movement ${i + 1} counts`} min={1} max={MAX_MOVEMENT} integer value={m.counts} style={{ width: 64 }}
               onValue={(n) => edit((l) => l.map((x) => (x.id === m.id ? { ...x, counts: n } : x)))} /> cts
             <button aria-label={`Remove movement ${m.name}`} onClick={() => edit((l) => l.filter((x) => x.id !== m.id))}>×</button>
           </div>
         ))}
-        <button onClick={() => edit((l) => [...l, { id: newId('mv'), name: l.length ? `Movement ${l.length + 1}` : (show.title || 'Movement 1').slice(0, MAX_NAME), counts: l.length ? 64 : Math.max(written, 64) }])}>+ Add movement</button>
-        {list.length > 0 && <p style={{ margin: 0, fontSize: 12 }}>Total {total} counts · {written} written{written > total ? ` (the sets run ${written - total} past the total)` : ''}</p>}
-      </>}
-    </Menu>
+        <div><button onClick={() => edit((l) => [...l, { id: newId('mv'), name: l.length ? `Movement ${l.length + 1}` : (show.title || 'Movement 1').slice(0, MAX_NAME), counts: l.length ? 64 : Math.max(written, 64) }])}>+ Add movement</button></div>
+        {list.length > 0 && <p style={{ margin: 0, fontSize: 12 }}>Total {total} counts, {written} written{written > total ? ` (the sets run ${written - total} past the total)` : ''}</p>}
+      </div>
+    </details>
   );
 }
 

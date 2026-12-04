@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { IconEighth } from './icons';
 import { createPortal } from 'react-dom';
 import { secondsAt, type Midi } from '../engine/midi';
 import { parseScore } from '../engine/musicxml';
@@ -143,11 +144,11 @@ export function MusicMenu({ show, setShow, audio, onAudio, useMusic, setUseMusic
     setLining({ pending, blob });
   };
   const rehearsal = !!m && isRehearsal(m.name);
-  const label = !m ? 'Music' : synced(m) && useMusic && audio ? '♪ Music' : 'Music';
+  const label = <><IconEighth />Music</>; // pressed (gold, aria-pressed) while the recording plays with the drill
   const done = (ok: boolean) => (ok ? '✓ ' : '');
   return (
     <>
-      <Menu label={label} pressed={!!(m && synced(m) && useMusic && audio)} title="Play the drill with the show's recording">
+      <Menu label={label} name="Music" pressed={!!(m && synced(m) && useMusic && audio)} title="Play the drill with the show's recording">
         {(close) => <>
           {!m && <p style={{ margin: 0, fontSize: 12, maxWidth: 320 }}>Add a MuseScore (.mscz), MusicXML, or MIDI score to make a rehearsal track. If you have a recording made from the score, add both in either order to sync the counts. To use a recording on its own, tap the counts.</p>}
           {m && <p style={{ margin: 0, fontSize: 12 }}><strong>{m.name}</strong><br />
