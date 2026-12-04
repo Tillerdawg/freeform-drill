@@ -62,7 +62,8 @@ interface Props {
   onTrace: () => void; // a tracing picture was added
   traceAsk?: number; // bumped by the Shape menu's link: open Picture to trace and scroll to it
   tab: SideTab; setTab: (t: SideTab) => void; // the app switches tabs too: Review in the top bar, a shape's options, Picture to trace
-  review: React.ReactNode; issueCount: number; // the Review tab's panel, and the problems still to check (its badge)
+  review: React.ReactNode; issueCount: number;
+  shapePanel: React.ReactNode; // the shape being edited (its options), at the top of the Select tab // the Review tab's panel, and the problems still to check (its badge)
   look: Record<string, 'dim' | 'hide'>; // sections dimmed or hidden in the editor
   setLook: (l: Record<string, 'dim' | 'hide'>) => void;
 }
@@ -245,7 +246,10 @@ export function Sidebar(p: Props) {
             }} title={`Delete set ${show.sets[onSet].name} (Undo brings it back)`}>Delete set {show.sets[onSet].name}…</button>
           </div>}
         </>}
-        {p.tab === 'select' && <div style={{ marginTop: -1 }}>{selectionPanel}</div>}
+        {p.tab === 'select' && <div style={{ marginTop: -1 }}>
+          {p.shape && <section style={box} aria-label={`Shape: ${p.shape.kind}`}><strong>Shape</strong>{p.shapePanel}</section>}
+          {selectionPanel}
+        </div>}
         {/* Hidden, not unmounted: open sections and drafts stay as they were when you come back. */}
         <div style={{ display: p.tab === 'show' ? 'contents' : 'none' }}>
           <div style={{ marginTop: -1 }}>

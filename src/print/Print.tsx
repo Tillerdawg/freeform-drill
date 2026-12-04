@@ -123,6 +123,9 @@ export function PrintDialog({ show, selected, onClose }: Props) {
   const count = only ? show.performers.filter((p) => (!ids || ids.has(p.id)) && only.byPerformer.get(p.id)?.size).length
     : ids ? ids.size : show.performers.length;
   const pages = only ? only.sets.size : sets[1] - sets[0] + 1;
+  const now: Job = { kind, ids, single, pics, paths, sets, ...(only ? { only } : {}) }; // what Print would print: the preview shows its page 1
+  const empty = kind === 'dots' ? !count : !pages;
+  const landscape = kind === 'charts', PW = 300, scale = PW / ((landscape ? 11 : 8.5) * 96); // a letter sheet, 300 px wide
 
   // Once the pages are in the document (and images decoded), open the browser's print dialog.
   useLayoutEffect(() => {
@@ -139,7 +142,9 @@ export function PrintDialog({ show, selected, onClose }: Props) {
 
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Print" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 10 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 360, maxWidth: 'calc(100vw - 32px)', fontSize: 14 }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box', fontSize: 14,
+        display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
+      <div style={{ width: 360, maxWidth: '100%' }}>
         <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>Print</h2>
         <fieldset style={{ border: 'none', padding: 0, margin: '0 0 12px' }}>
           <legend style={{ fontWeight: 700, marginBottom: 4 }}>What</legend>
@@ -197,28 +202,38 @@ export function PrintDialog({ show, selected, onClose }: Props) {
         <p style={{ opacity: 0.75, fontSize: 12, margin: '0 0 12px' }}>Opens your browser's print dialog. Choose "Save as PDF" there to get a PDF.</p>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button onClick={onClose}>Cancel</button>
-          <button onClick={() => setJob({ kind, ids, single, pics, paths, sets, ...(only ? { only } : {}) })} disabled={kind === 'dots' ? !count : !pages}>Print{kind === 'dots' ? ` ${count}` : ''}</button>
+          <button onClick={() => setJob(now)} disabled={empty}>Print{kind === 'dots' ? ` ${count}` : ''}</button>
         </div>
+      </div>
+      {/* Page 1 as it will print, on a letter sheet with its margins: check it before using paper. */}
+      <figure style={{ margin: 0, width: PW }}>
+        <div className="paper" style={{ width: PW, height: PW * (landscape ? 8.5 / 11 : 11 / 8.5), overflow: 'hidden', boxShadow: 'var(--raise)', boxSizing: 'border-box', padding: 0.4 * 96 * scale }}>
+          {!empty && <div style={{ width: (landscape ? 10.2 : 7.7) + 'in', transform: `scale(${scale})`, transformOrigin: 'top left' }}><Pages show={show} job={now} preview /></div>}
+        </div>
+        <figcaption style={{ fontSize: 12, opacity: 0.75, marginTop: 6 }}>{empty ? 'Nothing to print with these choices.' : `Page 1, as it will print${kind === 'charts' ? ` (${pages} ${pages === 1 ? 'page' : 'pages'})` : ''}`}</figcaption>
+      </figure>
       </div>
       {job && createPortal(<Pages show={show} job={job} />, document.getElementById('print-root')!)}
     </div>
   );
 }
 
-function Pages({ show, job }: { show: Show; job: Job }) {
-  const nums = job.only ? [...job.only.sets].sort((a, b) => a - b) : show.sets.map((_, i) => i).slice(job.sets[0], job.sets[1] + 1);
-  const charts = useMemo(() => (job.kind === 'charts' ? nums.map((i) => chartImage(show, i, job.paths)) : []), [show, job]); // eslint-disable-line react-hooks/exhaustive-deps
+/** The printed pages, or with `preview` just page 1 (the Print dialog's picture of it). */
+function Pages({ show, job, preview }: { show: Show; job: Job; preview?: boolean }) {
+  const all = job.only ? [...job.only.sets].sort((a, b) => a - b) : show.sets.map((_, i) => i).slice(job.sets[0], job.sets[1] + 1);
+  const nums = preview ? all.slice(0, 1) : all;
+  const charts = useMemo(() => (job.kind === 'charts' ? nums.map((i) => chartImage(show, i, job.paths)) : []), [show, job, preview]); // eslint-disable-line react-hooks/exhaustive-deps
   const rev = `${show.revision ? ` · ${revisionLabel(show)}` : ''}${job.only ? ` · changes since ${job.only.label}` : ''}`; // so "who has revision 6?" works on paper too
   const meas = hasMeasures(show);
   const cards = useMemo(() => (job.kind === 'dots' ? dotCards(show, sortedPerformers(show, job.ids), job.pics ? ROWS_WITH_PICTURES : job.single ? ROWS_PER_PAGE : undefined,
     job.only ? [0, show.sets.length - 1] : job.sets, job.only ? (id, i) => !!job.only!.byPerformer.get(id)?.has(i) : undefined) : []), [show, job]);
-  const pictures = useMemo(() => (job.pics ? dotPictures(show, cards) : null), [show, job, cards]);
+  const pictures = useMemo(() => (job.pics ? dotPictures(show, preview ? cards.slice(0, 1) : cards) : null), [show, job, cards, preview]);
   const pageStyle = job.kind === 'charts' ? '@page { size: letter landscape; margin: 0.4in; }' : '@page { size: letter portrait; margin: 0.4in; }';
   return (
     <>
-      <style>{pageStyle}</style>
+      {!preview && <style>{pageStyle}</style>}
       {job.kind === 'dots'
-        ? chunk(cards, job.single ? 1 : 4).map((page, k) => (
+        ? chunk(cards, job.single ? 1 : 4).slice(0, preview ? 1 : undefined).map((page, k) => (
           <div className={job.pics ? 'dot-page single pics' : job.single ? 'dot-page single' : 'dot-page'} key={k}>
             {page.map((c, j) => (
               <section className="dot-card" key={j}>

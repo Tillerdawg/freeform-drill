@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { COURT, DEFAULT_FLOOR, HASHES, readout } from './coords';
 import {
+  closeInSet,
   nextRevision, revisionLabel, setColor, withRevisionOf,
   addPerformer, placeSectionCounts, addSetAfter, advance, biggestStep, chainOrder, clearFtl, ftlTrail, moveSteps, normalizeFtl, flip, mirrorSides, moveSetTo, remapHash, rotateScale, setFtl, newShowId, parseShowFile, snapSelection, playRange, playPlan, label, locate, newShow, parseShow, placeInSet, positionsAt,
   removePerformers, renumberSets, scoreOrder, DEFAULT_SECTIONS, removeSet, setAt, setCounts, setStarts, totalCounts, xFrom, yFrom, insertSetAt, showLength, movementAt, movementOfSet, setFtlTurns,
@@ -786,6 +787,14 @@ describe('delayed step-offs, turning moves, counter-march, close calls', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0].count).toBe(8);
     expect(closeCalls(show, 0)).toEqual([]);
+  });
+
+  it('finds performers standing too close on a set\'s own spots, not on the way there', () => {
+    let { show, ids } = line(2, (k) => ({ x: k ? 8 : -8, y: 40 }));
+    show = placeInSet(show, 1, { [ids[0]]: { x: 8, y: 42 }, [ids[1]]: { x: -8, y: 42 } }); // they pass each other mid-move
+    expect(closeInSet(show, 1)).toEqual([]);
+    show = placeInSet(show, 1, { [ids[0]]: { x: 0, y: 42 }, [ids[1]]: { x: 0.5, y: 42 } }); // half a step apart where they stand
+    expect(closeInSet(show, 1).map((c) => [c.a, c.b].sort())).toEqual([[...ids].sort()]);
   });
 
   it('catches a fast crossing that falls between half counts', () => {

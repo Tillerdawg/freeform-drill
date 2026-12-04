@@ -55,12 +55,13 @@
 - [x] One icon family (Material Symbols Rounded, weight 600, plus ones drawn for FreeFORM: Line, Arc, Curve, Bézier, Spiral, the metronome, and the notes), with words, on the toolbar, the Shape menu, the top bar, the tabs, and the timeline bar.
 - [x] The opening tempo written as ♩ = 120; **Click** is **Metronome**; the bottom bar fits both iPad sizes.
 - [x] Step warnings in three ways: color, a caution or stop sign, and "very big" in words (no "limit": a 4-to-5 is a rule of thumb).
-- [ ] The Shape options panel still floats over the field: move it into the **Select** tab, and open that tab when a shape starts.
-- [ ] Mark too-close pairs on the field while a shape is being edited.
+- [x] The Shape options are in the **Select** tab, which opens when a shape starts; the Shape menu just picks one.
+- [x] While a shape is edited, anyone less than a step from someone gets a dashed red ring, and the options say how many pairs.
 - [ ] Dot labels that collide in arcs and tight files: section symbols, or labels that move out of each other's way (talk it through first).
-- [ ] A preview of page 1 in the Print dialog.
+- [x] A preview of page 1 in the Print dialog (the paper styles are shared, so it looks exactly like the print).
 - [ ] The front page: shorter lines, fewer lists, privacy details on their own page.
-- [ ] The icons on the front page and the guide (their sun and moon button) still use the old drawings.
+- [x] The front page's and the guide's sun and moon button use the same icons as the app.
+- [ ] Dot sheet headers: a long show label ("rev 6 + changes · changes since rev 6") squeezes the performer's name onto two lines (seen in the new preview).
 
 ## Later milestones (rough order)
 - ✅ Shape tools: line, arc, curve, Bézier, circle, polygon, star, spiral, block (select, then shape; even or interval spacing; least-travel assignment).

@@ -6,7 +6,7 @@ import { addBezierSegment, addCurvePoint, cleanText, coilGap, placeInner, type S
 import { distance } from '../engine/coords';
 import {
   addProp, addSetHere, newPropSpot, MAX_PROPS, removeProp, removeSet, setMarks, setStarts, chainOrder, clearFtl, closeCallsMemo, setFtlSmooth, newId, letterProblem, MAX_LETTER, counterMarch, flip, groupTurn, setFtlTurns, setTiming, setTurning, timingOf, label, mirrorSides, placeInSet, removePerformers, rotateScale, setFtl, setLabelSide, snapSelection,
-  type LabelSide, type Show,
+  closeInSet, type LabelSide, type Show,
 } from '../engine/show';
 import { curveSides } from '../field/labels';
 import { LabelCompass } from './LabelCompass';
@@ -123,9 +123,14 @@ export function Toolbar(p: ToolbarProps) {
       <DeleteButton {...p} />
       <span className="tb-sep" />
       {any ? <>
-        <Menu label={<><IconShape />Shape</>} name="Shape" disabled={needs(many, ids.length === 1 ? 'Select 2 or more performers' : pick)} keepOpen={!!p.shape} collapsible={p.shape?.kind === 'bezier'} pressed={!!p.shape}
+        <Menu label={<><IconShape />Shape</>} name="Shape" disabled={needs(many, ids.length === 1 ? 'Select 2 or more performers' : pick)} pressed={!!p.shape}
           title="Shape the selection into a line, arc, curve, Bézier, circle, polygon, star, spiral, block, or letters">
-          {() => <ShapePanel {...p} />}
+          {(close) => <>{/* Pick one here; its options open in the sidebar's Select tab, off the field. */}
+            <div style={{ ...row, marginTop: 0 }} role="radiogroup" aria-label="Shape">
+              {SHAPES.map(([k, l, key]) => <button key={k} role="radio" aria-checked={p.shape?.kind === k} onClick={() => { p.startShape(k); close(); }} title={`${l} (${key})`}>{SHAPE_ICON[k]()}{l}</button>)}
+            </div>
+            <div style={row}><button onClick={() => { p.openTrace(); close(); }} title="Open the sidebar's Picture to trace: a see-through logo or sketch under the field to place performers on">Picture to trace…</button></div>
+          </>}
         </Menu>
         <Menu label={<><IconMirror />Mirror</>} name="Mirror" disabled={needs(any, pick)} title="Flip the selection across the 50 or front to back, or copy one side onto the other">
           {() => <>
@@ -231,19 +236,16 @@ export function confirmDelete(show: Show, ids: string[]): boolean {
   return confirm(`Are you sure you want to delete ${who}? ${one ? 'This performer is' : 'They are'} removed from every set. (Undo brings ${one ? 'it' : 'them'} back.)`);
 }
 
-/** A toolbar button that opens a small panel below it. Closes on a click elsewhere or Esc (unless `keepOpen`). */
-export function Menu({ label, name, panelName, title, disabled, keepOpen, collapsible, pressed, openNow, main, children }: {
-  label: ReactNode; name?: string; panelName?: string; title: string; disabled?: string; keepOpen?: boolean; pressed?: boolean; children: (close: () => void) => ReactNode;
-  collapsible?: boolean; // the trigger can hide a kept-open panel while its tool stays active
+/** A toolbar button that opens a small panel below it. Closes on a click elsewhere or Esc. */
+export function Menu({ label, name, panelName, title, disabled, pressed, openNow, main, children }: {
+  label: ReactNode; name?: string; panelName?: string; title: string; disabled?: string; pressed?: boolean; children: (close: () => void) => ReactNode;
   main?: { onClick: () => void; title: string; disabled?: boolean }; // a split button: the label does this, and only the caret opens the panel
   openNow?: number; // changing it (to more than 0) opens the panel, as if its button were clicked
 }) {
   const [open, setOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
   useEffect(() => { if (openNow) setOpen(true); }, [openNow]);
-  useEffect(() => { if (!collapsible) setCollapsed(false); }, [collapsible]);
   const ref = useRef<HTMLDivElement>(null), panel = useRef<HTMLDivElement>(null);
-  const shown = !disabled && (keepOpen ? !(collapsible && collapsed) : open);
+  const shown = !disabled && open;
   // Placed against the window and rendered into <body>: inside the toolbar's sideways-scrolling row, iPad Safari clipped
   // it out of sight while its buttons still caught taps (a tap on the field picked the hidden first section).
   const [at, setAt] = useState<React.CSSProperties | null>(null);
@@ -257,7 +259,7 @@ export function Menu({ label, name, panelName, title, disabled, keepOpen, collap
     setAt(r.bottom > innerHeight * 0.6 ? { left, bottom: innerHeight - r.top + 6 } : { left, top: r.bottom + 6 });
   }, [shown]);
   // The panel isn't next to its button in the page any more, so Tab wouldn't reach it: start in its first button.
-  useEffect(() => { if ((open || collapsible) && shown && at) panel.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true }); }, [open, shown, at]); // once placed: hidden buttons can't take focus
+  useEffect(() => { if (shown && at) panel.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true }); }, [open, shown, at]); // once placed: hidden buttons can't take focus
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => { const t = e.target as Node; if (!ref.current?.contains(t) && !panel.current?.contains(t)) setOpen(false); };
@@ -273,10 +275,7 @@ export function Menu({ label, name, panelName, title, disabled, keepOpen, collap
         <button className="tb-caret" aria-haspopup="true" aria-expanded={shown} disabled={!!disabled} aria-label={`${name ?? 'More'}: choose`}
           title={title} onClick={() => setOpen(!open)}><span aria-hidden className="caret">▾</span></button>
       </> : <button aria-haspopup="true" aria-expanded={shown} aria-pressed={pressed || undefined} disabled={!!disabled} aria-label={name}
-        title={disabled ? `${title} (${disabled})` : title} onClick={() => {
-          if (keepOpen && collapsible) setCollapsed(!collapsed);
-          else setOpen(!open);
-        }}>
+        title={disabled ? `${title} (${disabled})` : title} onClick={() => setOpen(!open)}>
         {label} <span aria-hidden className="caret">▾</span>
       </button>}
       {shown && createPortal(<div ref={panel} className="tb-menu-panel" role="region" aria-label={panelName ?? name ?? (typeof label === 'string' ? label : title)} style={at ?? { visibility: 'hidden' }}>{children(() => setOpen(false))}</div>, document.body)}
@@ -284,7 +283,9 @@ export function Menu({ label, name, panelName, title, disabled, keepOpen, collap
   );
 }
 
-function ShapePanel({ shape, startShape, updateShape, endShape, openTrace, independentHandles, setIndependentHandles, closestDot, setClosestDot, show, onSet }: ToolbarProps) {
+/** The shape being edited: switch shapes, its options, and Done. In the sidebar's Select tab, so it never covers the field. */
+export function ShapePanel({ shape, startShape, updateShape, endShape, independentHandles, setIndependentHandles, closestDot, setClosestDot, show, onSet }:
+  Pick<ToolbarProps, 'shape' | 'startShape' | 'updateShape' | 'endShape' | 'independentHandles' | 'setIndependentHandles' | 'closestDot' | 'setClosestDot' | 'show' | 'onSet'>) {
   return (
     <>
       <div style={{ ...row, marginTop: 0 }} role="radiogroup" aria-label="Shape">
@@ -340,6 +341,8 @@ function ShapePanel({ shape, startShape, updateShape, endShape, openTrace, indep
             <label title={onSet > 0 ? `On: each performer takes the spot closest to where they stand now. Off: the spots go to whoever has the shortest move from set ${show.sets[onSet - 1].name}.` : 'On: each performer takes the spot closest to where they stand now. Off: the shortest move.'}>
               <input type="checkbox" checked={closestDot} onChange={(e) => setClosestDot(e.target.checked)} /> Closest dot</label>
           </div>
+          {(() => { const n = closeInSet(show, onSet).length; return n > 0 && <p role="status" style={{ ...help, color: 'var(--danger)', opacity: 1 }}>
+            {n} {n === 1 ? 'pair stands' : 'pairs stand'} less than a step apart, ringed with dashes on the field. Move the shape or its handles until the rings go away.</p>; })()}
           <div style={row}>
             {shape.kind === 'curve' && <button onClick={() => updateShape(addCurvePoint(shape))}>+ Curve point</button>}
             {shape.kind === 'bezier' && <>
@@ -358,9 +361,6 @@ function ShapePanel({ shape, startShape, updateShape, endShape, openTrace, indep
           </p>
         </>
       )}
-      <div style={row}>
-        <button onClick={openTrace} title="Open the sidebar's Picture to trace: a see-through logo or sketch under the field to place performers on">Picture to trace…</button>
-      </div>
     </>
   );
 }

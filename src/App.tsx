@@ -7,7 +7,7 @@ import { emptyHistory, record, redo, undo } from './engine/history';
 import { addInk, hitMark, moveMark, type Mark } from './engine/marks';
 import { dealShape, fitShape, fitText, handleName, isControl, moveHandle, samplePath, slots, type Shape, type ShapeKind } from './engine/shapes';
 import { colorOf,
-  addPerformer, closeCalls, closeCallsMemo, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
+  addPerformer, closeCalls, closeCallsMemo, closeInSet, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
   rotateScale, setAt, setStarts, withShowId, type Show, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
   showLength,
   revisionLabel, withRevisionOf,
@@ -26,7 +26,7 @@ import { getAudio, putAudio } from './ui/audioStore';
 import { addVersion, filesUsed, forgetShow, keepPublished, keepShow, listShows, loadShow, readAutosave, sweepFiles, writeAutosave } from './ui/showStore';
 import { ShowsDialog, type ShowActions } from './ui/Shows';
 import { peaks } from './engine/music';
-import { confirmDelete, Menu, SHAPES, Toolbar } from './ui/Toolbar';
+import { confirmDelete, Menu, ShapePanel, SHAPES, Toolbar } from './ui/Toolbar';
 import { importPyware } from './engine/pyware';
 import { parseDots } from './engine/openmarch';
 import { importSummary, type ImportSummary } from './engine/importSummary';
@@ -447,6 +447,7 @@ export function App() {
   // Paths into the current set, colored by step size. Mid-move, the move being made (so FTL trails show there too).
   const pathSet = onSet >= 0 ? onSet : t < starts.at(-1)! ? locate(show, t).to : -1;
   const paths: Path[] = useMemo(() => (pathSet < 1 ? [] : moveSegments(show, pathSet, (id) => !faded.has(id))), [show, pathSet, faded]);
+  const crowd = useMemo(() => (shapeEdit && onSet >= 0 ? new Set(closeInSet(show, onSet).flatMap((c) => [c.a, c.b])) : undefined), [shapeEdit, show, onSet]); // a shape's spots landing on someone
   const warn = useMemo(() => new Set(pathSet < 1 ? [] : overLimit(show, pathSet)), [show, pathSet]); // ringed: over the step limit in this move
   // Review and the timeline's close calls check every move, which takes a second or more for a big band with many sets.
   // For a big show just opened, the moves are checked a slice at a time after the editor is up (warming the per-move
@@ -564,7 +565,7 @@ export function App() {
     const shown = !playing; // labels jump around as dots move; selected performers keep theirs either way
     const dots = show.performers.filter((p) => positions[p.id] && faded.get(p.id) !== 'hide').map((p) => { const m = mark(show, p), dim = faded.has(p.id); return { id: p.id, dim, label: (shown || selected.has(p.id)) && !dim ? m.label : '', glyph: m.glyph, at: positions[p.id], pin: pins?.[p.id], color: colorOf(show, p) }; });
     if (onSet >= 0) drawMarks(ctx, view, show.sets[onSet].marks ?? [], fieldLook, selectedMark);
-    drawPerformers(ctx, view, dots, selected, paths, box, dpr, { warn, lasso, look: fieldLook });
+    drawPerformers(ctx, view, dots, selected, paths, box, dpr, { warn, crowd, lasso, look: fieldLook });
     if (ftlGroup?.turns) drawShape(ctx, view, [], false, ftlGroup.turns, [], [], fieldLook); // the selected FTL group's turns: drag to move
     if (!shapeEdit && keyHandle !== null && ftlGroup?.turns?.[keyHandle]) drawHandleFocus(ctx, view, ftlGroup.turns[keyHandle]); // the one the keyboard is on
     const fr = frameNow();
@@ -586,7 +587,7 @@ export function App() {
       drawShape(ctx, view, guide.pts, guide.closed, h, h.map((_, k) => isControl(sh, k)), arms, fieldLook);
       if (keyHandle !== null && h[keyHandle]) drawHandleFocus(ctx, view, h[keyHandle]);
     }
-  }, [view, show, positions, selected, paths, box, lasso, warn, shapeEdit, keyHandle, onSet, selectedMark, selectedProp, playing, t, theme, tool, trace, faded, fieldLook, pivotId]);
+  }, [view, show, positions, selected, paths, box, lasso, warn, crowd, shapeEdit, keyHandle, onSet, selectedMark, selectedProp, playing, t, theme, tool, trace, faded, fieldLook, pivotId]);
 
   // Empty text notes are removed as soon as they're not the one being edited (no timing to get wrong).
   useEffect(() => {
@@ -621,8 +622,10 @@ export function App() {
     setShow((s) => placeInSet(s, onSet, Object.fromEntries(order.map((id, k) => [id, spots[k]])), base));
   };
 
+  const setIndependent = (on: boolean) => setShapeEdit((edit) => edit?.shape.kind === 'bezier' ? { ...edit, handleMode: on ? 'independent' : 'smooth' } : edit);
   const startShape = (kind: ShapeKind) => {
     if (onSet < 0 || selected.size < 2) return;
+    openTab('select'); // the shape's options are in the Select tab
     const ids = [...selected];
     const here = ids.map((id) => show.sets[onSet].pos[id]);
     const prev = shapeEdit && shapeEdit.shape.kind === kind ? shapeEdit.shape : null;
@@ -1322,7 +1325,7 @@ export function App() {
         timeline={{ open: timelineOpen, toggle: () => setTimelineOpen(!timelineOpen), top: timelineTop }}
         shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)}
         independentHandles={shapeEdit?.handleMode === 'independent'} closestDot={closestDot} setClosestDot={setClosest}
-        setIndependentHandles={(on) => setShapeEdit((edit) => edit?.shape.kind === 'bezier' ? { ...edit, handleMode: on ? 'independent' : 'smooth' } : edit)} />
+        setIndependentHandles={setIndependent} />
       </header>
       <div style={{ flex: 1, display: 'flex', flexDirection: sideLeft ? 'row-reverse' : 'row', minHeight: 0, position: 'relative' }}>
       <main style={{ flex: 1, display: 'flex', flexDirection: timelineTop ? 'column-reverse' : 'column', minWidth: 0 }}>
@@ -1428,6 +1431,8 @@ export function App() {
         onUndo={() => step('undo')} onRedo={() => step('redo')} canUndo={!!hist.past.length} canRedo={!!hist.future.length}
         onFit={fit} shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)}
         tab={sideTab} setTab={setSideTab} issueCount={issues.length}
+        shapePanel={<ShapePanel shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)} show={show} onSet={onSet}
+          independentHandles={shapeEdit?.handleMode === 'independent'} closestDot={closestDot} setClosestDot={setClosest} setIndependentHandles={setIndependent} />}
         review={<ReviewPanel show={checked} setShow={setShow} checking={!reviewed} issues={issues} all={allIssues} dismissed={dismissed} onGo={goToIssue} />}
       />
       </div>

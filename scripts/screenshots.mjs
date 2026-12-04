@@ -120,7 +120,7 @@ shot('shape-arc', async () => {
   await menu(page, 'Shape');
   await page.getByRole('radio', { name: 'Arc' }).click();
   await page.waitForTimeout(200);
-  await save(page, 'shape-arc', { x: 240, y: 110, width: 660, height: 450 });
+  await save(page, 'shape-arc', { x: 240, y: 84, width: W - 240, height: 520 }); // the arc, and its options in the Select tab
 });
 shot('shape-bezier', async () => {
   const page = await editor({ ...devices['iPad Pro 11 landscape'] });
@@ -136,18 +136,15 @@ shot('shape-spiral', async () => {
   const page = await editor();
   await box(page, { x: -13, y: 51 }, { x: 13, y: 29 });
   await page.keyboard.press('s'); // the Spiral shortcut
-  await menu(page, 'Shape');
   await page.waitForTimeout(200);
-  await save(page, 'shape-spiral', { x: 240, y: 110, width: 700, height: 640 });
+  await save(page, 'shape-spiral', { x: 240, y: 84, width: W - 240, height: 640 });
 });
 shot('shape-star', async () => {
   const page = await editor();
   await box(page, { x: -13, y: 51 }, { x: 13, y: 29 });
   await page.keyboard.press('x'); // the Star shortcut
-  await page.mouse.move(1000, 600); await page.mouse.wheel(0, -260); // pan down so the top point's handles clear the panel
-  await menu(page, 'Shape');
   await page.waitForTimeout(200);
-  await save(page, 'shape-star', { x: 240, y: 110, width: 700, height: 640 });
+  await save(page, 'shape-star', { x: 240, y: 84, width: W - 240, height: 640 });
 });
 shot('start', async () => {
   // A blank show: the note that offers a first step.
@@ -678,11 +675,11 @@ async function printed(kind, name, opts = {}) {
   await page.waitForTimeout(800);
   // The first dot-sheet page; set 2's chart (it has markup and a note).
   if (opts.single || opts.pics) { // just the top of the page: the rest is blank for a short show
-    const card = await page.locator('.dot-card').first().boundingBox(), table = await page.locator('.dot-card table').first().boundingBox();
+    const card = await page.locator('#print-root .dot-card').first().boundingBox(), table = await page.locator('#print-root .dot-card table').first().boundingBox(); // not the dialog's preview
     await page.screenshot({ path: `${OUT}${name}.png`, clip: { x: card.x, y: card.y, width: card.width, height: table.y + table.height - card.y + 8 } });
     return;
   }
-  await page.locator(kind === 'charts' ? '.chart-page' : '.dot-page').nth(kind === 'charts' ? opts.set ?? 1 : 0).screenshot({ path: `${OUT}${name}.png` });
+  await page.locator(kind === 'charts' ? '#print-root .chart-page' : '#print-root .dot-page').nth(kind === 'charts' ? opts.set ?? 1 : 0).screenshot({ path: `${OUT}${name}.png` });
 }
 shot('dot-sheet', () => printed('dots', 'dot-sheet'));
 shot('drill-chart', () => printed('charts', 'drill-chart'));

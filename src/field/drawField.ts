@@ -317,10 +317,11 @@ export function drawProps(
 /**
  * Performers, their incoming paths, and an optional selection box or lasso. `warn`: performers stepping over the show's
  * step limit in this move, ringed in the too-big-step red (on a dark casing, since red alone is 1.6:1 on the turf).
+ * `crowd`: performers standing too close to someone (while a shape is edited), ringed the same red but dashed.
  */
 export function drawPerformers(
   ctx: CanvasRenderingContext2D, v: View, dots: Dot[], selected: Set<string>, paths: Path[], box?: [Point, Point], dpr = 1,
-  { warn, lasso, look = 'screen' }: { warn?: Set<string>; lasso?: Point[]; look?: Look } = {},
+  { warn, crowd, lasso, look = 'screen' }: { warn?: Set<string>; crowd?: Set<string>; lasso?: Point[]; look?: Look } = {},
 ) {
   const s = v.scale, I = INK[look];
   ctx.setLineDash([s * 0.4, s * 0.3]);
@@ -365,6 +366,16 @@ export function drawPerformers(
     for (const [color, width] of [[PALETTE['bg-deep'], lw + 3 * dpr], [PALETTE['step-red'], lw]] as const) {
       ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2); ctx.stroke();
     }
+  }
+  // Too close to someone, while a shape is edited: a dashed ring (a different shape from the solid step ring, not only a color).
+  if (crowd?.size) for (const d of dots) {
+    if (!crowd.has(d.id) || d.dim) continue;
+    const c = toScreen(v, d.at), rr = r * 1.8, lw = Math.max(2, r * 0.3);
+    ctx.setLineDash([lw * 1.6, lw * 1.2]);
+    for (const [color, width] of [[PALETTE['bg-deep'], lw + 3 * dpr], [PALETTE['step-red'], lw]] as const) {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.setLineDash([]);
   }
   drawLabels(ctx, dots.map((d) => ({ ...d, first: selected.has(d.id) })), v, r, Math.max(10 * dpr, s * 0.8), I.label, I.halo); // at least 10 CSS px: smaller isn't readable; black outline so yard lines don't swallow them
 
