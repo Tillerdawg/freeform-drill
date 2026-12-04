@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { STEP_LIMIT } from '../engine/coords';
 import { dismissIssues, issueKey, restoreIssues, type Issue, type IssueKind } from '../engine/review';
 import { MAX_STEP_LIMIT, MIN_STEP_LIMIT, type Show } from '../engine/show';
@@ -23,6 +23,9 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
   const [viewDismissed, setViewDismissed] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [at, setAt] = useState<string | null>(null); // the warning gone to: the panel shows only it
+  const heading = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const returnTo = useRef<string | null>(null);
   const showingDismissed = viewDismissed && dismissed.length > 0;
   const list = showingDismissed ? dismissed : issues;
   const keys = list.map((x) => issueKey(show, x));
@@ -39,6 +42,17 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
     : x.set && x.kind !== 'missing' ? `${show.sets[x.set - 1].name} → ${show.sets[x.set].name}` : `Set ${show.sets[x.set].name}`;
   const here = at ? keys.indexOf(at) : -1;
   const go = (k: number) => { setAt(keys[k]); onGo(list[k]); };
+  useLayoutEffect(() => {
+    if (here >= 0 && (document.activeElement === document.body ||
+      (document.activeElement instanceof HTMLButtonElement && document.activeElement.disabled))) {
+      heading.current?.focus();
+    }
+    if (here < 0 && returnTo.current) {
+      const rows = [...(listRef.current?.querySelectorAll('button') ?? [])];
+      (rows.find((button) => button.dataset.issue === returnTo.current) ?? rows[0])?.focus();
+      returnTo.current = null;
+    }
+  }, [here]);
   const tab = (on: boolean) => ({ flex: 1, border: 'none', borderBottom: `2px solid ${on ? 'var(--gold)' : 'transparent'}`, background: 'none', color: 'var(--text)', borderRadius: 0, fontWeight: on ? 700 : 400, padding: '6px 4px' }); // a tab, not a toggle: not the gold pressed style, which made it dark on dark
   return (
     <section aria-label="Review" style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, fontSize: 14 }}>
@@ -47,7 +61,7 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
       </div>
       {here >= 0 ? (
         <div style={{ padding: '6px 10px', display: 'grid', gap: 6 }}>
-          <div>
+          <div ref={heading} tabIndex={-1}>
             <span style={{ color: KIND[list[here].kind][1], fontWeight: 700 }}>{KIND[list[here].kind][0]}</span> <span style={{ opacity: 0.8 }}>· {where(list[here])}</span>
             <div>{list[here].text}</div>
           </div>
@@ -56,7 +70,7 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
             <span style={{ flex: 1, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>{here + 1} of {list.length}</span>
             <button disabled={here === list.length - 1} onClick={() => go(here + 1)}>Next ›</button>
           </div>
-          <button onClick={() => setAt(null)}>Show list</button>
+          <button onClick={() => { returnTo.current = at; setAt(null); }}>Show list</button>
         </div>
       ) : <>
       <label style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderBottom: '1px solid var(--line)' }}>
@@ -85,12 +99,12 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
         </div>
       )}
       {list.length ? (
-        <ul style={{ listStyle: 'none', margin: 0, padding: 4, overflowY: 'auto' }}>
+        <ul ref={listRef} style={{ listStyle: 'none', margin: 0, padding: 4, overflowY: 'auto' }}>
           {list.map((x, k) => (
             <li key={keys[k]} style={{ display: 'flex', gap: 4, alignItems: 'stretch', margin: '2px 0', background: 'var(--surface)' }}>
               <input type="checkbox" checked={picked.has(keys[k])} onChange={() => toggle(keys[k])} style={{ margin: '6px 2px 6px 8px' }}
                 aria-label={`Select: ${KIND[x.kind][0]}, ${where(x)}, ${x.text}`} />
-              <button onClick={() => go(k)} style={{ display: 'block', flex: 1, textAlign: 'left', padding: '4px 6px', border: 'none', background: 'none', opacity: showingDismissed ? 0.75 : 1 }}>
+              <button data-issue={keys[k]} onClick={() => go(k)} style={{ display: 'block', flex: 1, textAlign: 'left', padding: '4px 6px', border: 'none', background: 'none', opacity: showingDismissed ? 0.75 : 1 }}>
                 <span style={{ color: KIND[x.kind][1], fontWeight: 700 }}>{KIND[x.kind][0]}</span> <span style={{ opacity: 0.8 }}>· {where(x)}</span>
                 <div>{x.text}</div>
               </button>

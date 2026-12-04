@@ -83,11 +83,29 @@
       select, input:not([type=radio]):not([type=checkbox]):not([type=range]), textarea { font: inherit; font-size: 13px; color: var(--text); background: var(--bg-deep);
         border: 1px solid var(--line-strong); border-radius: 6px; padding: 3px 6px; }
       select { padding-right: 4px; }
-      /* Drill toolbar under the top bar: fixed height, never wraps (see CLAUDE.md). */
+      .editor-workspace { flex: 1; display: flex; min-height: 0; position: relative; }
+      .editor-workspace.inspector-left { flex-direction: row-reverse; }
+      .editor-inspector:not([hidden]) { display: flex; }
+      .editor-inspector { flex: none; width: 300px; border-left: 1px solid var(--line); }
+      .inspector-left .editor-inspector { border-left: 0; border-right: 1px solid var(--line); }
+      .inspector-shape-picker { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+      @media (max-width: 1100px) and (orientation: portrait) {
+        .editor-workspace, .editor-workspace.inspector-left { flex-direction: column; }
+        .editor-workspace .editor-inspector { width: 100%; height: clamp(180px, 29dvh, 310px); box-sizing: border-box;
+          border: 0; border-top: 1px solid var(--line); }
+        .inspector-shape-picker { display: none; }
+      }
+      /* Additional tools take a fixed-height row only while More tools is open. */
       .toolbar button { padding-left: 8px; padding-right: 8px; }
       .toolbar { display: flex; align-items: center; gap: 4px; height: 44px; box-sizing: border-box; flex-shrink: 0; padding: 0 0 0 12px; white-space: nowrap; overflow-x: auto; scrollbar-width: none;
         border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-deep); position: relative; z-index: 5; }
-      .toolbar + .toolbar { border-top: none; } /* the second toolbar row: its pinned panel buttons give the 12 px edge, like Undo above */
+      .tb-main, .tb-extra { display: contents; }
+      .tb-extra[hidden] { display: none; }
+      .toolbar-compact { flex-direction: column; align-items: stretch; gap: 0; overflow: hidden; }
+      .toolbar-compact .tb-main { display: flex; flex: 0 0 42px; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+      :where(.big) .toolbar-compact .tb-main { flex-basis: 54px; }
+      .toolbar-compact .tb-extra:not([hidden]) { flex: 1 1 auto; min-height: 0; display: flex; flex-wrap: wrap; align-content: start;
+        align-items: center; gap: 4px; box-sizing: border-box; padding: 5px 12px 5px 0; border-top: 1px solid var(--line); overflow: auto; }
       @media (max-width: 820px) { :where(.big) .tb-long { display: none; } }
       @media (max-width: 1600px) { .tb-long-xl { display: none; } } /* with performers picked, the icons and words fit a 1440 screen: "Rotate", "Snap", "Reset" (the tooltips say the rest) */
       /* An upright iPad (mini, 744 wide, and up to 900): the top bar's buttons sit closer, and the sun/moon button moves
@@ -103,7 +121,8 @@
       /* Narrower still (an open iPhone Duo, 669 px): Select / Add / Delete, "Reset", no "FreeFORM" title, snugger padding.
          Buttons stay 44 px tall, and screen readers still hear the full names. */
       @media (max-width: 700px) { :where(.big) .tb-long-sm { display: none !important; } :where(.big) .toolbar button { padding-left: 6px; padding-right: 6px; } }
-      .toolbar > * { flex: none; }
+      @media (max-width: 590px) { .tb-main-label { display: none; } }
+      .toolbar > *, .tb-main > *, .tb-extra > * { flex: none; }
       .tb-field { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; opacity: .9; }
       .tb-field select { max-width: 130px; }
       .tb-sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
@@ -123,6 +142,12 @@
       :where(.big) input[type=checkbox], :where(.big) input[type=radio] { width: 22px; height: 22px; }
       :where(.big) button { padding-left: 12px; padding-right: 12px; }
       :where(.big) .toolbar { height: 56px; }
+      .toolbar.toolbar-expanded { height: 84px; }
+      :where(.big) .toolbar.toolbar-expanded { height: 110px; }
+      @media (max-width: 1000px) {
+        .toolbar.toolbar-expanded { height: 120px; }
+        :where(.big) .toolbar.toolbar-expanded { height: 158px; }
+      }
       :where(.big) .tb-field, :where(.big) .tb-note { font-size: 14px; }
       :where(.big) .tb-sep { height: 32px; }
       .tb-pinned { position: sticky; right: 0; margin-left: auto; display: inline-flex; gap: 4px; padding: 0 12px 0 8px; background: var(--bg-deep); box-shadow: -10px 0 8px var(--bg-deep); }

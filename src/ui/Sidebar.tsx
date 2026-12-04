@@ -200,7 +200,7 @@ export function Sidebar(p: Props) {
   const one1: React.CSSProperties = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }; // one line that never grows: the tabs below never move
   const sel = selectionLine(show, selected, mark, prop?.name);
   return (
-    <aside style={{ width: 300, fontSize: 14, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+    <aside style={{ width: '100%', fontSize: 14, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       {/* Always here, whatever the tab: where you are and what you've picked. */}
       <div style={{ padding: '8px 14px', background: 'var(--surface)', borderBottom: '1px solid var(--line)', display: 'grid', gap: 2 }}>
         <button onClick={() => p.setTab('set')} title="The set you're on: its counts, measures, tempo, and notes are in the Set tab"

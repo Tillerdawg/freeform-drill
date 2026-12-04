@@ -168,10 +168,8 @@ export function App() {
   const [sideTab, setSideTab] = useState<SideTab>('set'); // the inspector's tab
   const openTab = (tab: SideTab) => { setSideChoice(true); setSideTab(tab); }; // the sidebar may be closed (a narrow window)
   const drag = useRef<Drag | null>(null);
-  // Sidebar: beside the field on a wide window; on a narrow one (an iPad in portrait, Split View), or a short touch screen
-  // (an open iPhone Duo on its side, 585 px tall), hidden until asked for, then over the field's right side, so opening
-  // it doesn't resize (and refit) the field.
-  const NARROW = '(max-width: 899px), (pointer: coarse) and (max-height: 650px)';
+  // The inspector starts closed on small screens. In portrait it docks below the workspace.
+  const NARROW = '(max-width: 899px), (max-width: 1100px) and (orientation: portrait), (pointer: coarse) and (max-height: 650px)';
   const [narrow, setNarrow] = useState(() => matchMedia(NARROW).matches);
   useEffect(() => { const m = matchMedia(NARROW), f = () => setNarrow(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
   const [sideChoice, setSideChoice] = useState<boolean | null>(null); // null: the default for this width
@@ -724,7 +722,7 @@ export function App() {
       say(next, kt.pts[next], `. ${kt.noun} ${next + 1} of ${n}: arrows move it, Enter keeps it, Esc puts it back.`);
       return true;
     }
-    if (keyHandle === null || !kt.pts[keyHandle]) return false;
+    if (keyHandle === null || !kt.pts[keyHandle] || (el !== document.body && !fieldBox.current?.contains(el))) return false;
     if (e.key.startsWith('Arrow')) {
       e.preventDefault();
       const by = e.shiftKey ? 4 : e.altKey ? 0.5 : 1, h = kt.pts[keyHandle];
@@ -760,7 +758,12 @@ export function App() {
       else if (mod && (e.key === 'v' || e.key === 'V') && clip && onSet >= 0) { e.preventDefault(); pasteSpots(); }
       else if (mod) return; // leave other shortcuts to the browser
       else if (e.key === '?') { e.preventDefault(); setShowKeys(true); }
-      else if (e.key === ' ') { e.preventDefault(); if (clickOn) wakeClick(); setPlaying((p) => !p); } // sound starts only inside a key press or tap
+      else if (e.key === ' ') {
+        if (el.closest('button, summary')) return; // Space activates a focused control instead of starting playback.
+        e.preventDefault();
+        if (clickOn) wakeClick();
+        setPlaying((p) => !p);
+      }
       else if (e.key.startsWith('Arrow') && selectedProp && !selected.size && onSet >= 0 && !playing && show.sets[onSet].props?.[selectedProp]) {
         // Nudge the picked prop, like performers: 1 step, Shift 4 steps, Option/Alt half a step. Up is up on the screen.
         e.preventDefault();
@@ -1332,8 +1335,8 @@ export function App() {
         independentHandles={shapeEdit?.handleMode === 'independent'} closestDot={closestDot} setClosestDot={setClosest}
         setIndependentHandles={setIndependent} />
       </header>
-      <div style={{ flex: 1, display: 'flex', flexDirection: sideLeft ? 'row-reverse' : 'row', minHeight: 0, position: 'relative' }}>
-      <main style={{ flex: 1, display: 'flex', flexDirection: timelineTop ? 'column-reverse' : 'column', minWidth: 0 }}>
+      <div className={`editor-workspace${sideLeft ? ' inspector-left' : ''}`}>
+      <main style={{ flex: 1, display: 'flex', flexDirection: timelineTop ? 'column-reverse' : 'column', minWidth: 0, minHeight: 0 }}>
         <div ref={fieldBox} style={{ flex: 1, minHeight: 0, position: 'relative' }}>
         <canvas
           ref={canvasRef} aria-label="Drill field: click a performer to select them (the sidebar's Roster lists everyone)"
@@ -1424,8 +1427,7 @@ export function App() {
         </section>
       </main>
       {/* Hidden, not unmounted: open panels and drafts survive closing it. */}
-      <div style={!sideOpen ? { display: 'none' } : { display: 'flex', [sideLeft ? 'borderRight' : 'borderLeft']: '1px solid var(--line)', ...(narrow ? { position: 'absolute', top: 0, bottom: 0, [sideLeft ? 'left' : 'right']: 0, maxWidth: '100%', zIndex: 10,
-        background: 'var(--bg)', boxShadow: `${sideLeft ? 6 : -6}px 0 16px var(--shadow)` } : {}) }}>
+      <div hidden={!sideOpen} className="editor-inspector">
       <Sidebar
         show={show} setShow={setShow} t={t} setT={(x) => { setPlaying(false); setT(x); }} onSet={onSet}
         selected={selected} setSelected={setSelected} tool={tool} setTool={setTool}

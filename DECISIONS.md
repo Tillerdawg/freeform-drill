@@ -987,3 +987,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** The dot letters were only in the editor, so a director saw one set of letters on screen and another on the charts and phones students use.
 - **Other options:** a choice in **Print…** between the two kinds of letters; keep the old letters on phones.
 - **Decision:** `drawGlyph`, which every view uses for a section letter, now draws the dot letters, falling back to the font only for a label they can't draw, so the editor's separate switch is gone. Printed charts keep every number, as before. The phone keeps its rules for which numbers show (the performers near you). Videos get the letters too, since they're drawn the same way.
+
+## 2026-12-04 14:22 EST: iPad tools and keyboard navigation
+- **Who:** Jason asked for the iPad layout and keyboard fixes, with every drill-writing tool available and the inspector clear of the portrait shape handles. The layout details are Codex's (*Jason can veto*).
+- **Context:** In portrait, the inspector covered the right arc handle. In landscape, selecting performers pushed tools past the visible toolbar. Set buttons responded to a pointer but did not respond to Enter or Space, and opening a Review item lost keyboard focus.
+- **Other options:** Keep the swipeable toolbar and add a stronger hint, or use an inspector that can be dragged over the field.
+- **Decision:** The inspector docks under the workspace in portrait and alongside it in landscape. Compact screens keep Select, Add, Shape, Undo, Redo, and the panel buttons in the main row, with the other tools in a tray opened by **More tools**. Opening or closing the tray can refit the field. Set buttons use their native keyboard click alongside the existing pointer gestures. Review moves focus to the warning detail and returns it to the warning in the list.

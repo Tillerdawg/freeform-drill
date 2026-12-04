@@ -594,7 +594,17 @@ shot('share-update', async () => {
 shot('ipad', async () => {
   const page = await editor({ ...devices['iPad Pro 11 landscape'] });
   await goSet(page, 2);
+  await page.getByRole('button', { name: 'More tools' }).tap();
   await save(page, 'ipad');
+});
+shot('ipad-portrait', async () => {
+  const page = await editor({ ...devices['iPad Mini'] });
+  await goSet(page, 2);
+  await box(page, { x: -26, y: 47 }, { x: 26, y: 24 });
+  await menu(page, 'Shape');
+  await page.getByRole('radio', { name: 'Arc', exact: true }).tap();
+  await page.waitForTimeout(350);
+  await save(page, 'ipad-portrait');
 });
 shot('phone', async () => {
   const ed = await editor();
