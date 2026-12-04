@@ -57,7 +57,8 @@
 - [x] Step warnings in three ways: color, a caution or stop sign, and "very big" in words (no "limit": a 4-to-5 is a rule of thumb).
 - [x] The Shape options are in the **Select** tab, which opens when a shape starts; the Shape menu just picks one.
 - [x] While a shape is edited, anyone less than a step from someone gets a dashed red ring, and the options say how many pairs.
-- [ ] Dot labels that collide in arcs and tight files: section symbols, or labels that move out of each other's way (talk it through first).
+- [x] Dot labels that collide in arcs and tight files (Jason, 2026-12-04): in the editor, FreeFORM's own letters, each built around a dot at the performer's spot, and numbers only for selected and pointed-at performers. Printed charts and phones still show every number.
+- [ ] Dot-centered letters on printed charts and phones too (paper has no pointer, so it needs its own answer: numbers kept, or a choice in **Print…**).
 - [x] A preview of page 1 in the Print dialog (the paper styles are shared, so it looks exactly like the print).
 - [x] The front page: lines of about 70 characters, the Pyware section as paragraphs, and a short privacy summary linking to the details at privacy/ (and es/privacy/).
 - [x] The front page's and the guide's sun and moon button use the same icons as the app.

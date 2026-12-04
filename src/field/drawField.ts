@@ -1,5 +1,6 @@
 import { chrome, FIELD as F, LIGHT, PALETTE } from '../ui/palette';
 import { placeLabels, turned } from './labels';
+import { drawDotLetters } from './dotLetters';
 import { propShape, triangleCorners, type LabelSide } from '../engine/show';
 import { FEET, FIELD_WIDTH, GOAL_LINE_X, HASHES, STEP_IN, type FieldSpec, type Floor, type Point } from '../engine/coords';
 import { TEXT_STEPS, type Mark } from '../engine/marks';
@@ -318,10 +319,11 @@ export function drawProps(
  * Performers, their incoming paths, and an optional selection box or lasso. `warn`: performers stepping over the show's
  * step limit in this move, ringed in the too-big-step red (on a dark casing, since red alone is 1.6:1 on the turf).
  * `crowd`: performers standing too close to someone (while a shape is edited), ringed the same red but dashed.
+ * `dotted`: draw section letters around a dot at the exact spot (the editor; see dotLetters).
  */
 export function drawPerformers(
   ctx: CanvasRenderingContext2D, v: View, dots: Dot[], selected: Set<string>, paths: Path[], box?: [Point, Point], dpr = 1,
-  { warn, crowd, lasso, look = 'screen' }: { warn?: Set<string>; crowd?: Set<string>; lasso?: Point[]; look?: Look } = {},
+  { warn, crowd, lasso, look = 'screen', dotted }: { warn?: Set<string>; crowd?: Set<string>; lasso?: Point[]; look?: Look; dotted?: boolean } = {},
 ) {
   const s = v.scale, I = INK[look];
   ctx.setLineDash([s * 0.4, s * 0.3]);
@@ -349,7 +351,8 @@ export function drawPerformers(
     ctx.globalAlpha = d.dim ? 0.3 : 1;
     if (d.glyph) {
       // On white, a section's own color keeps the dark outline (a light color needs it); plain letters are black on a white edge.
-      drawGlyph(ctx, c, d.glyph, f, sel ? F.ink : d.color ?? I.letter, sel ? PALETTE.gold : undefined, d.color ? INK.screen.outline : I.outline, sel ? I.badgeRing : undefined);
+      const args = [sel ? F.ink : d.color ?? I.letter, d.color ? INK.screen.outline : I.outline, sel ? PALETTE.gold : undefined, sel ? I.badgeRing : undefined] as const;
+      if (!dotted || !drawDotLetters(ctx, c, d.glyph, f, ...args)) drawGlyph(ctx, c, d.glyph, f, args[0], args[2], args[1], args[3]); // a character it can't draw: the old letters
       continue;
     }
     ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2);

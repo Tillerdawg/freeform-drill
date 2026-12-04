@@ -32,7 +32,7 @@ export function VersionPreview({ show, when, busy, onBack, onRestore }: {
       drawField(ctx, view, field);
       drawProps(ctx, view, show.props ?? [], set.props ?? {}, null, 'screen', 12 * dpr);
       drawMarks(ctx, view, set.marks ?? []);
-      drawPerformers(ctx, view, dots, new Set(), [], undefined, dpr);
+      drawPerformers(ctx, view, dots, new Set(), [], undefined, dpr, { dotted: true });
     };
     draw();
     const observer = new ResizeObserver(draw);

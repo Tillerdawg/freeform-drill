@@ -8,7 +8,7 @@ import { addInk, hitMark, moveMark, type Mark } from './engine/marks';
 import { dealShape, fitShape, fitText, handleName, isControl, moveHandle, samplePath, slots, type Shape, type ShapeKind } from './engine/shapes';
 import { colorOf,
   addPerformer, closeCalls, closeCallsMemo, closeInSet, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
-  rotateScale, setAt, setStarts, withShowId, type Show, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
+  rotateScale, setAt, setStarts, withShowId, type Show, type Performer, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
   showLength,
   revisionLabel, withRevisionOf,
 } from './engine/show';
@@ -135,6 +135,7 @@ export function App() {
   const [view, setView] = useState<View | null>(null);
   const theme = useTheme();
   const [hover, setHover] = useState('');
+  const [pointedAt, setPointedAt] = useState(''); // the performer under the mouse: its number shows
   const [selected, setSelected] = useState<Set<string>>(new Set());
   // Rotate & Scale's Around: '' = the selection's center, or a selected performer the group turns around (a gate turn).
   // Kept here so the toolbar's buttons and the frame's knob and corners on the field use the same point.
@@ -562,10 +563,13 @@ export function App() {
     }
     drawProps(ctx, view, show.props ?? [], propsAt(show, t), selectedProp, fieldLook, 12 * dpr);
     const pins = onSet >= 0 ? show.sets[onSet].labels : undefined;
-    const shown = !playing; // labels jump around as dots move; selected performers keep theirs either way
-    const dots = show.performers.filter((p) => positions[p.id] && faded.get(p.id) !== 'hide').map((p) => { const m = mark(show, p), dim = faded.has(p.id); return { id: p.id, dim, label: (shown || selected.has(p.id)) && !dim ? m.label : '', glyph: m.glyph, at: positions[p.id], pin: pins?.[p.id], color: colorOf(show, p) }; });
+    // Lettered performers show their number only when selected or pointed at (Jason): the letter's dot already marks the
+    // spot, and hundreds of numbers bury the drill. Plain dots keep their labels (the label is all they have), but not
+    // while playing, since labels jump around as dots move.
+    const shown = (p: Performer, m: ReturnType<typeof mark>) => selected.has(p.id) || p.id === pointedAt || (!m.glyph && !playing);
+    const dots = show.performers.filter((p) => positions[p.id] && faded.get(p.id) !== 'hide').map((p) => { const m = mark(show, p), dim = faded.has(p.id); return { id: p.id, dim, label: shown(p, m) && !dim ? m.label : '', glyph: m.glyph, at: positions[p.id], pin: pins?.[p.id], color: colorOf(show, p) }; });
     if (onSet >= 0) drawMarks(ctx, view, show.sets[onSet].marks ?? [], fieldLook, selectedMark);
-    drawPerformers(ctx, view, dots, selected, paths, box, dpr, { warn, crowd, lasso, look: fieldLook });
+    drawPerformers(ctx, view, dots, selected, paths, box, dpr, { warn, crowd, lasso, look: fieldLook, dotted: true });
     if (ftlGroup?.turns) drawShape(ctx, view, [], false, ftlGroup.turns, [], [], fieldLook); // the selected FTL group's turns: drag to move
     if (!shapeEdit && keyHandle !== null && ftlGroup?.turns?.[keyHandle]) drawHandleFocus(ctx, view, ftlGroup.turns[keyHandle]); // the one the keyboard is on
     const fr = frameNow();
@@ -587,7 +591,7 @@ export function App() {
       drawShape(ctx, view, guide.pts, guide.closed, h, h.map((_, k) => isControl(sh, k)), arms, fieldLook);
       if (keyHandle !== null && h[keyHandle]) drawHandleFocus(ctx, view, h[keyHandle]);
     }
-  }, [view, show, positions, selected, paths, box, lasso, warn, crowd, shapeEdit, keyHandle, onSet, selectedMark, selectedProp, playing, t, theme, tool, trace, faded, fieldLook, pivotId]);
+  }, [view, show, positions, selected, paths, box, lasso, warn, crowd, shapeEdit, keyHandle, onSet, selectedMark, selectedProp, playing, t, theme, tool, trace, faded, fieldLook, pivotId, pointedAt]);
 
   // Empty text notes are removed as soon as they're not the one being edited (no timing to get wrong).
   useEffect(() => {
@@ -952,6 +956,7 @@ export function App() {
     }
     const p = world(e);
     setHover(readout(p, fieldOf(show)));
+    setPointedAt(e.pointerType === 'mouse' ? hit(p) ?? '' : '');
     const d = drag.current;
     if (!d) return;
     // A click isn't a drag: nothing moves (or snaps to the grid) until the pointer has really traveled.
@@ -1343,7 +1348,7 @@ export function App() {
             if (e.pointerType === 'pen') { drag.current = null; atDown.current = null; setBox(undefined); setLasso(undefined); } // keep what the Pencil did
             else if (!(finger && penSeen.current)) cancelGesture();
           }}
-          onPointerLeave={() => setHover('')}
+          onPointerLeave={() => { setHover(''); setPointedAt(''); }}
         />
         {/* A blank field: the Start note in the middle of the field (Jason). With the checklist on, the note is its step 1.
             While placing performers, both get out of the field's middle: the checklist moves to the corner, the note goes. */}

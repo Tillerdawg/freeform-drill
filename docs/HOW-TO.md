@@ -99,7 +99,7 @@ When the field has no performers, the **Add performers** note in the middle of t
    **Indoor shows.** **Basketball court** draws a 94 by 50 foot court with its lines. **Custom floor** is a plain floor or tarp: type how **Wide** and **Deep** it is in feet. Indoors, coordinates read from the center line and the nearer front or back edge, like "3 steps Side 1 of center, 2.5 steps behind Front Sideline" on a court or "… behind Front Edge" on a floor. The step grid works the same as outside. If you switch a show you've already written onto a floor, performers keep their spots in steps, and FreeFORM tells you if any end up off the floor. **Place exactly** is for football fields only for now.
 
    ![An indoor show on a basketball court](img/court.png)
-3. **Letters or dots.** By default each performer is drawn as their section letter with their number beside it (a P with a 4). In **Show settings…**, switch **Letters** to **Dots** if you'd rather see plain dots labeled P4.
+3. **Letters or dots.** By default each performer is drawn as their section letter. In the editor, FreeFORM draws its own letters, each built around a dot at the performer's exact spot, so you can tell exactly where they stand: the dot sits on the H's crossbar, in the middle of the O, and where the K's arms meet. A two-letter section like TP gets the dot between its letters, and a three-letter one gets it in the middle letter. A performer's number shows when you select them or point at them, which keeps a full band from turning into a wall of numbers. Printed charts and phones show the letter with the number beside it (a P with a 4). In **Show settings…**, switch **Letters** to **Dots** if you'd rather see plain dots labeled P4.
 4. **Check your sections.** Open **Sections** in the sidebar.
 
 ![The Sections list](img/sections.png)
@@ -382,7 +382,7 @@ FreeFORM keeps labels from overlapping each other or covering another dot. Each 
 
 To place labels yourself, select performers, open **Labels**, and click a direction on the compass for the current set. The center **A** goes back to automatic, and **Hide** hides them. For a curve of three or more performers, **Inside curve** and **Outside curve** point every label toward or away from the curve's center.
 
-Labels hide while a show plays (they'd jump around) and come back when you stop. Printed charts always show every label, with a thin leader line when one has to move away from its dot to find room.
+In the editor, a lettered performer's number shows only when they're selected or under the pointer (the letter's dot already marks the spot). With **Dots**, every label shows, except while a show plays (they'd jump around). Printed charts always show every label, with a thin leader line when one has to move away from its dot to find room.
 
 ## Markup and notes
 
