@@ -172,8 +172,9 @@ export function App() {
   const [sideTab, setSideTab] = useState<SideTab>('set'); // the inspector's tab
   const openTab = (tab: SideTab) => { setSideChoice(true); setSideTab(tab); }; // the sidebar may be closed (a narrow window)
   const drag = useRef<Drag | null>(null);
-  // The inspector starts closed on small screens. In portrait it docks below the workspace.
-  const NARROW = '(max-width: 899px), (max-width: 1100px) and (orientation: portrait), (pointer: coarse) and (max-height: 650px)';
+  // The inspector starts closed on small screens: a short landscape window, or a phone. An upright iPad starts with it open
+  // (Jason): the field there is as wide as the screen, so closing it frees nothing, and the inspector docks below the workspace.
+  const NARROW = '(max-width: 899px) and (orientation: landscape), (max-width: 599px), (pointer: coarse) and (max-height: 650px)';
   const [narrow, setNarrow] = useState(() => matchMedia(NARROW).matches);
   useEffect(() => { const m = matchMedia(NARROW), f = () => setNarrow(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
   const [sideChoice, setSideChoice] = useState<boolean | null>(null); // null: the default for this width

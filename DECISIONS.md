@@ -1024,3 +1024,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** Keep the browser's boxes; skip the question and rely on Undo (not for deleting a show, which Undo can't bring back).
 - **Decision:** One small dialog, `askConfirm` and `askText` in `src/ui/ConfirmDialog.tsx`, drawn by `<ConfirmHost />` in the editor, on the phone, and on the error screen. A short question as the title, a line saying what happens, then **Cancel** and a button that says what it does (**Delete N3**, **Delete set 2**, **Delete show**, **Rename**, **Quitar** on a Spanish phone). Buttons are 44 px tall on touch screens. A test in `journeys.mjs` checks that Delete asks this way, that Escape and **Cancel** keep everyone, and that no browser box opens.
 
+## 2026-12-05 09:05 EST: The sidebar starts open on an upright iPad
+- **Who:** Jason, after Claude tested FreeFORM Drill in iPad Safari (Xcode's iPad Air 13-inch simulator). The exact widths are Claude's (*Jason can veto*).
+- **Context:** On an upright iPad the inspector started closed, so tapping a performer showed nothing about who was picked until you opened the sidebar. Closing it gained the field nothing: upright, the field is as wide as the screen, and the space below it sat empty.
+- **Other options:** Keep it closed in portrait; show only the one-line selection strip when it's closed.
+- **Decision:** It starts closed only on a landscape window under 900 px wide, any screen under 600 px wide, or a short touch screen (650 px tall or less): phones and small windows. An upright iPad (744 px wide and up) starts with it open, docked below the timeline. The sidebar button still hides it, and the iPad journey checks that it starts open.
+
