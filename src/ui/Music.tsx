@@ -11,6 +11,7 @@ import { makeRehearsalTrack } from './rehearsalTrack';
 import { Menu } from './Toolbar';
 import { NumberField } from './NumberField';
 import { useDialog } from './useDialog';
+import { coarse } from '../perform/device';
 import { MusicSyncPreview } from './MusicSyncPreview';
 import { LineUpDialog } from './LineUp';
 import type { Downbeat } from '../engine/lineup';
@@ -170,7 +171,8 @@ export function MusicMenu({ show, setShow, audio, onAudio, useMusic, setUseMusic
         </>}
       </Menu>
       <input ref={file} type="file" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) load(f); e.target.value = ''; }} />
-      <input ref={scoreFile} type="file" accept=".mscz,.mscx,.mid,.midi,audio/midi,.musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) addScore(f); e.target.value = ''; }} />
+      {/* any data file on a touch screen: iPad greys out a MuseScore file (.mscz), whose extension it doesn't know; addScore says why a file can't be read */}
+      <input ref={scoreFile} type="file" accept={coarse() ? 'application/octet-stream' : '.mscz,.mscx,.mid,.midi,audio/midi,.musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml'} hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) addScore(f); e.target.value = ''; }} />
       {preview && <MusicSyncPreview show={show} map={preview.score.map} scoreName={preview.score.name} audioName={preview.audioName} warning={preview.warning}
         downbeats={preview.downbeats} onLineUp={isRehearsal(preview.audioName) ? undefined : () => lineUp(preview)}
         saving={saving} error={error} onApply={apply} onCancel={() => setPreview(null)} />}

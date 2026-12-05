@@ -42,7 +42,7 @@
       @media (hover: hover) { button:hover:not(:disabled):not([aria-pressed=true]):not([aria-checked=true]), a.button-link:hover { background: var(--line); border-color: var(--muted); } } /* a tapped button on a touch screen would keep its hover look. Not on a pressed toggle: it would lose its gold under dark text */
       button:active:not(:disabled), a.button-link:active { background: var(--surface); }
       button:disabled { opacity: .45; cursor: default; }
-      button:focus-visible, a.button-link:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+      button:focus-visible, a.button-link:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; } /* [tabindex=0]: a scrolling list, a prop, a step warning: the same gold ring, not the browser's own */
       button[aria-pressed=true], button[aria-checked=true] { background: var(--gold-fill); border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); color: var(--on-gold); font-weight: 600; } /* inset: a 2 px edge without resizing the button */
       button.icon { padding: 4px 7px; }
       /* At least 24 by 24 px for anything you click (WCAG 2.2, target size); touch screens get 44 below. */
