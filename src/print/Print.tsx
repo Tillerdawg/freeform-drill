@@ -158,7 +158,7 @@ export function PrintDialog({ show, selected, onClose }: Props) {
 
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Print" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 10 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box', fontSize: 14,
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box', fontSize: 14,
         display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
       <div style={{ width: 360, maxWidth: '100%' }}>
         <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>Print</h2>
@@ -265,7 +265,7 @@ function Pages({ show, packet, preview }: { show: Show; packet: Packet; preview?
                   <thead><tr><th>Set</th><th>Cts</th>{meas && <th>Meas.</th>}<th>Side to side</th><th>Front to back</th>{job.single && <th>Notes</th>}{pictures && <th>Where</th>}</tr></thead>
                   <tbody>{c.rows.map((r) => (
                     <Fragment key={r.set}>
-                      <tr className={r.cue && !job.single ? 'has-cue' : undefined}><td>{r.set}</td><td>{r.counts}</td>{meas && <td className="meas">{r.measures}</td>}<td>{keep(r.side)}</td><td>{keep(r.front)}</td>{job.single && <td className="notes">{r.cue}</td>}{pictures && <td className="pic">{pictures.has(`${c.id}:${r.index}`) && <img src={pictures.get(`${c.id}:${r.index}`)} alt="" />}</td>}</tr>
+                      <tr className={r.cue && !job.single ? 'has-cue' : undefined}><td>{r.set}</td><td>{r.counts}</td>{meas && <td>{r.measures}</td>}<td>{keep(r.side)}</td><td>{keep(r.front)}</td>{job.single && <td className="notes">{r.cue}</td>}{pictures && <td className="pic">{pictures.has(`${c.id}:${r.index}`) && <img src={pictures.get(`${c.id}:${r.index}`)} alt="" />}</td>}</tr>
                       {r.cue && !job.single && <tr className="cue"><td></td><td colSpan={meas ? 4 : 3}>{r.cue}</td></tr>}
                     </Fragment>
                   ))}</tbody>

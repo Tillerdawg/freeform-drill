@@ -26,6 +26,7 @@ describe.each([['app/index.html', app], ['index.html (the front page)', front], 
       expect(ratio(P.text, P.green)).toBeGreaterThanOrEqual(4.5); // primary buttons
       expect(ratio(P['on-gold'], P['gold-fill'])).toBeGreaterThanOrEqual(4.5); // pressed toggles
       expect(ratio(P.gold, P['bg-deep'])).toBeGreaterThanOrEqual(3); // a pressed toggle's edge against the page
+      expect(ratio(P.muted, P.bg)).toBeGreaterThanOrEqual(3); // a dialog's edge against its card
     }
     const P = PALETTE; // the field: the same in both modes
     expect(ratio('#111111', P.gold)).toBeGreaterThanOrEqual(4.5); // pressed toggles, selected letters

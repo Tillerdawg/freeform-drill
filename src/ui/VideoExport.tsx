@@ -43,12 +43,13 @@ export function VideoDialog({ show, tempo, onClose }: { show: Show; tempo: numbe
   const [withMusic, setWithMusic] = useState(hasMusic);
   const [progress, setProgress] = useState<number | null>(null); // 0 to 1 while making it
   const [note, setNote] = useState('');
+  const [error, setError] = useState('');
   const [cancel, setCancel] = useState<(() => void) | null>(null);
   const dialog = useDialog(() => { if (progress === null) onClose(); });
   const range: [number, number] = [Math.min(from, to), Math.max(from, to)];
 
   const make = async () => {
-    setNote(''); setProgress(0);
+    setNote(''); setError(''); setProgress(0);
     let stop = false, output: { cancel: () => Promise<void> } | null = null;
     setCancel(() => () => { stop = true; void output?.cancel(); });
     try {
@@ -84,7 +85,7 @@ export function VideoDialog({ show, tempo, onClose }: { show: Show; tempo: numbe
       setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
       setNote(audio && !acodec ? "Saved. This browser can't encode audio, so the video has no music." : 'Saved. It went to your Downloads folder (or wherever your browser saves files).');
     } catch (e) {
-      if (!stop) setNote(e instanceof Error ? e.message : String(e));
+      if (!stop) setError(e instanceof Error ? e.message : String(e));
     } finally {
       setProgress(null); setCancel(null);
     }
@@ -92,7 +93,7 @@ export function VideoDialog({ show, tempo, onClose }: { show: Show; tempo: numbe
 
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Make a video" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 10 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 380, maxWidth: 'calc(100vw - 32px)', fontSize: 14 }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, width: 380, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', fontSize: 14 }}>
         <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>Make a video</h2>
         <p style={{ margin: '0 0 12px' }}>An MP4 of the whole field from the press box, with the show's title, the piece, the set, and the count in the corner. Good for the band's group chat, your staff, or the boosters.</p>
         {show.sets.length > 1 && (
@@ -120,6 +121,7 @@ export function VideoDialog({ show, tempo, onClose }: { show: Show; tempo: numbe
           </div>
         )}
         {note && <p role="status" style={{ margin: '0 0 12px' }}>{note}</p>}
+        {error && <p role="alert" style={{ margin: '0 0 12px', color: 'var(--danger)' }}>{error}</p>}
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           {progress !== null ? <button onClick={() => cancel?.()}>Cancel</button> : <button onClick={onClose}>Close</button>}
           <button className="primary" disabled={progress !== null || (show.sets.length > 1 && range[0] === range[1])} onClick={make}>Make the video</button>

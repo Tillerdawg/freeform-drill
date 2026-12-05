@@ -1518,7 +1518,8 @@ export function App() {
       {settingsOpen && <ShowSettingsDialog show={show} setShow={setShow} onClose={() => setSettingsOpen(false)} />}
       {video && <VideoDialog show={show} tempo={tempo} onClose={() => setVideo(false)} />}
       {printing && <PrintDialog show={show} selected={selected} onClose={() => setPrinting(false)} />}
-      <input ref={fileRef} type="file" accept=".freeform,.json,application/json,.3dj,.3dz,.dots" hidden
+      {/* iPad and iPhone grey out a file whose extension they don't know (.freeform, .dots, .3dz), so touch screens ask for any data file (no photo or camera choices); open() reads it or says why not */}
+      <input ref={fileRef} type="file" accept={coarse() ? 'application/octet-stream' : '.freeform,.json,application/json,.3dj,.3dz,.dots'} hidden
         onChange={(e) => { const f = e.target.files?.[0]; if (f) open(f); e.target.value = ''; }} />
     </div>
   );

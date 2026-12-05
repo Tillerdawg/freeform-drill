@@ -41,13 +41,13 @@ export function MusicSyncPreview({ show, map, scoreName, audioName, warning, dow
 
   return createPortal(
     <div ref={dialog} role="dialog" aria-modal="true" aria-label="Preview music sync" tabIndex={-1}
-      style={{ position: 'fixed', inset: 0, zIndex: 30, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', padding: 16 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: 'min(660px, 100%)', maxHeight: 'calc(100dvh - 32px)', padding: 16, boxSizing: 'border-box', background: 'var(--bg)', border: '1px solid var(--line-strong)', borderRadius: 10, boxShadow: 'var(--lift)', overflowWrap: 'anywhere' }}>
+      style={{ position: 'fixed', inset: 0, zIndex: 30, background: 'var(--backdrop)', display: 'grid', placeItems: 'center' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: 660, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100dvh - 32px)', padding: 20, boxSizing: 'border-box', background: 'var(--bg)', border: '1px solid var(--muted)', boxShadow: 'var(--lift)', overflowWrap: 'anywhere' }}>
         <h2 style={{ fontSize: 18, margin: 0 }}>Preview music sync</h2>
         <div style={{ overflowY: 'auto', fontSize: 13 }}>
           <p style={{ marginTop: 0 }}><strong>{scoreName}</strong> with {audioName}</p>
           <p>FreeFORM keeps your movement lengths, set numbers, counts, and measure labels. Choose any holds you want to add, then review where the counts land.</p>
-          {onLineUp && <p style={{ border: '1px solid var(--line)', borderRadius: 6, padding: '8px 10px' }}>{lined
+          {onLineUp && <p style={{ border: '1px solid var(--line)', borderRadius: 6, padding: '8px 12px' }}>{lined
             ? <>Lined up with the recording at {downbeats!.length} {downbeats!.length === 1 ? 'bar' : 'bars'} you tapped. Counts between them follow the score. </>
             : <>Was this recording made from the score (a MuseScore, Finale, or Sibelius export)? Then the counts already match. A band or studio recording keeps its own tempo: tap beat 1 of its bars so the counts follow it. </>}
             <button disabled={saving} onClick={onLineUp}>{lined ? 'Tap more bars…' : 'Line up the downbeats…'}</button></p>}
@@ -71,7 +71,7 @@ export function MusicSyncPreview({ show, map, scoreName, audioName, warning, dow
             ? `${flagged} ${flagged === 1 ? 'set to check' : 'sets to check'}. You can cancel to edit the drill first.`
             : 'All sets match.'}</p>
           {!!rows.length && <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-            {rows.map(({ set, issue, count }) => <li key={set.id} style={{ borderTop: '1px solid var(--line)', padding: '7px 0' }}>
+            {rows.map(({ set, issue, count }) => <li key={set.id} style={{ borderTop: '1px solid var(--line)', padding: '8px 0' }}>
               <strong>{added.has(set.id) ? 'Hold' : 'Set'} {set.name}</strong> · {set.counts} counts · {set.measures?.trim() ? `m. ${set.measures}` : 'No measures'} · arrives at count {count}
               <div style={{ color: issue || skipped.has(set.id) ? 'var(--warn)' : undefined }}>
                 {issue ?? (skipped.has(set.id) ? 'Measure range matched.' : 'Matched')}
@@ -80,7 +80,7 @@ export function MusicSyncPreview({ show, map, scoreName, audioName, warning, dow
             </li>)}
           </ul>}
         </div>
-        {error && <p role="alert" style={{ margin: 0, color: 'var(--warn)' }}>{error}</p>}
+        {error && <p role="alert" style={{ margin: 0, color: 'var(--danger)' }}>{error}</p>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
           <button onClick={onCancel} disabled={saving}>Cancel</button>
           <button className="primary" disabled={saving} onClick={() => onApply({ sets, taps })}>{saving ? 'Applying…' : 'Apply music sync'}</button>

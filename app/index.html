@@ -36,12 +36,13 @@
          sits at the right): the home-bar margin plus the timeline's 12 px padding. The performer view keeps its height. */
       @media (pointer: coarse) { body:not(.performer) #root { padding-top: max(env(safe-area-inset-top), calc(env(safe-area-inset-bottom) + 12px)); } }
       /* Buttons and fields: one calm style everywhere. Heights stay within the fixed rows (top bar 40, toolbar 44, timeline 30). */
-      button { font: inherit; font-size: 13px; line-height: 18px; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 6px;
+      button, a.button-link { font: inherit; font-size: 13px; line-height: 18px; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 6px;
         padding: 3px 10px; cursor: pointer; transition: background .12s, border-color .12s, box-shadow .12s; }
-      @media (hover: hover) { button:hover:not(:disabled):not([aria-pressed=true]):not([aria-checked=true]) { background: var(--line); border-color: var(--muted); } } /* a tapped button on a touch screen would keep its hover look. Not on a pressed toggle: it would lose its gold under dark text */
-      button:active:not(:disabled) { background: var(--surface); }
+      a.button-link { display: inline-flex; align-items: center; text-decoration: none; } /* a link that looks like the button beside it */
+      @media (hover: hover) { button:hover:not(:disabled):not([aria-pressed=true]):not([aria-checked=true]), a.button-link:hover { background: var(--line); border-color: var(--muted); } } /* a tapped button on a touch screen would keep its hover look. Not on a pressed toggle: it would lose its gold under dark text */
+      button:active:not(:disabled), a.button-link:active { background: var(--surface); }
       button:disabled { opacity: .45; cursor: default; }
-      button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+      button:focus-visible, a.button-link:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; } /* [tabindex=0]: a scrolling list, a prop, a step warning: the same gold ring, not the browser's own */
       button[aria-pressed=true], button[aria-checked=true] { background: var(--gold-fill); border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); color: var(--on-gold); font-weight: 600; } /* inset: a 2 px edge without resizing the button */
       button.icon { padding: 4px 7px; }
       /* At least 24 by 24 px for anything you click (WCAG 2.2, target size); touch screens get 44 below. */
@@ -89,8 +90,8 @@
       .editor-workspace.inspector-left { flex-direction: row-reverse; }
       .editor-inspector:not([hidden]) { display: flex; }
       .find-drill { position: fixed; inset: 0; background: var(--backdrop); display: grid; place-items: center; z-index: 10; }
-      .find-drill > section { width: min(420px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px; display: grid; gap: 10px;
-        background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--lift); }
+      .find-drill > section { width: min(420px, calc(100vw - 32px)); box-sizing: border-box; padding: 20px; display: grid; gap: 12px;
+        background: var(--bg); border: 1px solid var(--muted); box-shadow: var(--lift); }
       .find-drill .find-modes { display: flex; gap: 6px; }
       .find-modes > button { flex: 1; }
       .find-drill ul { list-style: none; margin: 0; padding: 0 3px; max-height: min(40dvh, 320px); overflow-y: auto; }
@@ -147,7 +148,7 @@
          focus), and taller fixed rows to hold them (top bar 56, toolbar 56, timeline row 48). The class "big" on <html> turns
          these on: always on a touch screen, and on a computer with Layout → Large buttons (src/ui/layout.ts). */
       ::placeholder { color: var(--hint); opacity: 1; } /* the browser's own grey was 3.5:1 on dark text boxes */
-      :where(.big) button, :where(.big) select, :where(.big) input:not([type=radio]):not([type=checkbox]):not([type=range]) { min-height: 44px; box-sizing: border-box; font-size: 15px; }
+      :where(.big) button, :where(.big) a.button-link, :where(.big) select, :where(.big) input:not([type=radio]):not([type=checkbox]):not([type=range]) { min-height: 44px; box-sizing: border-box; font-size: 15px; }
       :where(.big) button, :where(.big) input[type=color] { min-width: 44px; }
       :where(.big) summary { min-height: 44px; display: flex; align-items: center; gap: 6px; }
       /* A flex summary loses its triangle (it's only drawn for display: list-item): draw it, so it still looks openable. */
@@ -204,15 +205,18 @@
       .zoom-box button { display: inline-flex; align-items: center; gap: 4px; }
       .zoom-pct { min-width: 4.5ch; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
       .perform-shows { font: inherit; font-weight: 600; max-width: 100%; min-height: 44px; } /* the show picker: big enough to tap */
-      .perform-add { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: grid; gap: 8px; padding: 16px; font-size: 15px; background: var(--bg); border-bottom: 1px solid var(--line-strong); box-shadow: var(--raise); } /* over the field: opening it doesn't resize the field */
+      .perform-add { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: grid; gap: 8px; padding: 16px; font-size: 15px; background: var(--bg); border-bottom: 1px solid var(--muted); box-shadow: var(--raise); } /* over the field: opening it doesn't resize the field */
       .perform-add > button { justify-self: start; }
       .perform-title { flex: 1 1 80px; min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
       .who-button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; font-size: 17px; text-align: left; }
       .who-current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       /* The "who are you" sheet: whole screen on a phone, a centered panel on anything wider. */
+      .who-backdrop { position: fixed; inset: 0; z-index: 50; }
+      @media (min-width: 600px) and (min-height: 600px) { .perform[data-sideways] .who-sheet { top: 5%; height: 90%; } } /* the page is turned a quarter turn: size the card to the turned page, not the screen */
+      @media (min-width: 600px) and (min-height: 600px) { .who-backdrop { background: var(--backdrop); } }
       .who-sheet { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)); background: var(--bg); }
-      @media (min-width: 600px) and (min-height: 600px) { .who-sheet { inset: 5vh auto auto 50%; transform: translateX(-50%); width: min(440px, 92vw); height: 90vh; box-sizing: border-box;
-        border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--lift); } }
+      @media (min-width: 600px) and (min-height: 600px) { .who-sheet { inset: 5vh auto auto 50%; inset: 5dvh auto auto 50%; transform: translateX(-50%); width: min(440px, 92vw); height: 90vh; height: 90dvh; box-sizing: border-box;
+        border: 1px solid var(--muted); box-shadow: var(--lift); } } /* on a tablet or computer: a card like the editor's dialogs */
       .who-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 17px; }
       .who-sheet input[type=search] { width: 100%; box-sizing: border-box; min-height: 44px; margin: 6px 0 8px; font-size: 17px; }
       .who-list { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }

@@ -52,14 +52,14 @@ export function LineUpDialog({ blob, map, earlier, onDone }: { blob: Blob; map: 
   const x = map.measures[bar];
   return createPortal(
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="lineup-title" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 31, whiteSpace: 'normal' }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line-strong)', borderRadius: 10, padding: 20, width: 460, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)' }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, width: 460, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)' }}>
         <h2 id="lineup-title" style={{ margin: '0 0 6px', fontSize: 18 }}>Line up the recording with the score</h2>
-        <p style={{ margin: '0 0 10px', fontSize: 13 }}>
+        <p style={{ margin: '0 0 12px', fontSize: 13 }}>
           Press <strong>Space</strong> (or the button) on <strong>beat 1 of each bar</strong> as the recording plays. FreeFORM places every other count from the score.
           Tap the whole piece for the closest match, or just a stretch: you can come back for another one.
         </p>
         {!running && !taps.length && (
-          <label style={{ display: 'block', margin: '0 0 10px', fontSize: 13 }}>Start at bar{' '}
+          <label style={{ display: 'block', margin: '0 0 12px', fontSize: 13 }}>Start at bar{' '}
             <NumberField aria-label="Start at bar" min={1} max={bars.length} integer value={from + 1} style={{ width: 64 }} onValue={(n) => setFrom(Math.min(bars.length - 1, Math.max(0, n - 1)))} />
             {' '}<span style={{ opacity: 0.8 }}>of {bars.length}{earlier.length ? ` (${earlier.length} ${earlier.length === 1 ? 'bar' : 'bars'} tapped before)` : ''}</span>
           </label>
@@ -72,11 +72,12 @@ export function LineUpDialog({ blob, map, earlier, onDone }: { blob: Blob; map: 
           {!working && x && !done ? `${taps.length ? ' · ' : ''}next: ${x.beats}/${x.den}` : ''}
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {!running && <button className="primary" disabled={!!working} onClick={() => { setTaps([]); start(lead()); }}>{taps.length ? 'Start over' : `Start at ${barName(map, from)}`}</button>}
+          {!running && <button disabled={!!working} onClick={() => { setTaps([]); start(lead()); }}>{taps.length ? 'Start over' : `Start at ${barName(map, from)}`}</button>}
           {running && <button onClick={() => { audio.pause(); setRunning(false); }}>Pause</button>}
           {!running && taps.length > 0 && !done && <button disabled={!!working} onClick={() => start(taps[taps.length - 1] - 2)} title="Back up 2 seconds before your last tap and keep going">Resume</button>}
           <button disabled={!taps.length || !!working} onClick={() => setTaps((t) => t.slice(0, -1))}>Undo last tap</button>
-          <span style={{ marginLeft: 'auto' }} />
+        </div>
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 12 }}>
           <button disabled={!!working} onClick={cancel}>Cancel</button>
           <button className="primary" disabled={!taps.length || !!working} onClick={finish}>Done</button>
         </div>
