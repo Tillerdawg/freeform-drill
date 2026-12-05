@@ -205,15 +205,18 @@
       .zoom-box button { display: inline-flex; align-items: center; gap: 4px; }
       .zoom-pct { min-width: 4.5ch; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
       .perform-shows { font: inherit; font-weight: 600; max-width: 100%; min-height: 44px; } /* the show picker: big enough to tap */
-      .perform-add { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: grid; gap: 8px; padding: 16px; font-size: 15px; background: var(--bg); border-bottom: 1px solid var(--line-strong); box-shadow: var(--raise); } /* over the field: opening it doesn't resize the field */
+      .perform-add { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: grid; gap: 8px; padding: 16px; font-size: 15px; background: var(--bg); border-bottom: 1px solid var(--muted); box-shadow: var(--raise); } /* over the field: opening it doesn't resize the field */
       .perform-add > button { justify-self: start; }
       .perform-title { flex: 1 1 80px; min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
       .who-button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; font-size: 17px; text-align: left; }
       .who-current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       /* The "who are you" sheet: whole screen on a phone, a centered panel on anything wider. */
+      .who-backdrop { position: fixed; inset: 0; z-index: 50; }
+      @media (min-width: 600px) and (min-height: 600px) { .perform[data-sideways] .who-sheet { top: 5%; height: 90%; } } /* the page is turned a quarter turn: size the card to the turned page, not the screen */
+      @media (min-width: 600px) and (min-height: 600px) { .who-backdrop { background: var(--backdrop); } }
       .who-sheet { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)); background: var(--bg); }
-      @media (min-width: 600px) and (min-height: 600px) { .who-sheet { inset: 5vh auto auto 50%; transform: translateX(-50%); width: min(440px, 92vw); height: 90vh; box-sizing: border-box;
-        border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--lift); } }
+      @media (min-width: 600px) and (min-height: 600px) { .who-sheet { inset: 5vh auto auto 50%; inset: 5dvh auto auto 50%; transform: translateX(-50%); width: min(440px, 92vw); height: 90vh; height: 90dvh; box-sizing: border-box;
+        border: 1px solid var(--muted); box-shadow: var(--lift); } } /* on a tablet or computer: a card like the editor's dialogs */
       .who-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 17px; }
       .who-sheet input[type=search] { width: 100%; box-sizing: border-box; min-height: 44px; margin: 6px 0 8px; font-size: 17px; }
       .who-list { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }

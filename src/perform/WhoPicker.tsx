@@ -35,21 +35,23 @@ export function WhoPicker({ show, value, staff, onPick }: { show: Show; value: s
         <span className="who-current">{current}</span><span aria-hidden="true">▾</span>
       </button>
       {open && (
-        <div ref={dialog} tabIndex={-1} className="who-sheet" role="dialog" aria-modal="true" aria-label={tr('Who are you?')}>
-          <div className="who-head"><strong>{tr('Who are you?')}</strong><button onClick={close}>{tr('Cancel')}</button></div>
-          <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} aria-label={tr('Search by name or dot')}
-            placeholder={tr('Type your name or dot (P4)')} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} enterKeyHint="go"
-            onKeyDown={(e) => { if (e.key === 'Enter' && q.trim() && first) pick(first); }} />
-          <div className="who-list">
-            {staffShown && <button aria-pressed={value === staff} onClick={() => pick(staff)}>{STAFF_NAME}</button>}
-            {groups.map(({ sec, ps }) => (
-              <section key={sec.id} aria-label={sec.name}>
-                <h3>{sec.name}</h3>
-                {ps.map((p) => <button key={p.id} aria-pressed={value === p.id} onClick={() => pick(p.id)}>{shown(p)}</button>)}
-              </section>
-            ))}
-            {!staffShown && !groups.length && <p>{tr('No one matches “{q}”. Try your last name or your dot (like P4).', { q: q.trim() })}</p>}
-            <p className="who-lang"><span lang="en">Language</span> · <span lang="es">Idioma</span> <LanguageButton /></p>
+        <div className="who-backdrop">{/* dims and blocks the page behind on a tablet or computer, like the editor's dialogs */}
+          <div ref={dialog} tabIndex={-1} className="who-sheet" role="dialog" aria-modal="true" aria-label={tr('Who are you?')}>
+            <div className="who-head"><strong>{tr('Who are you?')}</strong><button onClick={close}>{tr('Cancel')}</button></div>
+            <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} aria-label={tr('Search by name or dot')}
+              placeholder={tr('Type your name or dot (P4)')} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} enterKeyHint="go"
+              onKeyDown={(e) => { if (e.key === 'Enter' && q.trim() && first) pick(first); }} />
+            <div className="who-list">
+              {staffShown && <button aria-pressed={value === staff} onClick={() => pick(staff)}>{STAFF_NAME}</button>}
+              {groups.map(({ sec, ps }) => (
+                <section key={sec.id} aria-label={sec.name}>
+                  <h3>{sec.name}</h3>
+                  {ps.map((p) => <button key={p.id} aria-pressed={value === p.id} onClick={() => pick(p.id)}>{shown(p)}</button>)}
+                </section>
+              ))}
+              {!staffShown && !groups.length && <p>{tr('No one matches “{q}”. Try your last name or your dot (like P4).', { q: q.trim() })}</p>}
+              <p className="who-lang"><span lang="en">Language</span> · <span lang="es">Idioma</span> <LanguageButton /></p>
+            </div>
           </div>
         </div>
       )}
