@@ -43,6 +43,14 @@ export function validMusic(x: unknown): x is Music {
     && m.taps.every((s, i) => Number.isFinite(s) && s >= 0 && (i === 0 || s > m.taps[i - 1]));
 }
 
+/**
+ * "120 of 403 counts placed". Taps can run past the show's last count (a Pyware sync tapped on to the end of the music,
+ * or tapping on in Tap the counts): those are kept for sets added later, and counted apart, never as "408 of 403".
+ */
+export function countsPlaced(taps: number, points: number, verb: 'placed' | 'tapped'): string {
+  return taps > points ? `All ${points} counts ${verb}, and ${taps - points} past the last set` : `${taps} of ${points} counts ${verb}`;
+}
+
 /** Enough taps to drive playback. */
 export const synced = (m?: Music): m is Music => !!m && m.taps.length >= 2;
 

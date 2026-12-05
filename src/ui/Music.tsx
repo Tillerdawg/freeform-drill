@@ -3,7 +3,7 @@ import { IconEighth } from './icons';
 import { createPortal } from 'react-dom';
 import { secondsAt, type Midi } from '../engine/midi';
 import { parseScore } from '../engine/musicxml';
-import { synced } from '../engine/music';
+import { countsPlaced, synced } from '../engine/music';
 import { newId, showLength, tooBigForBackup, type Show } from '../engine/show';
 import type { RehearsalSource } from '../engine/scoreMidi';
 import { deleteAudio, getAudio, putAudio } from './audioStore';
@@ -153,7 +153,7 @@ export function MusicMenu({ show, setShow, audio, onAudio, useMusic, setUseMusic
         {(close) => <>
           {!m && <p style={{ margin: 0, fontSize: 12, maxWidth: 320 }}>Add a MuseScore (.mscz), MusicXML, or MIDI score to make a rehearsal track. If you have a recording made from the score, add both in either order to sync the counts. To use a recording on its own, tap the counts.</p>}
           {m && <p style={{ margin: 0, fontSize: 12 }}><strong>{m.name}</strong><br />
-            {m.taps.length ? `${m.taps.length} of ${total + 1} counts placed${m.taps.length < total + 1 ? '; later counts keep the last pace' : ''}.` : 'No counts yet: add the score, or tap them.'}</p>}
+            {m.taps.length ? `${countsPlaced(m.taps.length, total + 1, 'placed')}${m.taps.length < total + 1 ? '; later counts keep the last pace' : ''}.` : 'No counts yet: add the score, or tap them.'}</p>}
           {m && !audio && <p role="alert" style={{ margin: 0, fontSize: 12, color: 'var(--warn)' }}>{rehearsal ? "The rehearsal track isn't in this browser. Add the score again and make the track to hear it." : `The recording isn't in this browser. Add ${m.name} again to hear it.`}</p>}
           <button disabled={!!working} onClick={() => scoreFile.current?.click()} title="MuseScore (.mscz), MusicXML (exported from Finale, Sibelius, or Dorico), .mxl, or MIDI. Each set's counts are placed in the measures typed for it.">
             {done(!!score)}{score ? `Score: ${score.name}` : m?.taps.length ? 'Add the score again…' : 'Add the score…'}</button>
@@ -237,7 +237,7 @@ function TapDialog({ audio, total, kept, onDone }: { audio: HTMLAudioElement; to
           {running ? (taps.length ? `Count ${tapped - 1}` : `Tap on count ${from}`) : 'Press Start'}
         </button>
         <p style={{ margin: '8px 0', fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
-          {n} of {total + 1} counts tapped{tapped > 1 ? ` · last count ${(all[tapped - 1] - all[tapped - 2]).toFixed(2)} s (${Math.round(60 / (all[tapped - 1] - all[tapped - 2]))} bpm)` : ''}
+          {countsPlaced(n, total + 1, 'tapped')}{tapped > 1 ? ` · last count ${(all[tapped - 1] - all[tapped - 2]).toFixed(2)} s (${Math.round(60 / (all[tapped - 1] - all[tapped - 2]))} bpm)` : ''}
           {keepAfter ? ` · counts ${tapped}–${n - 1} keep their earlier taps` : from > 0 && taps.length ? ` · earlier taps after count ${tapped - 1} are replaced` : ''}
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
