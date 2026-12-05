@@ -1,4 +1,5 @@
 import { clearStartingSections, hasOwnStartingSections, saveStartingSections } from './startingSections';
+import { askConfirm } from './ConfirmDialog';
 import { big } from './layout';
 import { PREVIEW } from '../perform/Perform';
 import { Fragment, useEffect, useRef, useState } from 'react';
@@ -238,11 +239,10 @@ export function Sidebar(p: Props) {
           </section>
           {/* Kept apart, at the bottom: not where an everyday button would be. */}
           {onSet >= 0 && show.sets.length > 1 && <div style={{ ...row, marginTop: 'auto', padding: '10px 0', borderTop: '1px solid var(--line)' }}>
-            <button className="danger" onClick={() => {
-              const name = show.sets[onSet].name;
-              if (!window.confirm(`Delete set ${name}? Performers will move straight from the set before it to the set after it.`)) return;
-              const starts = setStarts(show);
-              setShow((s) => removeSet(s, onSet)); p.setT(starts[Math.max(0, onSet - 1)]);
+            <button className="danger" onClick={async () => {
+              const name = show.sets[onSet].name, at = onSet, starts = setStarts(show);
+              if (!await askConfirm({ title: `Delete set ${name}?`, text: 'Performers will move straight from the set before it to the set after it. Undo brings it back.', ok: `Delete set ${name}`, danger: true })) return;
+              setShow((s) => removeSet(s, at)); p.setT(starts[Math.max(0, at - 1)]);
             }} title={`Delete set ${show.sets[onSet].name} (Undo brings it back)`}>Delete set {show.sets[onSet].name}…</button>
           </div>}
         </>}

@@ -266,6 +266,37 @@ await journey('A new writer gets from the opening dots to the next set and Shape
   await tip.waitFor({ state: 'hidden' });
 });
 
+await journey("Delete asks in FreeFORM's own dialog: Escape and Cancel keep everyone, the red button deletes, Undo brings them back", async (ctx) => {
+  const show = { ...draft, id: 'journey-delete', props: [],
+    performers: [{ id: 'p1', section: 's1', number: 1 }, { id: 'p2', section: 's1', number: 2 }],
+    sets: [{ ...draft.sets[0], props: {}, pos: { p1: { x: -4, y: 30 }, p2: { x: 4, y: 30 } } }],
+  };
+  const page = await editorWith(ctx, show);
+  let browserBox = false;
+  page.on('dialog', (d) => { browserBox = true; void d.dismiss(); });
+  const ask = page.getByRole('alertdialog', { name: 'Delete 2 performers?' });
+  const toolbarDelete = page.getByRole('toolbar', { name: 'Drill tools' }).getByRole('button', { name: /^Delete/ });
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Delete');
+  await ask.waitFor();
+  check(await ask.getByRole('button', { name: 'Cancel' }).evaluate((b) => b === document.activeElement), 'focus did not start on Cancel');
+  await page.keyboard.press('Escape');
+  await ask.waitFor({ state: 'hidden' });
+  check(await toolbarDelete.isEnabled(), 'Escape deleted or dropped the selection');
+  await toolbarDelete.click();
+  await ask.getByRole('button', { name: 'Cancel' }).click();
+  await ask.waitFor({ state: 'hidden' });
+  check(await toolbarDelete.isEnabled(), 'Cancel deleted or dropped the selection');
+  await toolbarDelete.click();
+  await ask.getByRole('button', { name: 'Delete 2', exact: true }).click();
+  await ask.waitFor({ state: 'hidden' });
+  check(await toolbarDelete.isDisabled(), 'the red button did not delete');
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await page.keyboard.press('Control+a');
+  check(await toolbarDelete.getAttribute('aria-label') === 'Delete the 2 selected performers from the whole show', 'Undo did not bring both back');
+  check(!browserBox, "the browser's own confirm box opened");
+});
+
 await journey('On a phone, playback stays in reach with long notes and Watch returns to the set card', async (ctx0) => {
   await ctx0.close();
   const ctx = await browser.newContext({ ...devices['iPhone 13'] });

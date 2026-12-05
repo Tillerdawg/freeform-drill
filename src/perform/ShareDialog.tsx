@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { askConfirm } from '../ui/ConfirmDialog';
 import { encodeShow, fetchHosted, hostedLink, linkHash, lockAudio, lockShow, newKey, parseHosted, SHARE_PREFIX } from '../engine/share';
 import { qrSvg } from '../engine/qr';
 import { QrExport } from './QrExport';
@@ -96,16 +97,18 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
   };
   // Moving to another device: the recovery code carries the link and the edit token (Full backup carries them too).
   const [code, setCode] = useState('');
-  const takeCode = () => {
+  const takeCode = async () => {
     const p = readPublishingCode(code);
     if (!p) { setBusy("✗ That isn't a FreeFORM recovery code. Copy the whole code from the other device."); return; }
-    if (p.show?.id && p.show.id !== show.id && !confirm(`This code is for "${p.show.title || 'another show'}", and the show open here is "${show.title}". Publishing here would replace that show on phones with this one. Use it anyway?`)) return;
+    if (p.show?.id && p.show.id !== show.id && !await askConfirm({ title: 'Use a code for another show?', ok: 'Use it anyway', danger: true,
+      text: `This code is for "${p.show.title || 'another show'}", and the show open here is "${show.title}". Publishing here would replace that show on phones with this one.` })) return;
     setPublishing(sid, p); setCloud(p.cloud ?? null); setField(p.link); setMadeKey(null); saveKey(null); setCode('');
     setBusy(p.cloud ? 'Done: this browser can now update that link. Click Publish update after your edits.' : 'Done: this browser has the link. To update it, publish the file where it was hosted before.');
   };
   const codeMessage = onService && cloud && hosted ? publishingMessage(getPublishing(sid, show.title) ?? { link: hosted, cloud }, show.title) : '';
   const stopSharing = async () => {
-    if (!cloud || !confirm('Take this show off FreeFORM’s service? The link stops working. Phones that already have the show keep the copy they have, but get no more updates.')) return;
+    if (!cloud || !await askConfirm({ title: 'Take this show off FreeFORM’s service?', ok: 'Take it offline', danger: true,
+      text: 'The link stops working. Phones that already have the show keep the copy they have, but get no more updates.' })) return;
     setBusy('Taking it offline…');
     try {
       await unpublishCloud(cloud);
