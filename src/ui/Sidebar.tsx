@@ -208,7 +208,7 @@ export function Sidebar(p: Props) {
           {mid ? `Moving into set ${set.name}, count ${Math.floor(locate(show, p.t).count)} of ${set.counts}` : `Set ${set.name}`}
           {!mid && <span style={{ fontWeight: 400 }}>{cur ? `, ${set.counts} counts` : ''}{set.measures ? `, m. ${set.measures}` : ''}</span>}
         </button>
-        <span title={sel} style={{ ...one1, color: selected.size || mark || prop ? 'var(--text)' : 'var(--hint)' }}>{sel}</span>
+        <span title={selectionLine(show, selected, mark, prop?.name, Infinity)} style={{ ...one1, color: selected.size || mark || prop ? 'var(--text)' : 'var(--hint)' }}>{sel}</span>
       </div>
       <div role="tablist" aria-label="Inspector" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', borderBottom: '1px solid var(--line)' }}>
         {TABS.map(([id, name, Icon]) => {

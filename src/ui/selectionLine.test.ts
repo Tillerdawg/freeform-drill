@@ -14,19 +14,24 @@ test('nothing, one performer, a prop, and markup', () => {
   expect(selectionLine(show, new Set(), { id: 'm', kind: 'ink', pts: [] })).toBe('Drawing');
 });
 
-test('several performers: the count, then their sections in order, at most three named', () => {
-  const [a, b] = show.sections;
-  const two = new Set(show.performers.filter((p) => p.section === a.id || p.section === b.id).map((p) => p.id));
-  expect(selectionLine(show, two)).toBe(`${two.size} selected: ${a.name} and ${b.name}`);
-  const all = ids(show.performers.length);
-  const n = show.sections.filter((s) => show.performers.some((p) => p.section === s.id)).length;
-  expect(selectionLine(show, all, undefined, undefined, 200)).toBe(`${all.size} selected: ${show.sections.slice(0, 3).map((s) => s.name).join(', ')}, and ${n - 3} more`);
+const of = (sec: number, nums?: number[]) => show.performers.filter((p) => p.section === show.sections[sec].id && (!nums || nums.includes(p.number)));
+const set = (...groups: { id: string }[][]) => new Set(groups.flat().map((p) => p.id));
+
+test('several performers: the count, then rank codes, runs in a row shrunk to a range', () => {
+  const [a, b] = show.sections, fa = of(0), fb = of(1);
+  expect(fa.map((p) => p.number)).toEqual([1, 2, 3, 4]); // the sample's four flutes
+  expect(selectionLine(show, set(fa))).toBe(`4 selected: ${a.letter}1–4`);
+  expect(selectionLine(show, set(of(0, [1, 3, 4])))).toBe(`3 selected: ${a.letter}1, ${a.letter}3–4`); // a gap splits the run
+  expect(selectionLine(show, set(fa, fb))).toBe(`${fa.length + fb.length} selected: ${a.letter}1–4, ${b.letter}1–${fb.length}`);
 });
 
-test('a long list names fewer sections so the line fits, and always ends "and N more"', () => {
-  const all = ids(show.performers.length);
+test('a long list shows as many codes as fit, then how many performers are left', () => {
+  const all = new Set(show.performers.map((p) => p.id)), f = show.sections[0].letter;
   const line = selectionLine(show, all);
   expect(line.length).toBeLessThanOrEqual(SELECTION_CHARS);
-  expect(line).toMatch(/^\d+ selected: .+ and \d+ more$/);
-  expect(selectionLine(show, all, undefined, undefined, 1)).toMatch(new RegExp(`^${all.size} selected: ${show.sections[0].name} and \\d+ more$`)); // never fewer than one name
+  expect(line).toMatch(/^47 selected: .+, and \d+ more$/);
+  expect(selectionLine(show, all, undefined, undefined, 1)).toBe(`47 selected: ${f}1–4 and 43 more`); // never fewer than one code
+  const whole = selectionLine(show, all, undefined, undefined, Infinity); // the tooltip: everyone
+  expect(whole).not.toMatch(/more$/);
+  expect(whole.split(': ')[1].split(', ').length).toBe(13);
 });
