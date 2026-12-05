@@ -169,6 +169,7 @@
       /* The timeline and sidebar buttons, when their panel is showing: exactly like the green buttons (button.primary: About, Support, Feedback), not gold (Jason), so gold means picked or current. */
       .tb-pinned button[aria-pressed=true] { background: var(--green); border-color: var(--green-line); box-shadow: none; color: var(--text); font-weight: inherit; }
       @media (hover: hover) { .tb-pinned button[aria-pressed=true]:hover { background: var(--line); border-color: var(--muted); } } /* the green buttons' hover, too */
+      @media (pointer: coarse) { .ask button, .ask input { min-height: 44px; } } /* FreeFORM's own questions (ConfirmDialog): big enough to tap */
       .tb-end { margin-left: auto; padding: 0 10px 0 8px; } /* Delete: at the end of the tools, away from Select and Add */
       .toolbar:not(.toolbar-compact) .tb-pinned { margin-left: 0; }
       @media (max-width: 1500px) { .toolbar:not(.toolbar-compact) .tb-word { display: none; } } /* Path, Labels, Markup, and Move shrink to their icons (the tooltips and names say the rest), so every tool fits */

@@ -45,7 +45,9 @@ export const ES: Record<string, string> = {
   'Show': 'Show',
   '＋ Add a show…': '＋ Agregar un show…',
   'Remove this show…': 'Quitar este show…',
-  'Remove "{title}" from this phone? You can open its link again later.': '¿Quitar "{title}" de este teléfono? Puedes abrir su enlace otra vez después.',
+  'Remove "{title}" from this phone?': '¿Quitar "{title}" de este teléfono?',
+  'You can open its link again later.': 'Puedes abrir su enlace otra vez después.',
+  'Remove': 'Quitar',
   'Add a show': 'Agregar un show',
   "Open another show's link, or paste it or scan its QR code here. It's added to this phone's list.":
     'Abre el enlace de otro show, o pégalo o escanea su código QR aquí. Se agrega a la lista de este teléfono.',

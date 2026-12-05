@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react';
+import { askConfirm, ConfirmHost } from './ui/ConfirmDialog';
 import { createRoot } from 'react-dom/client';
 import './ui/palette'; // light or dark before either view loads, so the page doesn't flash
 import { AUTOSAVE, AUTOSAVE_ID } from './ui/showStore';
@@ -19,8 +20,8 @@ class Crash extends Component<{ children: ReactNode }, { error?: Error }> {
       a.download = 'recovered.freeform';
       a.click();
     };
-    const reset = () => {
-      if (!confirm('Clear the autosaved show and start fresh? Download it first if you want to keep it.')) return;
+    const reset = async () => {
+      if (!await askConfirm({ title: 'Clear the autosaved show and start fresh?', text: 'Download it first if you want to keep it.', ok: 'Clear and start fresh', danger: true })) return;
       try { localStorage.removeItem(AUTOSAVE); localStorage.removeItem(AUTOSAVE_ID); } catch { /* nothing to clear */ } // the show stays in the library (My shows)
       location.reload();
     };
@@ -43,6 +44,7 @@ class Crash extends Component<{ children: ReactNode }, { error?: Error }> {
           <button onClick={() => location.reload()}>Reload</button>
           {saved && <button onClick={download}>Download autosaved show</button>}
           <button onClick={reset}>Reset to a new show</button>
+          <ConfirmHost />
         </div>
       </div>
     );

@@ -28,6 +28,7 @@ import { addVersion, filesUsed, forgetShow, keepPublished, keepShow, listShows, 
 import { ShowsDialog, type ShowActions } from './ui/Shows';
 import { peaks } from './engine/music';
 import { confirmDelete, Menu, ShapePanel, SHAPES, Toolbar } from './ui/Toolbar';
+import { ConfirmHost } from './ui/ConfirmDialog';
 import { importPyware } from './engine/pyware';
 import { parseDots } from './engine/openmarch';
 import { importSummary, type ImportSummary } from './engine/importSummary';
@@ -823,8 +824,8 @@ export function App() {
       else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedMark && onSet >= 0) {
         setShow((s) => setMarks(s, onSet, (ms) => ms.filter((m) => m.id !== selectedMark))); setSelectedMark(null);
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected.size) {
-        if (!confirmDelete(show, [...selected])) return;
-        setShow((s) => removePerformers(s, selected)); setSelected(new Set());
+        const ids = [...selected];
+        void confirmDelete(show, ids).then((yes) => { if (yes) { setShow((s) => removePerformers(s, new Set(ids))); setSelected(new Set()); } });
       } else if (e.key === 'Escape') { if (tool !== 'select') setTool('select'); /* any other tool (Add, Text, Arrow, Draw, turns): back to Select */ else if (shapeEdit) setShapeEdit(null); else { setSelected(new Set()); setSelectedMark(null); setSelectedProp(null); } }
       else if (e.key === 'v' || e.key === 'V') setTool('select');
       else if (e.key === 'a' || e.key === 'A') setTool('add');
@@ -1511,6 +1512,7 @@ export function App() {
         importFile: () => fileRef.current?.click(), fromLink: () => setLibrary('link'), feedback: () => setFeedback(true),
       }} />}
       {feedback && <FeedbackDialog onClose={() => setFeedback(false)} />}
+      <ConfirmHost />
       {counting && <SectionCountsDialog show={show} setShow={setShow} onPlaced={(ids) => { setSelected(new Set(ids)); setTool('select'); }} onClose={() => setCounting(false)} />}
       {settingsOpen && <ShowSettingsDialog show={show} setShow={setShow} onClose={() => setSettingsOpen(false)} />}
       {video && <VideoDialog show={show} tempo={tempo} onClose={() => setVideo(false)} />}

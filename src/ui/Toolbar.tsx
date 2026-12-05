@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { askConfirm } from './ConfirmDialog';
 import { IconAddPerformer, IconArc, IconArrow, IconBezier, IconBlock, IconCircle, IconCurve, IconDraw, IconLabels, IconLetters, IconLine, IconMirror, IconMove, IconPath, IconPolygon,
   IconRedo, IconRotate, IconSelect, IconShape, IconSidebar, IconSidebarLeft, IconSnap, IconSpiral, IconStar, IconText, IconTimeline, IconTimelineTop, IconTrash, IconUndo } from './icons';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -245,11 +246,15 @@ export function Toolbar(p: ToolbarProps) {
   );
 }
 
-/** "Are you sure?" before deleting performers (they leave every set). */
-export function confirmDelete(show: Show, ids: string[]): boolean {
+/** "Are you sure?" before deleting performers (they leave every set), in FreeFORM's own dialog. */
+export function confirmDelete(show: Show, ids: string[]): Promise<boolean> {
   const one = ids.length === 1 ? show.performers.find((x) => x.id === ids[0]) : undefined;
-  const who = one ? `${label(show, one)}${one.name ? ` (${one.name})` : ''}` : `these ${ids.length} performers`;
-  return confirm(`Are you sure you want to delete ${who}? ${one ? 'This performer is' : 'They are'} removed from every set. (Undo brings ${one ? 'it' : 'them'} back.)`);
+  const code = one ? label(show, one) : '';
+  return askConfirm({
+    title: one ? `Delete ${code}${one.name ? ` (${one.name})` : ''}?` : `Delete ${ids.length} performers?`,
+    text: `${one ? 'This performer is' : 'They are'} removed from every set. Undo brings ${one ? 'them' : 'them all'} back.`,
+    ok: one ? `Delete ${code}` : `Delete ${ids.length}`, danger: true,
+  });
 }
 
 /** A toolbar button that opens a small panel below it. Closes on a click elsewhere or Esc. */
@@ -595,7 +600,7 @@ function DeleteButton(p: ToolbarProps) {
   if (ids.length) {
     what = `the ${ids.length === 1 ? 'selected performer' : `${ids.length} selected performers`} from the whole show`;
     short = ids.length === 1 ? label(show, show.performers.find((x) => x.id === ids[0])!) : String(ids.length); // "Delete N3", "Delete 18": the tooltip says the rest
-    run = () => { if (!confirmDelete(show, ids)) return; setShow((s) => removePerformers(s, selected)); p.setSelected(new Set()); };
+    run = () => void confirmDelete(show, ids).then((yes) => { if (yes) { setShow((s) => removePerformers(s, new Set(ids))); p.setSelected(new Set()); } });
   } else if (p.selectedProp) {
     const name = show.props?.find((x) => x.id === p.selectedProp)?.name ?? 'prop';
     what = `the prop "${name}"`;

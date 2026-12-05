@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { askConfirm, askText } from './ConfirmDialog';
 import { normalizeFtl, parseShow, type Show } from '../engine/show';
 import { DAILY_DAYS, RECENT, VERSION_EVERY } from '../engine/versions';
 import { useDialog } from './useDialog';
@@ -86,10 +87,11 @@ export function ShowsDialog({ show, act, onClose, linkFirst = false, versionsFir
                   {backupDue(x.performers, readTime(unexportedKey(x.id))) && <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--warn)' }}>Backup due</div>}
                 </div>
                 <button disabled={open} onClick={doing(() => act.open(x.id))}>Open</button>
-                <button onClick={doing(async () => { const t = prompt('New name for the show', x.title); if (t?.trim()) await act.rename(x.id, t.trim()); })}>Rename…</button>
+                <button onClick={doing(async () => { const t = await askText({ title: 'Rename the show', label: 'New name', value: x.title, ok: 'Rename' }); if (t) await act.rename(x.id, t); })}>Rename…</button>
                 <button onClick={doing(() => act.duplicate(x.id))} title="Make a copy of this show (with its recording and picture) to try something new">Duplicate</button>
                 <button className="danger" onClick={doing(async () => {
-                  if (confirm(`Delete "${x.title || 'Untitled show'}" from this browser? Its earlier versions, recording, and tracing picture go too, and this can't be undone. Save it to a file first if you might want it again.`)) await act.remove(x.id);
+                  if (await askConfirm({ title: `Delete "${x.title || 'Untitled show'}" from this browser?`, ok: 'Delete show', danger: true,
+                    text: "Its earlier versions, recording, and tracing picture go too, and this can't be undone. Save it to a file first if you might want it again." })) await act.remove(x.id);
                 })}>Delete</button>
               </div>
             );

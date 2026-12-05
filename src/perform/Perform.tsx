@@ -1,4 +1,5 @@
 import { FIELD, PALETTE, useTheme } from '../ui/palette';
+import { askConfirm, ConfirmHost } from '../ui/ConfirmDialog';
 import { DEFAULT_TEMPO, openingTempo, tempoMap } from '../engine/tempo';
 import { ThemeButton } from '../ui/ThemeButton';
 // Performer / staff view: read-only playback of a shared show, centered on "my" dot. Built for phones: upright, a performer
@@ -566,7 +567,7 @@ export function Perform() {
               <select aria-label={tr('Show')} className="perform-shows" value={lib.current} onChange={(e) => {
                 const v = e.target.value;
                 if (v === 'add') setAdding(true);
-                else if (v === 'remove') { if (confirm(tr('Remove "{title}" from this phone? You can open its link again later.', { title: show.title }))) remove(lib.current); }
+                else if (v === 'remove') { const at = lib.current; void askConfirm({ title: tr('Remove "{title}" from this phone?', { title: show.title }), text: tr('You can open its link again later.'), ok: tr('Remove'), cancel: tr('Cancel'), danger: true }).then((yes) => { if (yes) remove(at); }); }
                 else switchTo(Number(v));
               }}>
                 {lib.shows.map((x, i) => <option key={i} value={i}>{x.show.title}</option>)}
@@ -579,6 +580,7 @@ export function Perform() {
           {pane === 'field' && <button className="perform-view" aria-label={state!.facingFront ? tr('Field view: my view, facing the front. Tap for the director view.') : tr('Field view: the director view, from the press box. Tap for my view.')} onClick={() => update({ facingFront: !state!.facingFront })}>{state!.facingFront ? tr('My view') : tr('Director view')}</button>}
           <ThemeButton />
         </div>
+        <ConfirmHost />
         {adding && <div className="perform-add" role="dialog" aria-label={tr('Add a show')}><span>{tr("Open another show's link, or paste it or scan its QR code here. It's added to this phone's list.")}</span><PasteLink /><button onClick={() => setAdding(false)}>{tr('Cancel')}</button></div>}
         <div className="perform-who">
           <WhoPicker show={show} value={state!.me} staff={STAFF} onPick={(v) => { update({ me: v }); setZoom(1); setCenter({ x: 0, y: 42 }); }} />
