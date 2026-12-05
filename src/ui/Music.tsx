@@ -218,7 +218,7 @@ function TapDialog({ audio, total, kept, onDone }: { audio: HTMLAudioElement; to
   const n = all.length;
   return createPortal( // above the field: the Music menu sits inside the timeline's own layer, which would hide it
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Tap the counts" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 30, whiteSpace: 'normal' }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 440, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)' }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, width: 440, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)' }}>
         <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>Tap the counts</h2>
         <p style={{ margin: '0 0 12px', fontSize: 13, opacity: 0.85 }}>
           Press <strong>Space</strong> (or the button) on every count, starting with count {from}{from ? '' : ', where set 1 stands'}. Keep tapping as long as you

@@ -16,7 +16,7 @@ export function ShowSettingsDialog({ show, setShow, onClose }: { show: Show; set
   const hashDialog = useDialog(() => setPendingHash(null), !!pendingHash);
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Show settings" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 30 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 460, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', display: 'grid', gap: 12, fontSize: 14 }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, width: 460, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', display: 'grid', gap: 12, fontSize: 14 }}>
         <h2 style={{ margin: 0, fontSize: 18 }}>Show settings</h2>
       <div style={{ ...row, marginTop: 0 }}>
         <input aria-label="Show title" value={show.title} onChange={(e) => setShow((s) => ({ ...s, title: e.target.value }))} style={{ flex: 1 }} />
@@ -42,8 +42,8 @@ export function ShowSettingsDialog({ show, setShow, onClose }: { show: Show; set
         <p role="status" style={{ color: 'var(--warn)', fontSize: 12, margin: 0 }}>Some performers are off the floor in some sets. They kept their spots in steps from the center and the front.</p>
       )}
       {pendingHash && (
-        <div ref={hashDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Change hash marks" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 31 }}>
-          <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 420, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)' }}>
+        <div ref={hashDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Change hash marks" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 10 }}>
+          <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, width: 420, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)' }}>
             <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>Change to {PRESETS.find(([k]) => k === pendingHash)![1]} hashes</h2>
             <p style={{ margin: '0 0 12px' }}>What should happen to the drill?</p>
             <div style={{ display: 'grid', gap: 8 }}>

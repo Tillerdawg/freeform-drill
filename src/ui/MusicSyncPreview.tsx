@@ -42,7 +42,7 @@ export function MusicSyncPreview({ show, map, scoreName, audioName, warning, dow
   return createPortal(
     <div ref={dialog} role="dialog" aria-modal="true" aria-label="Preview music sync" tabIndex={-1}
       style={{ position: 'fixed', inset: 0, zIndex: 30, background: 'var(--backdrop)', display: 'grid', placeItems: 'center' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: 660, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100dvh - 32px)', padding: 20, boxSizing: 'border-box', background: 'var(--bg)', border: '1px solid var(--line)', boxShadow: 'var(--lift)', overflowWrap: 'anywhere' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: 660, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100dvh - 32px)', padding: 20, boxSizing: 'border-box', background: 'var(--bg)', border: '1px solid var(--muted)', boxShadow: 'var(--lift)', overflowWrap: 'anywhere' }}>
         <h2 style={{ fontSize: 18, margin: 0 }}>Preview music sync</h2>
         <div style={{ overflowY: 'auto', fontSize: 13 }}>
           <p style={{ marginTop: 0 }}><strong>{scoreName}</strong> with {audioName}</p>

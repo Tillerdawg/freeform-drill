@@ -25,7 +25,7 @@ export function RecoverDialog({ title, fileSaved, act, onClose }: { title: strin
   ];
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Get a show back" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 20 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 560, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', fontSize: 14 }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, width: 560, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', fontSize: 14 }}>
         <h2 style={{ margin: '0 0 4px', fontSize: 18 }}>Get a show back</h2>
         <p style={{ margin: '0 0 12px' }}>What happened?</p>
         <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>

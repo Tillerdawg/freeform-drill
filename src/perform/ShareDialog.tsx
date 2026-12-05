@@ -31,7 +31,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
   const [note, setNote] = useState('');
   useEffect(() => { encodeShow(show).then((code) => setUrl(location.origin + location.pathname + SHARE_PREFIX + code)); }, [show]);
   const dialog = useDialog(onClose);
-  const failed = (m: string) => m.startsWith('✗'); // busy and check start with ✗ when something went wrong
+  const failed = (m: string) => m.startsWith('✗'); // busy, check, and note start with ✗ when something went wrong. key= on each: a new element, so a screen reader announces the alert
   const kb = Math.ceil(url.length / 1024);
   const qr = url ? qrSvg(url, QR_LOGO) : null; // the logo goes in when the link is short enough
   // Hosted link. The field takes a file address, or an existing hosted link (whose key then locks the updated file).
@@ -123,7 +123,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
   const small: React.CSSProperties = { fontSize: 12, margin: '6px 0' };
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Share with performers" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 10 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 460, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', fontSize: 14 }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, width: 460, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', fontSize: 14 }}>
         <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>Share with performers</h2>
         <p style={{ margin: '0 0 8px' }}>Two ways to get <strong>{show.title}</strong> onto performers' and staff members' phones, where they pick who they are:</p>
         <div role="group" aria-label="How to share" style={{ display: 'flex', gap: 8, margin: '0 0 12px' }}>
@@ -190,7 +190,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
             <button className={hosted ? undefined : 'primary'} disabled={busy === 'Publishing…'} onClick={publishFF}>{onService ? 'Publish update' : 'Publish to phones'}</button>
             <span style={{ fontSize: 12, opacity: 0.8 }}>Free, with no account. Shows nobody opens for six months are deleted.</span>
           </div>
-          {busy && <p role={failed(busy) ? 'alert' : 'status'} style={{ fontSize: 12, margin: '6px 0 0', color: failed(busy) ? 'var(--danger)' : undefined }}>{busy}</p>}
+          {busy && <p key={failed(busy) ? 'alert' : 'status'} role={failed(busy) ? 'alert' : 'status'} style={{ fontSize: 12, margin: '6px 0 0', color: failed(busy) ? 'var(--danger)' : undefined }}>{busy}</p>}
           {hosted && <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
               <input aria-label="Published link" readOnly value={hosted} onFocus={(e) => e.currentTarget.select()} style={{ flex: 1, minWidth: 0 }} />
@@ -198,7 +198,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
             </div>
             {hostedQr && <div role="img" aria-label="QR code for the hosted link" style={{ background: FIELD.white, width: 200, margin: '8px auto' }} dangerouslySetInnerHTML={{ __html: hostedQr }} />}
             {hostedQr && <QrExport text={hosted} title={show.title} />}
-            <p role={failed(check) ? 'alert' : 'status'} style={{ fontSize: 12, margin: '4px 0', color: failed(check) ? 'var(--danger)' : undefined }}>{check}</p>
+            <p key={failed(check) ? 'alert' : 'status'} role={failed(check) ? 'alert' : 'status'} style={{ fontSize: 12, margin: '4px 0', color: failed(check) ? 'var(--danger)' : undefined }}>{check}</p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
               {onService && <button onClick={stopSharing} title="Take the show off FreeFORM's service: the link stops working">Stop sharing</button>}
             </div>
@@ -252,7 +252,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
           </details>
         </>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          {note && <span role={failed(note) ? 'alert' : 'status'} style={{ marginRight: 'auto', alignSelf: 'center', color: failed(note) ? 'var(--danger)' : undefined }}>{note}</span>}
+          {note && <span key={failed(note) ? 'alert' : 'status'} role={failed(note) ? 'alert' : 'status'} style={{ marginRight: 'auto', alignSelf: 'center', color: failed(note) ? 'var(--danger)' : undefined }}>{note}</span>}
           <button onClick={onClose}>Close</button>
         </div>
       </div>

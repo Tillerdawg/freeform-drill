@@ -21,7 +21,7 @@ function fakeService() {
   return { shows, audio, calls, fetcher };
 }
 
-describe('publishing through FreeFORM’s service', () => {
+describe("publishing through FreeFORM's service", () => {
   it('publishes once, then updates at the same address (the link stays the same)', async () => {
     const svc = fakeService();
     const first = await publishCloud('v1', null, svc.fetcher);

@@ -52,7 +52,7 @@ export function LineUpDialog({ blob, map, earlier, onDone }: { blob: Blob; map: 
   const x = map.measures[bar];
   return createPortal(
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="lineup-title" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 31, whiteSpace: 'normal' }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 460, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)' }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, width: 460, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)' }}>
         <h2 id="lineup-title" style={{ margin: '0 0 6px', fontSize: 18 }}>Line up the recording with the score</h2>
         <p style={{ margin: '0 0 12px', fontSize: 13 }}>
           Press <strong>Space</strong> (or the button) on <strong>beat 1 of each bar</strong> as the recording plays. FreeFORM places every other count from the score.

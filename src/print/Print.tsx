@@ -158,7 +158,7 @@ export function PrintDialog({ show, selected, onClose }: Props) {
 
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Print" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 10 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box', fontSize: 14,
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box', fontSize: 14,
         display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>
       <div style={{ width: 360, maxWidth: '100%' }}>
         <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>Print</h2>

@@ -53,7 +53,7 @@ function ConfirmDialog({ q }: { q: Pending }) {
       style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 40 }}
       onPointerDown={(e) => { if (e.target === e.currentTarget) q.answer(false); }}>
       <form onSubmit={(e) => { e.preventDefault(); if (!q.field || text.trim()) q.answer(true, text); }}
-        style={{ background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--line)', boxShadow: 'var(--lift)', padding: 20, width: 400, maxWidth: 'calc(100vw - 32px)', boxSizing: 'border-box', display: 'grid', gap: 12 }}>
+        style={{ background: 'var(--bg)', color: 'var(--text)', border: '1px solid var(--muted)', boxShadow: 'var(--lift)', padding: 20, width: 400, maxWidth: 'calc(100vw - 32px)', boxSizing: 'border-box', display: 'grid', gap: 12 }}>
         <h2 id="ask-title" style={{ margin: 0, fontSize: 18 }}>{q.title}</h2>
         {q.text && <p id="ask-text" style={{ margin: 0 }}>{q.text}</p>}
         {q.field && <label style={{ display: 'grid', gap: 4 }}>{q.field.label}

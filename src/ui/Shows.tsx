@@ -62,7 +62,7 @@ export function ShowsDialog({ show, act, onClose, linkFirst = false, versionsFir
   useEffect(() => { if (versionsFirst) showVersions(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- Get a show back, then See earlier versions
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={preview ? 'Preview earlier version' : versions ? 'Earlier versions' : 'My shows'} style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 30 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: preview ? 820 : 640, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', boxSizing: preview ? 'border-box' : undefined, overflow: 'auto' }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, width: preview ? 820 : 640, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', boxSizing: preview ? 'border-box' : undefined, overflow: 'auto' }}>
         {preview ? <>
           <VersionPreview show={preview.show} when={when(preview.at)} busy={restoring} onBack={backToVersions} onRestore={() => {
             setError('');

@@ -17,7 +17,7 @@ export function NewShowDialog({ onStart, onClose }: { onStart: (title: string, f
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="New show" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 30 }}>
       <form onSubmit={(e) => { e.preventDefault(); if (!bad) onStart(title.trim() || 'Untitled show', field, fromRows(rows)); }}
-        style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 420, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', display: 'grid', gap: 12 }}>
+        style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, width: 420, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', display: 'grid', gap: 12 }}>
         <h2 style={{ margin: 0, fontSize: 18 }}>New show</h2>
         <label style={{ display: 'grid', gap: 4 }}>Title
           <input aria-label="New show title" autoFocus value={title} placeholder="Untitled show" onChange={(e) => setTitle(e.target.value)} />

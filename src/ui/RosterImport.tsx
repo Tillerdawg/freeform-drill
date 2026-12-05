@@ -27,7 +27,7 @@ export function RosterImport({ show, setShow, onClose }: { show: Show; setShow: 
   };
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Import a roster" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 30 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 720, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflow: 'auto' }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, width: 720, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflow: 'auto' }}>
         <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>Import a roster</h2>
         <p style={{ margin: '0 0 8px', fontSize: 13 }}>
           In Excel, select your list (names, instruments, dot codes like P4) and paste it here, or choose a CSV file. A row with a dot code names that dot, or
