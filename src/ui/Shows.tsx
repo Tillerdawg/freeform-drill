@@ -61,8 +61,8 @@ export function ShowsDialog({ show, act, onClose, linkFirst = false, versionsFir
   };
   useEffect(() => { if (versionsFirst) showVersions(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- Get a show back, then See earlier versions
   return (
-    <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={preview ? 'Preview earlier version' : versions ? 'Earlier versions' : 'Shows in this browser'} style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 30 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: preview ? 820 : 640, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100dvh - 32px)', boxSizing: preview ? 'border-box' : undefined, overflow: 'auto' }}>
+    <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={preview ? 'Preview earlier version' : versions ? 'Earlier versions' : 'My shows'} style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 30 }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: preview ? 820 : 640, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', boxSizing: preview ? 'border-box' : undefined, overflow: 'auto' }}>
         {preview ? <>
           <VersionPreview show={preview.show} when={when(preview.at)} busy={restoring} onBack={backToVersions} onRestore={() => {
             setError('');
@@ -74,7 +74,7 @@ export function ShowsDialog({ show, act, onClose, linkFirst = false, versionsFir
           }} />
           {error && <p role="alert" style={{ color: 'var(--danger)', margin: '6px 0' }}>{error}</p>}
         </> : !versions ? <>
-          <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>Shows in this browser</h2>
+          <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>My shows</h2>
           <p style={{ margin: '0 0 8px', fontSize: 13 }}>Every show you start or import is kept here and saved as you work. They live only in this browser: use <strong>Save</strong> to keep a copy in a file.</p>
           {error && <p role="alert" style={{ color: 'var(--danger)', margin: '6px 0' }}>{error}</p>}
           {shows === null ? <p>Reading…</p> : shows.map((x) => {
@@ -111,8 +111,9 @@ export function ShowsDialog({ show, act, onClose, linkFirst = false, versionsFir
             <button onClick={doing(act.fresh)}>New show</button>
             <button onClick={() => setLink('')} title="Open a show from a link students use, or from a recovery code (a new computer)">Open from a link or recovery code…</button>
             <button onClick={showVersions} title="Earlier copies of the open show, kept as you work">Versions of "{show.title || 'Untitled show'}"…</button>
-            <span style={{ flex: 1 }} />
-            <button className="primary" onClick={onClose}>Close</button>
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
+            <button onClick={onClose}>Close</button>
           </div>
         </> : <>
           <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>Earlier versions of "{show.title || 'Untitled show'}"</h2>
@@ -135,10 +136,9 @@ export function ShowsDialog({ show, act, onClose, linkFirst = false, versionsFir
             </div>
           ))}
           {error && <p role="alert" style={{ color: 'var(--danger)', margin: '6px 0' }}>{error}</p>}
-          <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-            <button onClick={() => setVersions(null)}>Back to shows</button>
-            <span style={{ flex: 1 }} />
-            <button className="primary" onClick={onClose}>Close</button>
+          <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
+            <button onClick={() => setVersions(null)}>Back to My shows</button>
+            <button onClick={onClose}>Close</button>
           </div>
         </>}
       </div>

@@ -11,7 +11,7 @@ export function ImportSummaryDialog({ title, from, summary, setName, onReview, o
   const first = summary.issues[0];
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Import summary" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 20 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 520, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', fontSize: 14 }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 520, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', fontSize: 14 }}>
         <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>Opened "{title}" from {from}</h2>
         <strong>What came in</strong>
         <ul style={{ margin: '4px 0 12px', paddingLeft: 20 }}>{summary.came.map((l) => <li key={l}>{l}</li>)}</ul>
@@ -22,7 +22,7 @@ export function ImportSummaryDialog({ title, from, summary, setName, onReview, o
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           {first && <button onClick={() => { onClose(); onGo(first); }} title={first.text}>Go to the first problem (set {setName(first.set)})</button>}
           {first && <button onClick={() => { onClose(); onReview(); }}>Open Review</button>}
-          <button className="primary" onClick={onClose}>OK</button>
+          <button onClick={onClose}>Close</button>
         </div>
       </div>
     </div>

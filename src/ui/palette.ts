@@ -10,7 +10,7 @@ export const PALETTE = {
   surface: '#22302a', // blocks inside panels, timeline moves, pressed buttons
   'surface-2': '#2b3b2f', // buttons, the current move on the timeline
   line: '#33443a', // dividers and quiet borders
-  'line-strong': '#44594a', // button, field and dialog borders
+  'line-strong': '#44594a', // button and field borders (dialogs use line)
   muted: '#6b8270', // hover borders, empty swatches
   hint: '#94a89a', // placeholder text in boxes (a value carried on from before, "e.g. 1–4"): dimmer than text, still 4.5:1 on every panel
   green: '#3d6b4a', // primary buttons

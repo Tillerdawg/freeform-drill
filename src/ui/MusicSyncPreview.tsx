@@ -41,13 +41,13 @@ export function MusicSyncPreview({ show, map, scoreName, audioName, warning, dow
 
   return createPortal(
     <div ref={dialog} role="dialog" aria-modal="true" aria-label="Preview music sync" tabIndex={-1}
-      style={{ position: 'fixed', inset: 0, zIndex: 30, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', padding: 16 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: 'min(660px, 100%)', maxHeight: 'calc(100dvh - 32px)', padding: 16, boxSizing: 'border-box', background: 'var(--bg)', border: '1px solid var(--line-strong)', borderRadius: 10, boxShadow: 'var(--lift)', overflowWrap: 'anywhere' }}>
+      style={{ position: 'fixed', inset: 0, zIndex: 30, background: 'var(--backdrop)', display: 'grid', placeItems: 'center' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: 660, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100dvh - 32px)', padding: 20, boxSizing: 'border-box', background: 'var(--bg)', border: '1px solid var(--line)', boxShadow: 'var(--lift)', overflowWrap: 'anywhere' }}>
         <h2 style={{ fontSize: 18, margin: 0 }}>Preview music sync</h2>
         <div style={{ overflowY: 'auto', fontSize: 13 }}>
           <p style={{ marginTop: 0 }}><strong>{scoreName}</strong> with {audioName}</p>
           <p>FreeFORM keeps your movement lengths, set numbers, counts, and measure labels. Choose any holds you want to add, then review where the counts land.</p>
-          {onLineUp && <p style={{ border: '1px solid var(--line)', borderRadius: 6, padding: '8px 10px' }}>{lined
+          {onLineUp && <p style={{ border: '1px solid var(--line)', borderRadius: 6, padding: '8px 12px' }}>{lined
             ? <>Lined up with the recording at {downbeats!.length} {downbeats!.length === 1 ? 'bar' : 'bars'} you tapped. Counts between them follow the score. </>
             : <>Was this recording made from the score (a MuseScore, Finale, or Sibelius export)? Then the counts already match. A band or studio recording keeps its own tempo: tap beat 1 of its bars so the counts follow it. </>}
             <button disabled={saving} onClick={onLineUp}>{lined ? 'Tap more bars…' : 'Line up the downbeats…'}</button></p>}

@@ -31,6 +31,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
   const [note, setNote] = useState('');
   useEffect(() => { encodeShow(show).then((code) => setUrl(location.origin + location.pathname + SHARE_PREFIX + code)); }, [show]);
   const dialog = useDialog(onClose);
+  const failed = (m: string) => m.startsWith('✗'); // busy and check start with ✗ when something went wrong
   const kb = Math.ceil(url.length / 1024);
   const qr = url ? qrSvg(url, QR_LOGO) : null; // the logo goes in when the link is short enough
   // Hosted link. The field takes a file address, or an existing hosted link (whose key then locks the updated file).
@@ -107,7 +108,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
   };
   const codeMessage = onService && cloud && hosted ? publishingMessage(getPublishing(sid, show.title) ?? { link: hosted, cloud }, show.title) : '';
   const stopSharing = async () => {
-    if (!cloud || !await askConfirm({ title: 'Take this show off FreeFORM’s service?', ok: 'Take it offline', danger: true,
+    if (!cloud || !await askConfirm({ title: 'Take this show off FreeFORM\'s service?', ok: 'Take it offline', danger: true,
       text: 'The link stops working. Phones that already have the show keep the copy they have, but get no more updates.' })) return;
     setBusy('Taking it offline…');
     try {
@@ -122,15 +123,15 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
   const small: React.CSSProperties = { fontSize: 12, margin: '6px 0' };
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Share with performers" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 10 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 460, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', fontSize: 14 }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 460, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', fontSize: 14 }}>
         <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>Share with performers</h2>
         <p style={{ margin: '0 0 8px' }}>Two ways to get <strong>{show.title}</strong> onto performers' and staff members' phones, where they pick who they are:</p>
-        <div role="group" aria-label="How to share" style={{ display: 'flex', gap: 8, margin: '0 0 10px' }}>
+        <div role="group" aria-label="How to share" style={{ display: 'flex', gap: 8, margin: '0 0 12px' }}>
           <button aria-pressed={mode === 'send'} onClick={() => setMode('send')} style={{ flex: 1 }}>Send this version</button>
           <button aria-pressed={mode === 'live'} onClick={() => setMode('live')} style={{ flex: 1 }}>Keep phones up to date</button>
         </div>
         {revisionLabel(show).endsWith('+ changes') && (
-          <p role="status" style={{ margin: '0 0 10px' }}>
+          <p role="status" style={{ margin: '0 0 12px' }}>
             <strong>Changed since revision {show.revision}.</strong> Published phones still have revision {show.revision}, and paper you print now says "rev {show.revision} + changes." Publish again (under <strong>Keep phones up to date</strong>) to send the changes.
           </p>
         )}
@@ -147,17 +148,17 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
               style={{ flex: 1, minWidth: 0 }} />
             <button className="primary" disabled={!url} onClick={() => copy(url)}>Copy link</button>
           </div>
-          <p style={{ margin: '6px 0 10px', fontSize: 12, opacity: 0.75 }}>
+          <p style={{ margin: '6px 0 12px', fontSize: 12, opacity: 0.75 }}>
             {url && `${kb} KB link. `}Anyone with the link can view the show.
           </p>
-          {url && (!qr || url.length > 1200) && <div style={{ display: 'grid', gap: 6, justifyItems: 'start', margin: '0 0 10px' }}>
+          {url && (!qr || url.length > 1200) && <div style={{ display: 'grid', gap: 6, justifyItems: 'start', margin: '0 0 12px' }}>
             <strong>{qr ? 'QR code is hard to scan from a distance' : 'Link is too long for a QR code'}</strong>
             <span style={{ fontSize: 12 }}>{qr ? 'For a slide or handout, publish a shorter link with a simpler code.' : 'Copy the link to share this version, or publish a shorter link for a QR code.'}</span>
             <button onClick={() => setMode('live')}>Use Keep phones up to date</button>
           </div>}
-          {qr && <div role="img" aria-label="QR code for the share link" style={{ background: FIELD.white, width: 200, margin: '0 auto 10px' }} dangerouslySetInnerHTML={{ __html: qr }} />}
+          {qr && <div role="img" aria-label="QR code for the share link" style={{ background: FIELD.white, width: 200, margin: '0 auto 12px' }} dangerouslySetInnerHTML={{ __html: qr }} />}
           {qr && <QrExport text={url} title={show.title} />}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 10px' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '0 0 12px' }}>
             <button disabled={!url} onClick={() => { location.hash = url.slice(url.indexOf('#')); }}
               title="Switch this app to the performer view of this show (← Editor comes back)">Open performer view here</button>
             {'share' in navigator && <button disabled={!url} onClick={() => navigator.share({ title: show.title, url }).catch(() => {})}>Share…</button>}
@@ -167,7 +168,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
             One short link that stays the same. When you publish an update, phones get it the next time they open the show with a connection.
           </p>
           {/* Jason: make sure directors know the file is encrypted and unreadable without their key. */}
-          <div role="note" aria-label="Your show is encrypted" style={{ border: '1px solid var(--green-line)', borderRadius: 8, padding: '8px 10px', margin: '0 0 10px' }}>
+          <div role="note" aria-label="Your show is encrypted" style={{ border: '1px solid var(--green-line)', borderRadius: 8, padding: '8px 12px', margin: '0 0 12px' }}>
             <strong>Your show is encrypted before it leaves this computer.</strong>
             <p style={{ margin: '6px 0 0' }}>
               FreeFORM locks the show in this browser with a secret key, and that key is only in your link (the part after the #, which
@@ -189,7 +190,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
             <button className={hosted ? undefined : 'primary'} disabled={busy === 'Publishing…'} onClick={publishFF}>{onService ? 'Publish update' : 'Publish to phones'}</button>
             <span style={{ fontSize: 12, opacity: 0.8 }}>Free, with no account. Shows nobody opens for six months are deleted.</span>
           </div>
-          {busy && <p role="status" style={{ fontSize: 12, margin: '6px 0 0' }}>{busy}</p>}
+          {busy && <p role={failed(busy) ? 'alert' : 'status'} style={{ fontSize: 12, margin: '6px 0 0', color: failed(busy) ? 'var(--danger)' : undefined }}>{busy}</p>}
           {hosted && <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
               <input aria-label="Published link" readOnly value={hosted} onFocus={(e) => e.currentTarget.select()} style={{ flex: 1, minWidth: 0 }} />
@@ -197,7 +198,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
             </div>
             {hostedQr && <div role="img" aria-label="QR code for the hosted link" style={{ background: FIELD.white, width: 200, margin: '8px auto' }} dangerouslySetInnerHTML={{ __html: hostedQr }} />}
             {hostedQr && <QrExport text={hosted} title={show.title} />}
-            <p role="status" style={{ fontSize: 12, margin: '4px 0' }}>{check}</p>
+            <p role={failed(check) ? 'alert' : 'status'} style={{ fontSize: 12, margin: '4px 0', color: failed(check) ? 'var(--danger)' : undefined }}>{check}</p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
               {onService && <button onClick={stopSharing} title="Take the show off FreeFORM's service: the link stops working">Stop sharing</button>}
             </div>
@@ -207,7 +208,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
             </p>
           </>}
           {onService && cloud && hosted && (
-            <details style={{ margin: '10px 0 0' }}>
+            <details style={{ margin: '12px 0 0' }}>
               <summary>Use on another device</summary>
               <p style={small}>
                 Got a new computer or iPad? This code lets it keep updating this same link, so students don't need a new one. Email it to
@@ -218,14 +219,13 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
               <textarea aria-label="Recovery code" readOnly rows={5} value={codeMessage} onFocus={(e) => e.currentTarget.select()}
                 style={{ width: '100%', boxSizing: 'border-box', font: 'inherit', fontSize: 11 }} />
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
-                <a className="button-link" href={`mailto:?subject=${encodeURIComponent(`FreeFORM Drill recovery code: ${show.title || 'Untitled show'}`)}&body=${encodeURIComponent(codeMessage)}`}
-                  style={{ color: 'var(--blue)', alignSelf: 'center' }}>Email it to yourself</a>
+                <a className="button-link" href={`mailto:?subject=${encodeURIComponent(`FreeFORM Drill recovery code: ${show.title || 'Untitled show'}`)}&body=${encodeURIComponent(codeMessage)}`}>Email it to yourself</a>
                 <button onClick={() => copy(codeMessage)}>Copy recovery code</button>
               </div>
             </details>
           )}
           {!onService && (
-            <details style={{ margin: '10px 0 0' }}>
+            <details style={{ margin: '12px 0 0' }}>
               <summary>Published this show from another device?</summary>
               <p style={small}>Paste the recovery code from that device (under <strong>Use on another device</strong> there), and this browser can update the same link.</p>
               <div style={{ display: 'flex', gap: 6 }}>
@@ -234,7 +234,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
               </div>
             </details>
           )}
-          <details style={{ margin: '10px 0' }}>
+          <details style={{ margin: '12px 0' }}>
             <summary>Other ways to host it</summary>
             <p style={small}>The same locked file, kept somewhere of your own instead of FreeFORM's service.</p>
             <ol style={{ margin: '6px 0', paddingLeft: 20, fontSize: 12 }}>
@@ -246,8 +246,8 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
             </ol>
             <input aria-label="Show file address" placeholder="https://raw.githubusercontent.com/…/main/show.freeform-locked" value={field}
               onChange={(e) => { setField(e.target.value); if (!e.target.value.trim()) { setMadeKey(null); saveKey(null); } /* cleared = start over with a new key */ }} style={{ width: '100%', boxSizing: 'border-box', font: 'inherit', fontSize: 12 }} />
-            {badUrl && <p role="alert" style={{ fontSize: 12 }}>That isn't a web address starting with https://</p>}
-            {!badUrl && fileUrl && !key && <p role="alert" style={{ fontSize: 12 }}>
+            {badUrl && <p role="alert" style={{ fontSize: 12, color: 'var(--danger)' }}>That isn't a web address starting with https://</p>}
+            {!badUrl && fileUrl && !key && <p role="alert" style={{ fontSize: 12, color: 'var(--danger)' }}>
               {pasted ? "That link isn't locked. Download a locked file (step 1), upload it, and paste its address." : 'Download the locked file first (step 1), then upload that file and paste its address.'}</p>}
           </details>
         </>}

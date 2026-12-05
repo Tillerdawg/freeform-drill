@@ -28,7 +28,7 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(onClose: () =>
     if (!active || !el) return;
     const before = document.activeElement as HTMLElement | null;
     open.push(el);
-    if (!el.contains(document.activeElement)) (focusables(el)[0] ?? el).focus(); // an autoFocus field inside keeps it
+    if (!el.contains(document.activeElement)) (focusables(el)[0] ?? el).focus({ preventScroll: true }); // an autoFocus field inside keeps it. No scroll: a long dialog opens at its title, even when its first button is at the bottom
     const key = (e: KeyboardEvent) => {
       if (open[open.length - 1] !== el) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close.current(); return; } // stop: the editor's own Escape stays out of it

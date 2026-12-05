@@ -32,7 +32,7 @@ export function SectionCountsDialog({ show, setShow, onPlaced, onClose }: {
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Enter section counts" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 30 }}>
       <form onSubmit={(e) => { e.preventDefault(); if (total && !bad) place(); }}
-        style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 420, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)', display: 'grid', gap: 12, gridTemplateRows: 'auto 1fr auto' }}>
+        style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 420, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', display: 'grid', gap: 12, gridTemplateRows: 'auto 1fr auto' }}>
         <div style={{ display: 'grid', gap: 4 }}>
           <h2 style={{ margin: 0, fontSize: 18 }}>How many in each section?</h2>
           <span style={{ fontSize: 12, opacity: 0.75 }}>Change a letter or name if your band uses different ones. Each section needs its own letter.</span>

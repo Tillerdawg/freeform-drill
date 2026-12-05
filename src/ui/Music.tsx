@@ -217,15 +217,15 @@ function TapDialog({ audio, total, kept, onDone }: { audio: HTMLAudioElement; to
   const dialog = useDialog(() => { audio.pause(); onDone(null); });
   const n = all.length;
   return createPortal( // above the field: the Music menu sits inside the timeline's own layer, which would hide it
-    <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Tap counts" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 30, whiteSpace: 'normal' }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line-strong)', borderRadius: 10, padding: 20, width: 440, maxWidth: 'calc(100vw - 32px)' }}>
+    <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Tap the counts" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 30, whiteSpace: 'normal' }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 440, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)' }}>
         <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>Tap the counts</h2>
         <p style={{ margin: '0 0 12px', fontSize: 13, opacity: 0.85 }}>
           Press <strong>Space</strong> (or the button) on every count, starting with count {from}{from ? '' : ', where set 1 stands'}. Keep tapping as long as you
           like: counts past your last tap keep its pace. Small misses are fine; you can undo a tap or start over.
         </p>
         {canRedo && !running && !taps.length && (
-          <label style={{ display: 'block', margin: '0 0 10px', fontSize: 13 }}>Redo from count{' '}
+          <label style={{ display: 'block', margin: '0 0 12px', fontSize: 13 }}>Redo from count{' '}
             <NumberField aria-label="Redo from count" min={0} max={kept.length} integer value={from} style={{ width: 64 }} onValue={setFrom} />
             {' '}<span style={{ opacity: 0.8 }}>(counts before it keep their taps; you've tapped {kept.length})</span>
           </label>
@@ -239,11 +239,12 @@ function TapDialog({ audio, total, kept, onDone }: { audio: HTMLAudioElement; to
           {keepAfter ? ` · counts ${tapped}–${n - 1} keep their earlier taps` : from > 0 && taps.length ? ` · earlier taps after count ${tapped - 1} are replaced` : ''}
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {!running && <button className="primary" onClick={() => { setTaps([]); start(from ? lead : 0); }}>{taps.length ? (from ? `Start again from count ${from}` : 'Start over') : from ? `Start from count ${from}` : 'Start'}</button>}
+          {!running && <button onClick={() => { setTaps([]); start(from ? lead : 0); }}>{taps.length ? (from ? `Start again from count ${from}` : 'Start over') : from ? `Start from count ${from}` : 'Start'}</button>}
           {running && <button onClick={() => { audio.pause(); setRunning(false); }}>Pause</button>}
           {!running && taps.length > 0 && <button onClick={() => start(Math.max(0, taps[taps.length - 1] - 2))} title="Back up 2 seconds before your last tap and keep going">Resume</button>}
           <button disabled={!taps.length} onClick={() => setTaps((t) => t.slice(0, -1))}>Undo last tap</button>
-          <span style={{ marginLeft: 'auto' }} />
+        </div>
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 12 }}>
           <button onClick={() => { audio.pause(); onDone(null); }}>Cancel</button>
           <button className="primary" disabled={n < 2 || !taps.length} onClick={() => { audio.pause(); onDone(allRef.current); }}>Done</button>
         </div>

@@ -9,10 +9,7 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 20 }}>
       <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 760, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', fontSize: 13, boxSizing: 'border-box', boxShadow: 'var(--lift)' }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-          <h2 id="shortcuts-title" style={{ margin: 0, fontSize: 18, flex: 1 }}>Keyboard shortcuts</h2>
-          <button onClick={onClose}>Close</button>
-        </div>
+        <h2 id="shortcuts-title" style={{ margin: 0, fontSize: 18 }}>Keyboard shortcuts</h2>
         <p style={{ margin: '6px 0 4px' }}>They work anywhere in the editor except while you're typing in a box (⌘S still saves). Arrows move things the way they look on screen: ↑ is toward the back sideline.</p>
         <div style={{ columns: '320px 2', columnGap: 24 }}>
           {SHORTCUTS.map((g) => (
@@ -31,6 +28,7 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
             </section>
           ))}
         </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}><button onClick={onClose}>Close</button></div>
       </div>
     </div>
   );

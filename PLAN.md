@@ -81,6 +81,7 @@
 - [x] The selection strip shows rank codes (**30 selected: F1–4, K1–4, and 22 more**), which also says what the small numbers over picked dots are.
 - [x] The timeline and sidebar buttons are green, not gold, while their panel shows. The selected tab keeps its gold underline.
 - [x] FreeFORM's own "Are you sure?" and rename dialogs everywhere, in place of the browser's boxes (editor, phone, and error screen).
+- [x] Every editor dialog looks and acts like the others (2026-12-05): the same shadow, border, corners, and padding, failures shown as alerts in red words, **Close** at the bottom right, and one green button for the main action.
 - Not doing (Jason): pictures of each set in the timeline's band. The band gives the set numbers a second row when sets come in quick succession.
 
 ## Later milestones (rough order)

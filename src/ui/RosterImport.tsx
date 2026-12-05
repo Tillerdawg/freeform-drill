@@ -27,7 +27,7 @@ export function RosterImport({ show, setShow, onClose }: { show: Show; setShow: 
   };
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Import a roster" style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 30 }}>
-      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 720, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)', overflow: 'auto' }}>
+      <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', padding: 20, width: 720, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', overflow: 'auto' }}>
         <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>Import a roster</h2>
         <p style={{ margin: '0 0 8px', fontSize: 13 }}>
           In Excel, select your list (names, instruments, dot codes like P4) and paste it here, or choose a CSV file. A row with a dot code names that dot, or
@@ -40,7 +40,7 @@ export function RosterImport({ show, setShow, onClose }: { show: Show; setShow: 
         {error && <p role="alert" style={{ color: 'var(--danger)', margin: '6px 0' }}>{error}</p>}
         {rows.length > 0 && (
           <>
-            <p style={{ margin: '10px 0 4px', fontSize: 13 }}>Columns{auto.header ? ' (from the header row)' : ''}: change any that were read wrong.</p>
+            <p style={{ margin: '12px 0 4px', fontSize: 13 }}>Columns{auto.header ? ' (from the header row)' : ''}: change any that were read wrong.</p>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {Array.from({ length: width }, (_, k) => (
                 <label key={k} style={{ fontSize: 12 }}>
@@ -52,7 +52,7 @@ export function RosterImport({ show, setShow, onClose }: { show: Show; setShow: 
               ))}
             </div>
             {plan.unknown.length > 0 && (
-              <fieldset style={{ margin: '10px 0 0', border: '1px solid var(--warn-line)' }}>
+              <fieldset style={{ margin: '12px 0 0', border: '1px solid var(--warn-line)' }}>
                 <legend>Players whose instrument has no section</legend>
                 <p style={{ margin: '0 0 6px', fontSize: 12 }}>Choose the section they march with (a bassoonist who marches baritone), or leave them off this show.</p>
                 {plan.unknown.map((u) => (
@@ -69,7 +69,7 @@ export function RosterImport({ show, setShow, onClose }: { show: Show; setShow: 
                 ))}
               </fieldset>
             )}
-            <p role="status" style={{ margin: '10px 0 4px' }}>
+            <p role="status" style={{ margin: '12px 0 4px' }}>
               <strong>{count('name')}</strong> dots named · <strong>{count('new')}</strong> new dots · <strong>{count('skip') - plan.steps.filter((x) => x.waiting).length}</strong> rows skipped{plan.steps.some((x) => x.waiting) ? <> · <strong>{plan.steps.filter((x) => x.waiting).length}</strong> waiting on you</> : null}
             </p>
             <div style={{ maxHeight: 240, overflow: 'auto', border: '1px solid var(--line)' }}>

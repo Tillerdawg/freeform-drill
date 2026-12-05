@@ -1030,3 +1030,16 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** Keep it closed in portrait; show only the one-line selection strip when it's closed.
 - **Decision:** It starts closed only on a landscape window under 900 px wide, any screen under 600 px wide, or a short touch screen (650 px tall or less): phones and small windows. An upright iPad (744 px wide and up) starts with it open, docked below the timeline. The sidebar button still hides it, and the iPad journey checks that it starts open.
 
+
+## 2026-12-05 10:45 EST: Every dialog looks and acts like the others
+- **Who:** Jason asked for every finding of the dialog consistency check to be fixed, and chose the border; Claude chose the details below (*Jason can veto*).
+- **Context:** A check of the editor's 17 dialogs against each other found the shadow missing on 12 (the house rule says `var(--lift)` for dialogs), failures that looked like successes (**Make a video**, and Share's publish errors), an unstyled "Email it to yourself" link, **Close** at the top of **Keyboard shortcuts**, a few names said two ways, too many green buttons, and small drift in spacing, corners, and heights.
+- **Other options:** fix only the shadow and the failures; leave the rest as each dialog's own habit.
+- **Decision:**
+  - Every dialog card has the `var(--lift)` shadow, square corners, 20 px padding, and a `var(--line)` border. The border is Jason's choice: the one 14 of 17 dialogs already used. `palette.ts` now says `line-strong` is for buttons and fields, and dialogs use `line`.
+  - A failure is an alert in red words: **Make a video** has its own error line instead of sharing the "Saved." line, and in Share any message starting with ✗ is an alert in red, as are the two hosting warnings.
+  - The "Email it to yourself" link now looks like the **Copy recovery code** button beside it (the `button-link` class had no rule), and gets the 44 px tap size on touch screens like a button does.
+  - **Close** moved to the bottom right of **Keyboard shortcuts**. So a long dialog still opens at its title, a dialog no longer scrolls to put its first button in view when it opens (`useDialog`).
+  - Names: the shows dialog is titled **My shows**, like the menu item that opens it, and its back button says **Back to My shows**. **Tap the counts** is announced by its title. "FreeFORM's" uses the straight apostrophe everywhere.
+  - Green buttons: a button that only closes a dialog is plain (**Close** in **My shows**; **OK** in the import summary is now a plain **Close**). In **Line up** and **Tap the counts**, **Start** is plain, so only the big tap pad and **Done** are green. Their **Cancel** and **Done** moved to their own row at the bottom right, like the other dialogs.
+  - Spacing matches the rest of the dialogs (10 px became 8 or 12), dialog heights use `100dvh` (it follows the iPad's moving browser bars), and the hash-mark question in **Show settings** stacks above its parent.
