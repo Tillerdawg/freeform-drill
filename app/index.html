@@ -166,6 +166,8 @@
       }
       :where(.big) .tb-field, :where(.big) .tb-note { font-size: 14px; }
       :where(.big) .tb-sep { height: 32px; }
+      /* The timeline and sidebar buttons, when their panel is showing: the primary green, not gold (Jason), so gold means picked or current. A filled button with a 2 px edge, so it isn't color alone. */
+      .tb-pinned button[aria-pressed=true] { background: var(--green); border-color: var(--green-line); box-shadow: inset 0 0 0 1px var(--green-line); color: var(--text); }
       .tb-end { margin-left: auto; padding: 0 10px 0 8px; } /* Delete: at the end of the tools, away from Select and Add */
       .toolbar:not(.toolbar-compact) .tb-pinned { margin-left: 0; }
       @media (max-width: 1500px) { .toolbar:not(.toolbar-compact) .tb-word { display: none; } } /* Path, Labels, Markup, and Move shrink to their icons (the tooltips and names say the rest), so every tool fits */

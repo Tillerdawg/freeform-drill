@@ -78,7 +78,9 @@
 - [x] **Layout** is **View**: on/off settings with a check mark, menu items lined up on the left.
 - [x] A move's yellow **Max** on the timeline is a button too: it selects who takes steps bigger than a 6-to-5 (not a Review warning).
 - [x] Review's "Nothing to fix" lists each check with a check mark.
-- [ ] Still to decide (Jason): what the selected performers' small numbers need (a legend or a tooltip), using gold for fewer things, and a smaller empty band in the timeline.
+- [x] The selection strip shows rank codes (**30 selected: F1–4, K1–4, and 22 more**), which also says what the small numbers over picked dots are.
+- [x] The timeline and sidebar buttons are green, not gold, while their panel shows. The selected tab keeps its gold underline.
+- Not doing (Jason): pictures of each set in the timeline's band. The band gives the set numbers a second row when sets come in quick succession.
 
 ## Later milestones (rough order)
 - ✅ Shape tools: line, arc, curve, Bézier, circle, polygon, star, spiral, block (select, then shape; even or interval spacing; least-travel assignment).
