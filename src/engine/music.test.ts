@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countAt, synced, timeAt, validMusic, peaks, peakBetween } from './music';
+import { countAt, countsPlaced, synced, timeAt, validMusic, peaks, peakBetween } from './music';
 
 describe('music timing from taps', () => {
   const taps = [2, 2.5, 3, 3.5, 4.5, 5.5]; // counts 0–3 at 120 bpm, then a slowdown to 60 bpm (a ritard)
@@ -31,5 +31,16 @@ describe('waveform peaks', () => {
     expect(peakBetween(p, 100, 0, 0.005)).toBe(0.5); // inside the first slice
     expect(peakBetween(p, 100, 0, 0.02)).toBe(1);
     expect(peakBetween(p, 100, 5, 6)).toBe(0); // past the end
+  });
+});
+
+describe('how many counts have a time', () => {
+  it('says how many of the show\'s counts are placed', () => {
+    expect(countsPlaced(120, 403, 'placed')).toBe('120 of 403 counts placed');
+    expect(countsPlaced(403, 403, 'tapped')).toBe('403 of 403 counts tapped');
+  });
+  it('never says more than all: taps past the last set (a Pyware sync, or tapping on) are counted apart', () => {
+    expect(countsPlaced(408, 403, 'placed')).toBe('All 403 counts placed, and 5 past the last set');
+    expect(countsPlaced(404, 403, 'tapped')).toBe('All 403 counts tapped, and 1 past the last set');
   });
 });

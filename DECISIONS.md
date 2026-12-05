@@ -1060,3 +1060,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
   - On a touch screen, **Import…** and the score button ask for any data file (`application/octet-stream`), so every file can be picked and there's no photo or camera menu. A file that isn't a show or a score gets the same message it would on a computer. Computers keep their filtered list.
   - Anything focusable that isn't a control (a scrolling list, a prop in the sidebar, a step warning on the timeline) shows the app's own focus ring, not the browser's.
 - **Not tested here:** the iPhone 18 Pro and iPhone SE only get the performer view, so the import summary can't open on them.
+
+## 2026-12-05 12:50 EST: "408 of 403 counts placed"
+- **Who:** Jason asked Claude to look into it; Claude chose the wording (*Jason can veto*).
+- **Context:** After importing a Pyware show synced to its music, **Music** said "408 of 403 counts placed." The show's 402 counts have 403 count points (count 0 to 402). The writer had tapped the sync in Pyware 5 counts past the end of the drill. The first tap is count 0 and the taps keep a steady pace through the last set, so the timing is right and nothing plays early or late. Only the menu's arithmetic was wrong: it counted every tap. **Tap the counts** had the same arithmetic, and tapping on past the last set is allowed there on purpose ("keep tapping as long as you like").
+- **Other options:** cut the extra taps off on import (they'd be lost if sets are added later); show just "All 403 counts placed."
+- **Decision:** The extra taps are kept. Both places now say "All 403 counts placed, and 5 past the last set" when there are more taps than counts, and "120 of 403 counts placed" otherwise (`countsPlaced` in `src/engine/music.ts`, with tests).
