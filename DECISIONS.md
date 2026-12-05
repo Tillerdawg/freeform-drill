@@ -1042,4 +1042,5 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
   - **Close** moved to the bottom right of **Keyboard shortcuts**. So a long dialog still opens at its title, a dialog no longer scrolls to put its first button in view when it opens (`useDialog`).
   - Names: the shows dialog is titled **My shows**, like the menu item that opens it, and its back button says **Back to My shows**. **Tap the counts** is announced by its title. "FreeFORM's" uses the straight apostrophe everywhere.
   - Green buttons: a button that only closes a dialog is plain (**Close** in **My shows**; **OK** in the import summary is now a plain **Close**). In **Line up** and **Tap the counts**, **Start** is plain, so only the big tap pad and **Done** are green. Their **Cancel** and **Done** moved to their own row at the bottom right, like the other dialogs.
+  - A failed copy in Share, and a failed music sync, are alerts in red too.
   - Spacing matches the rest of the dialogs (10 px became 8 or 12), dialog heights use `100dvh` (it follows the iPad's moving browser bars), and the hash-mark question in **Show settings** stacks above its parent.

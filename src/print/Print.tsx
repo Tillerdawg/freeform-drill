@@ -265,7 +265,7 @@ function Pages({ show, packet, preview }: { show: Show; packet: Packet; preview?
                   <thead><tr><th>Set</th><th>Cts</th>{meas && <th>Meas.</th>}<th>Side to side</th><th>Front to back</th>{job.single && <th>Notes</th>}{pictures && <th>Where</th>}</tr></thead>
                   <tbody>{c.rows.map((r) => (
                     <Fragment key={r.set}>
-                      <tr className={r.cue && !job.single ? 'has-cue' : undefined}><td>{r.set}</td><td>{r.counts}</td>{meas && <td className="meas">{r.measures}</td>}<td>{keep(r.side)}</td><td>{keep(r.front)}</td>{job.single && <td className="notes">{r.cue}</td>}{pictures && <td className="pic">{pictures.has(`${c.id}:${r.index}`) && <img src={pictures.get(`${c.id}:${r.index}`)} alt="" />}</td>}</tr>
+                      <tr className={r.cue && !job.single ? 'has-cue' : undefined}><td>{r.set}</td><td>{r.counts}</td>{meas && <td>{r.measures}</td>}<td>{keep(r.side)}</td><td>{keep(r.front)}</td>{job.single && <td className="notes">{r.cue}</td>}{pictures && <td className="pic">{pictures.has(`${c.id}:${r.index}`) && <img src={pictures.get(`${c.id}:${r.index}`)} alt="" />}</td>}</tr>
                       {r.cue && !job.single && <tr className="cue"><td></td><td colSpan={meas ? 4 : 3}>{r.cue}</td></tr>}
                     </Fragment>
                   ))}</tbody>

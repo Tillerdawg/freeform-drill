@@ -71,7 +71,7 @@ export function MusicSyncPreview({ show, map, scoreName, audioName, warning, dow
             ? `${flagged} ${flagged === 1 ? 'set to check' : 'sets to check'}. You can cancel to edit the drill first.`
             : 'All sets match.'}</p>
           {!!rows.length && <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-            {rows.map(({ set, issue, count }) => <li key={set.id} style={{ borderTop: '1px solid var(--line)', padding: '7px 0' }}>
+            {rows.map(({ set, issue, count }) => <li key={set.id} style={{ borderTop: '1px solid var(--line)', padding: '8px 0' }}>
               <strong>{added.has(set.id) ? 'Hold' : 'Set'} {set.name}</strong> · {set.counts} counts · {set.measures?.trim() ? `m. ${set.measures}` : 'No measures'} · arrives at count {count}
               <div style={{ color: issue || skipped.has(set.id) ? 'var(--warn)' : undefined }}>
                 {issue ?? (skipped.has(set.id) ? 'Measure range matched.' : 'Matched')}
@@ -80,7 +80,7 @@ export function MusicSyncPreview({ show, map, scoreName, audioName, warning, dow
             </li>)}
           </ul>}
         </div>
-        {error && <p role="alert" style={{ margin: 0, color: 'var(--warn)' }}>{error}</p>}
+        {error && <p role="alert" style={{ margin: 0, color: 'var(--danger)' }}>{error}</p>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
           <button onClick={onCancel} disabled={saving}>Cancel</button>
           <button className="primary" disabled={saving} onClick={() => onApply({ sets, taps })}>{saving ? 'Applying…' : 'Apply music sync'}</button>

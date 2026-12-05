@@ -118,7 +118,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
     } catch (e) { setBusy(`✗ ${e instanceof Error ? e.message : String(e)}`); }
   };
   const copy = async (text: string) => {
-    try { await navigator.clipboard.writeText(text); setNote('Link copied.'); } catch { setNote('Copy failed: select the link and copy it.'); }
+    try { await navigator.clipboard.writeText(text); setNote('Link copied.'); } catch { setNote('✗ Copy failed: select the link and copy it.'); }
   };
   const small: React.CSSProperties = { fontSize: 12, margin: '6px 0' };
   return (
@@ -252,7 +252,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
           </details>
         </>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          {note && <span role="status" style={{ marginRight: 'auto', alignSelf: 'center' }}>{note}</span>}
+          {note && <span role={failed(note) ? 'alert' : 'status'} style={{ marginRight: 'auto', alignSelf: 'center', color: failed(note) ? 'var(--danger)' : undefined }}>{note}</span>}
           <button onClick={onClose}>Close</button>
         </div>
       </div>
