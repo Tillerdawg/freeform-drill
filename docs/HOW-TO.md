@@ -626,7 +626,7 @@ The editor works on an iPad the same way it does on a computer, with a few touch
 - Turn on **Add to selection** to build up a selection without a Shift key.
 - On the timeline, tap a set to go to it and swipe to scroll. To move a set to a new count, touch and hold its button until it lifts, then drag. This works the same with a finger or an Apple Pencil. That way a tap or a swipe can't move a set by accident.
 - Tap **More tools** for the other drill tools. Tap it again to give that space back to the field. On a smaller iPad on its side, the metronome shows its picture beside its box.
-- On an upright iPad, the inspector starts hidden and opens below the field and timeline. When you pick a shape, **Select** opens there automatically, with the handles up on the field. Use **Shape** in the toolbar to switch shapes and scroll inside the inspector to see more options.
+- On an upright iPad, the inspector starts open, below the field and timeline. The field is as wide as the screen either way, so hiding it (the sidebar button) only leaves empty space. When you pick a shape, **Select** opens there automatically, with the handles up on the field. Use **Shape** in the toolbar to switch shapes and scroll inside the inspector to see more options.
 - For more room, hide the timeline, the inspector, or both with the buttons at the right end of the toolbar. The field grows to fill that space and fits again.
 
 ![Editing an arc with the inspector docked below the timeline on an upright iPad](img/ipad-portrait.png)

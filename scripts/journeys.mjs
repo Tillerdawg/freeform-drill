@@ -153,7 +153,7 @@ await journey('On iPad the tools are reachable and the portrait inspector leaves
     await tools.getByRole('button', { name: 'Markup', exact: true }).tap();
     await page.getByRole('menuitemradio', { name: 'Arrow', exact: true }).waitFor();
     await page.getByRole('button', { name: 'More tools' }).tap();
-    await page.getByRole('button', { name: 'Sidebar' }).tap();
+    check(await page.getByRole('button', { name: 'Sidebar' }).getAttribute('aria-pressed') === 'true', 'an upright iPad should start with the sidebar open');
     await page.getByRole('tab', { name: 'Select', exact: true }).tap();
     await page.getByRole('button', { name: 'Select all', exact: true }).tap();
     await page.getByRole('button', { name: 'More tools' }).tap();
