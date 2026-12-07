@@ -60,7 +60,14 @@ const themeScript = (lang: 'en' | 'es') => `<script>(function () {
 export function guidePage(md: string, o: PageOptions = GUIDE): string {
   const marked = new Marked({
     renderer: {
-      table(this: Renderer, token: Tokens.Table) { // a wide table scrolls by itself, not the whole page on a phone
+      table(this: Renderer, token: Tokens.Table) {
+        const cell = (c: Tokens.TableCell) => this.parser.parseInline(c.tokens);
+        if (token.header.length >= 5) { // too wide for a phone: there each row is a card, every cell named by its column
+          const names = token.header.map(cell);
+          const rows = token.rows.map((r) => `<tr>${r.map((c, i) => `<td>${i ? `<span class="label">${names[i]}: </span>` : ''}${cell(c)}</td>`).join('')}</tr>\n`);
+          return `<table class="cards">\n<thead><tr>${names.map((n) => `<th>${n}</th>`).join('')}</tr></thead>\n<tbody>\n${rows.join('')}</tbody>\n</table>\n`;
+        }
+        // any other table too wide for the screen scrolls by itself, not the whole page
         return `<div class="table" tabindex="0">${Renderer.prototype.table.call(this, token)}</div>\n`;
       },
       heading(this: { parser: { parseInline: (t: Tokens.Heading['tokens']) => string } }, { tokens, depth, text }: Tokens.Heading) {
@@ -100,6 +107,15 @@ document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : win
   .table { overflow-x: auto; }
   .table:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .label { display: none; font-weight: 600; }
+  @media (max-width: 599px) {
+    .cards, .cards tbody, .cards tr, .cards td { display: block; }
+    .cards thead { display: none; }
+    .cards tr { border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+    .cards td { border: 0; padding: 2px 0; }
+    .cards td:first-child { font-weight: 700; }
+    .label { display: inline; }
+  }
   code { background: var(--surface-2); padding: 1px 4px; border-radius: 4px; }
   h2 { margin-top: 2em; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
   [id] { scroll-margin-top: 64px; } /* clear of the sticky header after a contents link */

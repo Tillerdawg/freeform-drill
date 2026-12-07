@@ -1073,8 +1073,8 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** a longer timeout for these tests (a slower disk would still fail them); building the database in memory (Node 22 can't hand back its bytes).
 - **Decision:** `makeDatabase` sets `PRAGMA synchronous = OFF`. The file is read back and deleted at once, so it never needs to survive a crash.
 
-## 2026-12-07 12:25 EST: Wide tables in the guide scroll by themselves
-- **Who:** Jason asked Claude to fix the guide scrolling sideways on phones; Claude chose how (*Jason can veto*).
+## 2026-12-07 12:25 EST: Wide tables in the guide don't scroll the page on phones
+- **Who:** Jason asked Claude to fix the guide scrolling sideways on phones, then chose cards over swiping for the wide table. Claude chose the details (*Jason can veto*).
 - **Context:** The five-column table under "Send the show to your performers" made the whole guide scroll sideways on a phone (78 px on an iPhone SE, 58 px on an iPhone 15).
-- **Other options:** smaller text or words broken mid-word (still tight, and less readable); stack each row as a card on phones (more code); rewrite the table with fewer columns.
-- **Decision:** Every table on the guide, student, and privacy pages sits in its own box that scrolls sideways when it must. The box takes keyboard focus and shows the gold ring.
+- **Other options:** swipe the table sideways in its own box (columns hidden until you swipe); smaller text or words broken mid-word; rewrite the table with fewer columns.
+- **Decision:** Below 600 px wide, a table with five or more columns shows each row as a card: the first cell is the card's title, and every other cell is named by its column. Other tables sit in a box that scrolls sideways by itself if it must, takes keyboard focus, and shows the gold ring. This covers the guide, student, and privacy pages.

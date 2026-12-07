@@ -21,11 +21,18 @@ describe('the guide page', () => {
     expect(html).toContain('src="../logo-small-light.svg" alt="FreeFORM Drill"');
     expect(studentPage(estudiantes, 'es')).toContain('<a class="logo" href="../../es/"><img class="dark-only" src="../../logo-small.svg"');
   });
-  it('puts every table in a box that scrolls by itself, reachable by keyboard, so a phone page never scrolls sideways', () => {
-    const tables = html.match(/<table>/g)!.length;
-    expect(tables).toBeGreaterThan(1);
-    expect(html.match(/<div class="table" tabindex="0"><table>/g)).toHaveLength(tables);
+  it('puts every narrow table in a box that scrolls by itself, reachable by keyboard, so a phone page never scrolls sideways', () => {
+    const narrow = html.match(/<table>/g)!.length;
+    expect(narrow).toBeGreaterThan(1);
+    expect(html.match(/<div class="table" tabindex="0"><table>/g)).toHaveLength(narrow);
     expect(html).toContain('.table { overflow-x: auto; }');
+  });
+  it('labels each cell of a table with five or more columns, so a phone can show every row as a card', () => {
+    const page = guidePage('| What | B | C | D | **E** |\n|---|---|---|---|---|\n| one | 2 | 3 | 4 | 5 |\n');
+    expect(page).toContain('<table class="cards">');
+    expect(page).toContain('<tr><td>one</td><td><span class="label">B: </span>2</td>');
+    expect(page).toContain('<span class="label"><strong>E</strong>: </span>5</td></tr>');
+    expect(html.match(/<table class="cards">/g)).toHaveLength(1); // "Send the show to your performers"
   });
   it('makes anchors the way GitHub does', () => {
     expect(slug('Shapes: lines, arcs, and letters')).toBe('shapes-lines-arcs-and-letters');
