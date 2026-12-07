@@ -1,3 +1,4 @@
+import { DEFAULT_GROUPS, validStartingGroups, type StartingGroup } from '../engine/groups';
 import { DEFAULT_SECTIONS, validSectionList, type SectionList, type Show } from '../engine/show';
 import { sameList } from './SectionListEditor';
 
@@ -18,3 +19,15 @@ export function saveStartingList(list: SectionList): boolean {
   try { localStorage.setItem(KEY, JSON.stringify(list.map(({ name, letter, color }) => ({ name, letter, ...(color ? { color } : {}) })))); return true; } catch { return false; }
 }
 export function clearStartingSections() { try { localStorage.removeItem(KEY); } catch { /* nothing stored */ } }
+
+// Groups of whole sections (Winds, Brass) start new shows too, held by section letter, like the starting sections.
+const GROUPS = 'freeform:starting-groups';
+/** The groups a new show starts with: FreeFORM's (Brass, Woodwinds, Battery, Color Guard) until the writer saves or deletes one. */
+export function startingGroups(): StartingGroup[] {
+  try { const kept = localStorage.getItem(GROUPS); return kept === null ? DEFAULT_GROUPS : validStartingGroups(JSON.parse(kept)); } catch { return DEFAULT_GROUPS; }
+}
+/** Keep `g` for new shows, in place of one with the same name; null forgets that name. Returns false if the browser won't store it. */
+export function keepStartingGroup(name: string, g: StartingGroup | null): boolean {
+  const list = startingGroups().filter((x) => x.name !== name);
+  try { localStorage.setItem(GROUPS, JSON.stringify(g ? [...list, g] : list)); return true; } catch { return false; }
+}

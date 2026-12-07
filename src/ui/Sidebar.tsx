@@ -20,6 +20,7 @@ import {
   type FrontDir, type FrontRef, type Section, type Show, type SideDir,
 } from '../engine/show';
 import { NumberField } from './NumberField';
+import { GroupPicker, GroupsEditor, lookOf } from './Groups';
 
 export type Tool = 'select' | 'add' | 'text' | 'arrow' | 'draw' | 'turn'; // turn: click to add an FTL leader's turning points
 export type Snap = 1 | 0.5 | 0.25 | 0;
@@ -94,13 +95,14 @@ export function Sidebar(p: Props) {
           return <p style={{ margin: '4px 0 0' }}>{label(show, x)} to {label(show, y)}: {d} step{d === 1 ? '' : 's'} apart</p>;
         })()}
         <div style={row}>
-          <button onClick={() => p.setSelected(new Set(show.performers.filter((x) => !p.look[x.section]).map((x) => x.id)))} disabled={!show.performers.length} title="Select every performer you can see (⌘A / Ctrl+A)">Select all</button>
+          <button onClick={() => p.setSelected(new Set(show.performers.filter((x) => !lookOf(p.look, x)).map((x) => x.id)))} disabled={!show.performers.length} title="Select every performer you can see (⌘A / Ctrl+A)">Select all</button>
           <select aria-label="Select a section" value="" disabled={!show.performers.length}
             onChange={(e) => { const sec = e.target.value; if (sec) p.setSelected(new Set(show.performers.filter((x) => x.section === sec).map((x) => x.id))); }}>
             <option value="" disabled>Select a section…</option>
             {show.sections.filter((s) => !p.look[s.id] && show.performers.some((x) => x.section === s.id)).map((s) => <option key={s.id} value={s.id}>{s.letter} · {s.name}</option>)}
           </select>
         </div>
+        <GroupPicker show={show} setShow={setShow} selected={selected} setSelected={p.setSelected} look={p.look} adding={p.adding} />
         <div style={row}>
           <button onClick={p.onCopy} disabled={!(selected.size && onSet >= 0)} title="Copy the selected performers' spots in this set (⌘C / Ctrl+C)">Copy spots</button>
           <button onClick={p.onPaste} disabled={!(p.clip && onSet >= 0)} title="Put the copied performers on the copied spots in this set (⌘V / Ctrl+V)">Paste spots{p.clip ? ` (${p.clip})` : ''}</button>
@@ -263,6 +265,7 @@ export function Sidebar(p: Props) {
           <div style={{ marginTop: -1 }}>
             <Movements show={show} setShow={setShow} ask={mvAsk} />
             <SectionsEditor show={show} setShow={setShow} cur={cur} look={p.look} setLook={p.setLook} selected={p.selected} setSelected={p.setSelected} />
+            <GroupsEditor show={show} setShow={setShow} selected={p.selected} look={p.look} setLook={p.setLook} />
             <PropsEditor show={show} setShow={setShow} onSet={onSet} selected={p.selectedProp} setSelected={p.setSelectedProp} />
             <TraceEditor show={show} setShow={setShow} onTrace={p.onTrace} ask={p.traceAsk} />
             <Roster show={show} setShow={setShow} selected={selected} setSelected={p.setSelected} />

@@ -57,6 +57,9 @@ import { practiceShow, sampleShow } from './engine/sample';
 import { AUTOSAVE } from './ui/showStore';
 import { IconExport, IconFit, IconHelp, IconLayout, IconShare, IconZoomIn, IconZoomOut } from './ui/icons';
 import { useSettled } from './ui/useSettled';
+import { lookOf } from './ui/Groups';
+import { groupMembers, groupsFromStarting } from './engine/groups';
+import { startingGroups } from './ui/startingSections';
 import { ShortcutsDialog } from './ui/Shortcuts';
 import { backupDue, DAY, readTime, UNEXPORTED, unexportedKey, writeTime } from './ui/backupReminder';
 export { AUTOSAVE };
@@ -64,6 +67,11 @@ const GUIDE = '../guide/'; // made from docs/HOW-TO.md when the site is built
 const fileSavedKey = (id?: string) => `freeform:file-saved:${id}`, SNOOZE = 'freeform:backup-later';
 // Made once: building a date format is slow, and the save status asks for one on every render.
 const CLOCK = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' }), SHORT_DATE = new Intl.DateTimeFormat([], { month: 'short', day: 'numeric' });
+/** A new show with the writer's starting groups (Brass, Woodwinds…), matched to its sections by letter. */
+function startingShow(sections: SectionList, field: FieldSpec): Show {
+  const made = newShow(sections, field), groups = groupsFromStarting(made, startingGroups());
+  return groups.length ? { ...made, groups } : made;
+}
 const LOOK = 'freeform:section-view'; // which sections are dimmed or hidden in the editor
 
 /** This tab, so a tab can tell another tab's saves from its own (EDITED). */
@@ -97,7 +105,7 @@ function loadAutosave(): Show {
     // Bad data: keep a copy before the fresh show's autosave overwrites it.
     try { if (raw) localStorage.setItem(`${AUTOSAVE}:unreadable`, raw); } catch { /* storage blocked */ }
   }
-  return newShow(startingSections(), startingField());
+  return startingShow(startingSections(), startingField());
 }
 
 const toBase64 = (b: Blob) => new Promise<string>((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] ?? ''); r.onerror = () => fail(r.error); r.readAsDataURL(b); });
@@ -436,7 +444,7 @@ export function App() {
   // Sections dimmed or hidden in the editor (a view setting kept in this browser, not in the show): sectionId → 'dim' | 'hide'.
   const [look, setLookRaw] = useState<Record<string, 'dim' | 'hide'>>(() => { try { return JSON.parse(localStorage.getItem(LOOK) ?? '{}') ?? {}; } catch { return {}; } });
   const setLook = (l: Record<string, 'dim' | 'hide'>) => { setLookRaw(l); try { localStorage.setItem(LOOK, JSON.stringify(l)); } catch { /* storage blocked */ } };
-  const faded = useMemo(() => new Map(show.performers.flatMap((p) => (look[p.section] ? [[p.id, look[p.section]] as const] : []))), [show.performers, look]);
+  const faded = useMemo(() => new Map(show.performers.flatMap((p) => { const l = lookOf(look, p); return l ? [[p.id, l] as const] : []; })), [show.performers, look]);
   useEffect(() => { if (selected.size && [...selected].some((id) => faded.has(id))) setSelected(new Set([...selected].filter((id) => !faded.has(id)))); }, [faded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Copy and paste spots: the selected performers' spots in one set, put back on the same performers in another.
@@ -702,12 +710,23 @@ export function App() {
     const p = show.performers.find((p) => p.id === id);
     if (!p) return;
     setPlaying(false); setShapeEdit(null); setSelectedProp(null); setSelectedMark(null); setTool('select'); setReviewFocus(null);
-    if (look[p.section]) {
-      const next = { ...look }; delete next[p.section]; setLook(next);
+    if (lookOf(look, p)) {
+      const next = { ...look }; delete next[p.section]; delete next[p.id]; setLook(next);
     }
     setSelected(new Set([id]));
     if (positions[id]) framePerformers([positions[id]]);
     else setNotice({ t, text: `${label(show, p)} has no spot here.` });
+  };
+  /** Find picked a group: select its performers, showing any that were dimmed or hidden. */
+  const findGroup = (id: string) => {
+    const g = show.groups?.find((x) => x.id === id);
+    if (!g) return;
+    setPlaying(false); setShapeEdit(null); setSelectedProp(null); setSelectedMark(null); setTool('select'); setReviewFocus(null);
+    const ids = groupMembers(show, g), ps = show.performers.filter((p) => ids.includes(p.id));
+    if (ps.some((p) => lookOf(look, p))) { const next = { ...look }; for (const p of ps) { delete next[p.section]; delete next[p.id]; } setLook(next); }
+    setSelected(new Set(ids));
+    const at = ids.flatMap((x) => positions[x] ?? []);
+    if (at.length) framePerformers(at);
   };
   // Zoom as a percent of Fit: 100% shows the whole field.
   const zoomPct = view && canvasRef.current?.width ? Math.round((100 * view.scale) / fitView(canvasRef.current.width, canvasRef.current.height, fieldOf(show)).scale) : 100;
@@ -1185,7 +1204,7 @@ export function App() {
     saveStartingField(field); // the next new show starts on the same surface
     saveStartingList(sections); // and with the same sections and letters (Jason, 2026-11-22)
     await leave(async () => {
-      openShow({ ...newShow(sections, field), title }); // nothing to back up yet
+      openShow({ ...startingShow(sections, field), title }); // nothing to back up yet
       setTool('select'); // the blank field's note leads: Enter section counts, Import a roster, or the sample (Jason, 2026-11-21)
     });
   };
@@ -1244,7 +1263,7 @@ export function App() {
       await forgetShow(id);
       writeTime(unexportedKey(id), null);
       const next = (await listShows())[0];
-      openShow(next ? await loadShow(next.id) : newShow(startingSections(), startingField()));
+      openShow(next ? await loadShow(next.id) : startingShow(startingSections(), startingField()));
       disposable.current = !next; // the last show is gone: the blank one in its place is throwaway, like a first visit's
     },
     restore: async (version) => {
@@ -1503,7 +1522,7 @@ export function App() {
       </div>
       </div>
       {finding && <FindDrill show={show} mode={finding} setMode={setFinding} look={look} hasSpot={(id) => !!positions[id]}
-        onSet={(i) => { focusIssue(null); setPlaying(false); setT(starts[i]); setTimelineOpen(true); }} onPerformer={findPerformer} onClose={() => setFinding(null)} />}
+        onSet={(i) => { focusIssue(null); setPlaying(false); setT(starts[i]); setTimelineOpen(true); }} onPerformer={findPerformer} onGroup={findGroup} onClose={() => setFinding(null)} />}
       {sharing && <ShareDialog show={show} onClose={() => setSharing(false)} published={(p) => { setShow((s) => ({ ...s, revision: p.revision, revisionSig: p.revisionSig })); keepPublished(p); }} />}{/* the copy phones get, for Print's "only what changed" */}
       {roster && <RosterImport show={show} setShow={setShow} onClose={() => setRoster(false)} />}
       {newing && <NewShowDialog onStart={fresh} onClose={() => setNewing(false)} />}

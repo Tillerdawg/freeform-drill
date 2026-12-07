@@ -1,4 +1,5 @@
 // Show data model and the pure operations on it. All positions are in steps (see coords.ts).
+import type { Group } from './groups';
 import { COURTS, HASHES, FIELD_WIDTH, GOAL_LINE_X, STEP_LIMIT, distance, fieldDepth, ftlPositions, stepSize, type FieldSpec, type Floor, type HashPreset, type Point, type StepTier } from './coords';
 import { assign } from './shapes';
 import { validMusic, type Music } from './music';
@@ -154,6 +155,8 @@ export interface Show {
   /** 'manual' once the director names a set by hand: adding or deleting a set then leaves every other set's name alone.
    * Missing = automatic (sets are renumbered 1, 1A, 2… as they're added and deleted). numberSetsInOrder turns it back on. */
   setNaming?: 'manual';
+  /** Named groups of sections and performers to select together (see groups.ts). */
+  groups?: Group[];
   /** The opening tempo (bpm): the Tempo box beside Play, kept with the show so phones start there. Missing = DEFAULT_TEMPO (120). */
   tempo?: number;
 }
@@ -1158,10 +1161,10 @@ export function yFrom(ref: FrontRef, steps: number, dir: FrontDir, hash: HashPre
 
 /**
  * A short fingerprint of what performers see: everything in the show except the revision itself, warnings the director
- * dismissed, the step limit (it only changes warnings), and the tracing picture. Two shows with the same drill match.
+ * dismissed, the step limit (it only changes warnings), the tracing picture, and named groups (editor only). Two shows with the same drill match.
  */
 export function drillSig(show: Show): string {
-  const { revision: _r, revisionSig: _s, dismissed: _d, stepLimit: _l, trace: _t, ...drill } = show;
+  const { revision: _r, revisionSig: _s, dismissed: _d, stepLimit: _l, trace: _t, groups: _g, ...drill } = show;
   const text = JSON.stringify(drill);
   let h = 0x811c9dc5; // FNV-1a, 32 bits: not for security, just "did it change"
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);

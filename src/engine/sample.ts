@@ -66,6 +66,9 @@ function build(practice: boolean): Show {
   // A platform behind the battery that rolls toward Side 2 and turns for set 3.
   const stage = addProp(show, 'Platform', 12, 4, false, { x: 0, y: 66 });
   show = placeProp(stage.show, 2, stage.id, { x: 24, y: 66, angle: 90 });
+  // The groups every new show starts with, and one a director might add: Winds, which overlaps Woodwinds and Brass.
+  const g = (id: string, name: string, letters: string) => ({ id, name, sections: [...letters].map(sec) });
+  show = { ...show, groups: [g('g-woodwinds', 'Woodwinds', 'FKA'), g('g-brass', 'Brass', 'PHNET'), g('g-battery', 'Battery', 'SQBC'), g('g-guard', 'Color Guard', 'G'), g('g-winds', 'Winds', 'FKAPHNET')] };
   if (!practice) return setTempo(show, 2, 132); // a tempo change to see: the move into set 3 is a little faster ("tempo = 132" on the timeline)
 
   // The practice show's problems, each told in its set's notes (the set where Review points).

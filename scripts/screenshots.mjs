@@ -434,6 +434,13 @@ shot('sections', async () => {
   await page.waitForTimeout(200);
   await save(page, 'sections', await fromHere(head));
 });
+shot('groups', async () => {
+  const page = await editor();
+  await tab(page, 'Select');
+  await page.getByRole('group', { name: 'Groups' }).getByRole('button', { name: /^Brass/ }).click();
+  await page.waitForTimeout(300);
+  await save(page, 'groups', await around(page.getByRole('group', { name: 'Groups' }).locator('xpath=ancestor::section[1]')));
+});
 shot('roster', async () => {
   const page = await editor();
   await tab(page, 'Show');
