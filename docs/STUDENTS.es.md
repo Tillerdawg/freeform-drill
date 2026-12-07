@@ -10,9 +10,9 @@ Si el enlace se abre dentro de otra app (Instagram, Snapchat o una app del equip
 
 ## 2. Elige quién eres
 
-Toca el cuadro de arriba y búscate. Puedes buscar por tu nombre o por tu punto, como **G6**. El teléfono recuerda quién eres.
+Toca el cuadro de arriba y búscate. Puedes buscar por tu nombre o por tu punto, como **G6**. El teléfono recuerda quién eres. La primera vez, esta lista sale de lado como el campo, así que gira el teléfono para leerla.
 
-![Eligiendo quién eres](img/phone-who.png)
+![Eligiendo quién eres](img/phone-who-es.png)
 
 ## 3. Lee tus puntos
 
@@ -25,7 +25,7 @@ Sostén el teléfono vertical. **Mis puntos** muestra un set a la vez, en una ta
 
 Los números de set de arriba van directo a un set (desliza la fila para ver más), y el set en el que estás se queda en el medio. **‹ Set anterior** y **Set siguiente ›** se quedan abajo en la pantalla. **Todos los sets** muestra todos los sets a la vez, como toda la hoja de puntos, con **Ir a** arriba; toca un set ahí para ver su tarjeta.
 
-![Mis puntos en un teléfono vertical](img/phone.png)
+![Mis puntos en un teléfono vertical](img/phone-es.png)
 
 **"No es en línea recta (mira el movimiento)"** quiere decir que tu camino se curva o gira: un follow-the-leader, un giro o un camino que dibujó tu director. No camines derecho al nuevo lugar. Toca **▶ Ver el movimiento** en esa tarjeta para ver el camino. **Volver a mi punto** te lleva a la tarjeta de ese set. Los controles de reproducción y repetición siguen a la vista al recorrer las notas.
 
@@ -35,7 +35,7 @@ Los números de set de arriba van directo a un set (desliza la fila para ver má
 
 Pon el teléfono de lado, o toca **Campo**, para ver toda la banda. **Campo** siempre está de lado: si tu teléfono está vertical (o tiene bloqueada la rotación), muestra el campo girado, así que solo gira el teléfono para leerlo.
 
-![El campo en un teléfono de lado](img/phone-field.png)
+![El campo en un teléfono de lado](img/phone-field-es.png)
 
 - **Reproducir** corre el drill. Toca el número de un set para ir a él.
 - **Seguir mi punto** te mantiene en el centro de la pantalla.
@@ -53,7 +53,7 @@ Una línea en el teléfono (arriba de **Mis puntos**, y debajo del campo) te dic
 
 Cuando llega una revisión nueva, el teléfono te dice qué cambió para ti. **Mis puntos** empieza con un recuadro, **Qué cambió para ti en la revisión 7**, con cada set donde cambió tu lugar, tus tiempos, tu camino o tus notas. Toca uno para ir a él. Esas tarjetas también dicen **Cambió:** hasta que tocas **Entendido**. Si dice **Nada cambió para ti**, estás listo.
 
-![Qué cambió después de una actualización](img/phone-changed.png)
+![Qué cambió después de una actualización](img/phone-changed-es.png)
 
 ¿Sigues con una revisión vieja después de buscar? Pídele el enlace nuevo a tu director.
 

@@ -48,12 +48,12 @@ describe('the student quickstart pages', () => {
     expect(en).toContain('href="../guide/"'); // the "director's guide" link, written for GitHub as HOW-TO.md
     expect(en).toContain('href="../es/students/"');
     expect(es).toContain('<html lang="es">');
-    expect(es).toContain('src="../../guide/img/phone.png"');
+    expect(es).toContain('src="../../guide/img/phone-es.png"');
     expect(es).toContain('href="../../students/"');
   });
-  it('cover the same steps in both languages, with the same pictures', () => {
+  it('cover the same steps in both languages, with the same pictures, each in its own language', () => {
     const heads = (m: string) => [...m.matchAll(/^## /gm)].length, pics = (m: string) => [...m.matchAll(/\]\((img\/[^)]+)\)/g)].map((x) => x[1]);
     expect(heads(estudiantes)).toBe(heads(students));
-    expect(pics(estudiantes)).toEqual(pics(students));
+    expect(pics(estudiantes)).toEqual(pics(students).map((p) => p.replace('.png', '-es.png')));
   });
 });

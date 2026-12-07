@@ -106,15 +106,17 @@ When the field has no performers, the **Add performers** note in the middle of t
 
 FreeFORM's list is Flute (F), Clarinet (K), Alto Sax (A), Tenor Sax (X), Trumpet (P), Mellophone (H), Trombone (N), Baritone (E), Tuba (T), Snare (S), Quads (Q), Bass Drum (B), Cymbals (C), and Color Guard (G). There's no front ensemble, since they usually stay put, but you can add one. You don't have to use FreeFORM's letters: set your own in **New show…** or **Enter section counts**, or change them here.
 
+Each row shows the section's letter, name, and how many are in it. **Edit** on a row opens what you can change; **Done** closes it.
+
 In the Sections list you can:
 
-- Rename a section or change its letter. Each section needs its own letter, since two sections with one letter would both have an A1. If you type a letter another section has, nothing changes: FreeFORM says which section has it, and the box goes back to the old letter when you click away. To swap two sections' letters, give one a spare letter first. A show from an older file can have two sections that share a letter; they're flagged in red, and **Review** lists them, until you give one its own.
-- Give a section a color with the swatch. Its dots show in that color on the field, on phones, and on printed charts. **Clear colors** goes back to plain dots.
-- Change how many are in a section with the number beside its name. Type a bigger number to add players: they get the next numbers and wait in a row on the front sideline, centered on the 50, in every set. They're picked when they arrive, so you can drag them right into place. Type a smaller number and FreeFORM asks which players go: pick them on the field (Shift-click for more than one), and the note under the section lists who you've picked. **Remove** takes them out of the whole show, drill and all, and Undo brings them back.
-- Delete a section. If it has performers, you pick where they go. (New sections are added from **Add**; see below.)
+- Rename a section or change its letter, under **Edit**. Each section needs its own letter, since two sections with one letter would both have an A1. If you type a letter another section has, nothing changes: FreeFORM says which section has it, and the box goes back to the old letter when you click away. To swap two sections' letters, give one a spare letter first. A show from an older file can have two sections that share a letter; they're flagged in red, and **Review** lists them, until you give one its own.
+- Give a section a color with the **Color** swatch under **Edit**. Its dots show in that color on the field, on phones, and on printed charts. **Clear colors** goes back to plain dots.
+- Change how many are in a section with **How many** under **Edit**. Type a bigger number to add players: they get the next numbers and wait in a row on the front sideline, centered on the 50, in every set. They're picked when they arrive, so you can drag them right into place. Type a smaller number and FreeFORM asks which players go: pick them on the field (Shift-click for more than one), and the note under the section lists who you've picked. **Remove** takes them out of the whole show, drill and all, and Undo brings them back.
+- Delete a section with **Delete** under **Edit**. If it has performers, you pick where they go. (New sections are added from **Add**; see below.)
 - Move performers to another section: select them on the field, then pick the new section from **Section** in the sidebar's **Select** tab (see [Select and move performers](#select-and-move-performers)).
 - Reorder the list by dragging the dotted grip at the left of a row, or use **Sort** for score order, by letter, or by name. Dot sheets print in this order.
-- Renumber a section with **#**: **Close the gaps** (X4, X5, X6 become X1, X2, X3), **Left to right** (Side 1 to Side 2), or **Front to back** (rank by rank), as they stand in the current set.
+- Renumber a section with **Renumber…** under **Edit**: **Close the gaps** (X4, X5, X6 become X1, X2, X3), **Left to right** (Side 1 to Side 2), or **Front to back** (rank by rank), as they stand in the current set.
 
 If your program always uses the same sections, set them up once and choose **Starting list → Use this list for new shows**. New shows in that browser will start with your list (**New show…** and **Enter section counts** keep it up to date too). **Back to FreeFORM's list** undoes it. When a Pyware file doesn't say which instrument each symbol is, FreeFORM names its sections from your list.
 
@@ -160,13 +162,13 @@ On a touch screen there's no Shift key, so turn on **Add to selection** in the s
 
 The Selection area also has **Select all** (⌘A, or Ctrl+A on Windows) and **Select a section…**, which picks every performer in that section. With two performers selected, it shows how many steps apart they are.
 
-**Moving performers to another section.** Select them, then pick the section from **Section** in the Selection area. They move to it for the whole show and keep their spots in every set. They're numbered after the section's performers, so with T1, T2, and T3 already there, two baritones become T4 and T5. (If you pick performers from more than one section, **Section** reads **Mixed** until you choose one.) To fill the gap they left, open **Sections** and use **#**, then **Close the gaps**, on their old section.
+**Moving performers to another section.** Select them, then pick the section from **Section** in the Selection area. They move to it for the whole show and keep their spots in every set. They're numbered after the section's performers, so with T1, T2, and T3 already there, two baritones become T4 and T5. (If you pick performers from more than one section, **Section** reads **Mixed** until you choose one.) To fill the gap they left, open **Sections**, then on their old section use **Edit**, **Renumber…**, **Close the gaps**.
 
 **Copying spots from one set to another.** Select performers, click **Copy spots** (⌘C, or Ctrl+C), go to another set, and click **Paste spots** (⌘V, or Ctrl+V). The same performers go back to the same spots. This is handy for a picture that comes back later in the show.
 
 **Grid** (in the toolbar) sets how dragging and adding land: on a **Whole step**, **Half step**, or **Quarter step** grid, or anywhere (**Free**). If performers are already off the grid (after a rotate, a shape, or an import), select them and click **Snap to grid** to round them onto the grid (with **Free** chosen, onto whole steps). FreeFORM warns you if two performers would land on the same spot.
 
-**Dimming or hiding sections.** When the field is crowded, open **Sections** in the sidebar and click the first button on a section's row. It cycles **On**, **Dim** (drawn faint, with no labels), and **Off** (hidden). Dimmed and hidden performers can't be clicked, boxed, or picked by **Select all**, and their paths aren't drawn, so you can write the guard without grabbing the horns. **Show all** brings everyone back. This only changes your view in the editor, in this browser: printed charts and phones always show everyone.
+**Dimming or hiding sections.** When the field is crowded, open **Sections** in the sidebar and click the **Show** button on a section's row. It cycles **Show**, **Dim** (drawn faint, with no labels), and **Hide**. Dimmed and hidden performers can't be clicked, boxed, or picked by **Select all**, and their paths aren't drawn, so you can write the guard without grabbing the horns. **Show all** brings everyone back. This only changes your view in the editor, in this browser: printed charts and phones always show everyone.
 
 **Reading coordinates.** Click one performer and the sidebar's **Select** tab shows exactly where they are, in standard drill language. On the field, the one performer you picked gets a gold ring in four pieces, so you can find them under the mouse. The note in the bottom-left corner of the field that starts with **Pointer:** is where the mouse is, not where the performer stands.
 
@@ -570,7 +572,7 @@ To cut off a link (say, a student leaves the program), click **Stop sharing**, t
 
 **A two-minute guide for students.** Send your students [freeformdrill.org/students/](https://freeformdrill.org/students/) (in Spanish, [freeformdrill.org/es/students/](https://freeformdrill.org/es/students/)) with the show link the first time. It walks them through opening the link, picking who they are, reading their dots, watching a move, and checking their revision. The phone links to it too, under **My dots** and on its first screen. It's written in [docs/STUDENTS.md](STUDENTS.md).
 
-When a student opens your link on their phone, they pick who they are.
+When a student opens your link on their phone, they pick who they are. That first list is laid out sideways like the field, so they turn the phone to read it.
 
 ![Picking who you are on a phone](img/phone-who.png)
 

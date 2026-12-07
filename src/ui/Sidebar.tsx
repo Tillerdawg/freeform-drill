@@ -366,7 +366,8 @@ function LetterField({ show, i, setShow, onProblem, dup }: { show: Show; i: numb
 
 /** Rename, re-letter, add and delete sections. A letter belongs to one section; ones shared in older files are flagged. */
 function SectionsEditor({ show, setShow, cur, look, setLook, selected, setSelected }: { show: Show; setShow: (f: (s: Show) => Show) => void; cur: number; look: Props['look']; setLook: Props['setLook']; selected: Set<string>; setSelected: (s: Set<string>) => void }) {
-  // Shown → Dim → Hide → Shown: how a section is drawn in the editor while you write someone else's drill.
+  const [editing, setEditing] = useState<string | null>(null); // the one row whose values are open to change
+  // Show → Dim → Hide → Show: how a section is drawn in the editor while you write someone else's drill.
   const cycle = (id: string) => { const { [id]: was, ...rest } = look; setLook(was === 'hide' ? rest : { ...rest, [id]: was === 'dim' ? 'hide' : 'dim' }); };
   const faded = show.sections.filter((s) => look[s.id]).length;
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -393,17 +394,17 @@ function SectionsEditor({ show, setShow, cur, look, setLook, selected, setSelect
     <details style={box} ref={panel}>
       <summary><strong>Sections</strong> <span style={{ fontSize: 12, opacity: 0.7 }}>({show.sections.length}{faded ? `, ${faded} dimmed or hidden` : ''})</span></summary>
       <p style={{ margin: '6px 0 0', fontSize: 12, opacity: 0.75 }}>
-        <strong>On</strong>, <strong>Dim</strong>, <strong>Off</strong>: the first button on a row sets how a section is drawn in the editor while you write the others (Off hides it). Dimmed and hidden performers can't be picked. Printing and phones always show everyone.
+        <strong>Show</strong>, <strong>Dim</strong>, <strong>Hide</strong>: this button on a row sets how a section is drawn in the editor while you write the others. Dimmed and hidden performers can't be picked. Printing and phones always show everyone.
         {faded > 0 && <> <button onClick={() => setLook({})} style={{ fontSize: 12 }}>Show all</button></>}
       </p>
       <p style={{ margin: '6px 0 0', fontSize: 12, opacity: 0.75 }}>
-        The swatch colors the section's dots. The letter starts each label (A1, X1). The number is how many are in the section: type a bigger one to add players (they wait on the front sideline), or a smaller one and pick on the field who goes. To split a section, make a new one with Add ▾, Create New Section, then select its performers and change their Section.
+        <strong>Edit</strong> changes a section's letter, name, color, or how many are in it. The letter starts each label (A1, X1). For how many, type a bigger number to add players (they wait on the front sideline), or a smaller one and pick on the field who goes. To split a section, make a new one with Add ▾, Create New Section, then select its performers and change their Section.
       </p>
       {show.sections.map((s, i) => {
         const n = count(s.id), dup = dupes.has(s.letter.trim().toUpperCase()), last = show.sections.length - 1;
         return (
           <div key={s.id} ref={(el) => { rowEls.current[i] = el; }} style={{ boxShadow: landing(i), opacity: drag && drag.from === i && drag.to !== i ? 0.5 : 1 }}>
-            <div style={big() ? { ...row, flexWrap: 'wrap' } : { ...row, gap: 4 }}>{/* touch: 44 px controls; the name wraps rather than shrink. Mouse: tighter gaps leave the name more room */}
+            <div style={{ ...row, flexWrap: 'nowrap' }}>
               <button aria-label={`Move ${s.name} (drag up or down, or use the arrow keys)`} title="Drag up or down to reorder" className="icon"
                 style={{ cursor: drag ? 'grabbing' : 'grab', touchAction: 'none', padding: '4px 5px' }}
                 onPointerDown={(e) => {
@@ -425,27 +426,49 @@ function SectionsEditor({ show, setShow, cur, look, setLook, selected, setSelect
                 }}>
                 <IconGrip />
               </button>
-              <input type="color" aria-label={`Color for ${s.name}`} title={s.color ? `Dot color for ${s.name}` : `Pick a dot color for ${s.name} (none yet)`}
-                value={s.color ?? FIELD.ink} onChange={(e) => edit(i, { color: e.target.value })}
-                style={{ width: 24, height: 24, padding: 0, border: s.color ? '1px solid var(--line-strong)' : '1px dashed var(--muted)', borderRadius: 6, background: 'none', cursor: 'pointer', opacity: s.color ? 1 : 0.6 }} />
               <button aria-label={`${s.name}: ${look[s.id] === 'hide' ? 'hidden' : look[s.id] === 'dim' ? 'dimmed' : 'shown'} in the editor`} aria-pressed={!!look[s.id]} onClick={() => cycle(s.id)}
-                title="How this section is drawn in the editor: On, Dim, or Off (hidden). Click to change." style={{ width: 40, padding: '4px 0', fontSize: 12 }}>
-                {look[s.id] === 'hide' ? 'Off' : look[s.id] === 'dim' ? 'Dim' : 'On'}</button>
-              <LetterField show={show} i={i} setShow={setShow} dup={dup} onProblem={(text) => setLetterNote(text ? { id: s.id, text } : null)} />
-              <input aria-label={`Name of section ${s.letter}`} value={s.name} style={{ flex: 1, minWidth: big() ? 120 : 0 }} onChange={(e) => edit(i, { name: e.target.value })} />
-              <NumberField min={0} max={500} integer whenDone aria-label={`How many in ${s.name}`} value={n} className="no-spin" style={{ width: 38, boxSizing: 'border-box', flexShrink: 0, padding: '2px 4px', textAlign: 'right' }}
-                title={`${n} performer${n === 1 ? '' : 's'}. Type a bigger number to add players, or a smaller one to pick who goes.`}
-                onValue={(m) => {
-                  setRenumbering(null); setDeleting(null);
-                  if (m > n) { const r = growSection(show, s.id, m); setShow(() => r.show); setSelected(new Set(r.ids)); setShrinking(null); }
-                  else if (m < n) { setShrinking({ id: s.id, to: m }); setSelected(new Set()); }
-                  else setShrinking(null);
-                }} />
-              <button aria-label={`Renumber section ${s.name}`} title="Renumber this section 1, 2, 3…" className="icon" disabled={n < 1}
-                onClick={() => { setRenumbering(renumbering === s.id ? null : s.id); setDeleting(null); }}>#</button>
-              <button aria-label={`Delete section ${s.name}`} title="Delete this section" className="icon danger" disabled={show.sections.length < 2}
-                onClick={() => { setRenumbering(null); if (n) { setDeleting(s.id); setMoveTo(show.sections.find((x) => x.id !== s.id)!.id); } else setShow((sh) => removeSection(sh, s.id)); }}>×</button>
+                title="How this section is drawn in the editor: Show, Dim, or Hide. Click to change." style={{ width: 44, flexShrink: 0, padding: '4px 0', fontSize: 12 }}>
+                {look[s.id] === 'hide' ? 'Hide' : look[s.id] === 'dim' ? 'Dim' : 'Show'}</button>
+              {/* The values are read here and changed under Edit, so a long name has the width of the row (and wraps if it must). */}
+              <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                {s.color && <span aria-hidden="true" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 5, background: s.color, border: '1px solid var(--line-strong)', marginRight: 4 }} />}
+                <strong style={{ color: dup ? 'var(--danger)' : undefined }}>{s.letter}</strong> {s.name} <span style={{ opacity: 0.7 }}>({n})</span>
+              </span>
+              <button aria-label={`${editing === s.id ? 'Done editing' : 'Edit'} section ${s.name}`} aria-expanded={editing === s.id} style={{ flexShrink: 0, fontSize: 12 }}
+                onClick={() => { setEditing(editing === s.id ? null : s.id); setRenumbering(null); setDeleting(null); setLetterNote(null); }}>
+                {editing === s.id ? 'Done' : 'Edit'}</button>
             </div>
+            {editing === s.id && (
+              <div style={{ background: 'var(--surface)', padding: 6, borderRadius: 6, marginTop: 4, fontSize: 12 }}>
+                <div style={{ ...row, marginTop: 0 }}>
+                  Letter
+                  <LetterField show={show} i={i} setShow={setShow} dup={dup} onProblem={(text) => setLetterNote(text ? { id: s.id, text } : null)} />
+                  Name
+                  <input aria-label={`Name of section ${s.letter}`} value={s.name} style={{ flex: 1, minWidth: 120 }} onChange={(e) => edit(i, { name: e.target.value })} />
+                </div>
+                <div style={row}>
+                  How many
+                  <NumberField min={0} max={500} integer whenDone aria-label={`How many in ${s.name}`} value={n} className="no-spin" style={{ width: 38, boxSizing: 'border-box', flexShrink: 0, padding: '2px 4px', textAlign: 'right' }}
+                    title={`${n} performer${n === 1 ? '' : 's'}. Type a bigger number to add players, or a smaller one to pick who goes.`}
+                    onValue={(m) => {
+                      setRenumbering(null); setDeleting(null);
+                      if (m > n) { const r = growSection(show, s.id, m); setShow(() => r.show); setSelected(new Set(r.ids)); setShrinking(null); }
+                      else if (m < n) { setShrinking({ id: s.id, to: m }); setSelected(new Set()); }
+                      else setShrinking(null);
+                    }} />
+                  Color
+                  <input type="color" aria-label={`Color for ${s.name}`} title={s.color ? `Dot color for ${s.name}` : `Pick a dot color for ${s.name} (none yet)`}
+                    value={s.color ?? FIELD.ink} onChange={(e) => edit(i, { color: e.target.value })}
+                    style={{ width: 24, height: 24, padding: 0, border: s.color ? '1px solid var(--line-strong)' : '1px dashed var(--muted)', borderRadius: 6, background: 'none', cursor: 'pointer', opacity: s.color ? 1 : 0.6 }} />
+                </div>
+                <div style={row}>
+                  <button aria-label={`Renumber section ${s.name}`} title="Renumber this section 1, 2, 3…" disabled={n < 1}
+                    onClick={() => { setRenumbering(renumbering === s.id ? null : s.id); setDeleting(null); }}>Renumber…</button>
+                  <button aria-label={`Delete section ${s.name}`} className="danger" disabled={show.sections.length < 2}
+                    onClick={() => { setRenumbering(null); if (n) { setDeleting(s.id); setMoveTo(show.sections.find((x) => x.id !== s.id)!.id); } else setShow((sh) => removeSection(sh, s.id)); }}>Delete</button>
+                </div>
+              </div>
+            )}
             {letterNote?.id === s.id
               ? <div role="alert" style={{ color: 'var(--danger)', fontSize: 12, marginTop: 2 }}>{letterNote.text}</div>
               : dup && <div role="alert" style={{ color: 'var(--danger)', fontSize: 12, marginTop: 2 }}>Another section also uses "{s.letter}", so their labels clash. Give one its own letter.</div>}
@@ -468,7 +491,7 @@ function SectionsEditor({ show, setShow, cur, look, setLook, selected, setSelect
                 <div role="status" style={{ ...row, flexWrap: 'wrap', fontSize: 12, background: 'var(--surface)', padding: 6, borderRadius: 6 }}>
                   <span style={{ flexBasis: '100%' }}>
                     Pick the {need} {s.name} {who} to remove on the field (Shift-click for more than one). Their drill goes with them; Undo brings them back.
-                    {look[s.id] ? <> This section is {look[s.id] === 'hide' ? 'off' : 'dimmed'}, so set it to <strong>On</strong> to pick them.</> : null}
+                    {look[s.id] ? <> This section is {look[s.id] === 'hide' ? 'hidden' : 'dimmed'}, so set it to <strong>Show</strong> to pick them.</> : null}
                   </span>
                   <span style={{ flexBasis: '100%' }}>
                     Picked: {picked.length ? picked.map((x) => label(show, x)).join(', ') : 'none yet'}{picked.length > need ? ` (that's ${picked.length}; pick ${need})` : ''}.
