@@ -240,7 +240,7 @@ await journey('Find a measure and performer, focus a move warning, and preview a
   await review.getByRole('button', { name: 'Show list' }).click();
   await find.click();
   await page.getByRole('button', { name: 'Find performer', exact: true }).click();
-  const performer = page.getByRole('searchbox', { name: 'Search by name or dot' });
+  const performer = page.getByRole('searchbox', { name: 'Search by name, dot, or group' });
   await performer.fill('P1');
   await performer.press('Enter');
   await inspector.getByText(/^P1\b/).first().waitFor();
@@ -264,6 +264,35 @@ await journey('Find a measure and performer, focus a move warning, and preview a
   check(await share.getByRole('button', { name: 'Copy link' }).isEnabled(), 'the snapshot has no copy action');
   await share.getByRole('button', { name: 'Use Keep phones up to date' }).click();
   await share.getByRole('button', { name: 'Publish to phones' }).waitFor();
+});
+
+await journey('Named groups overlap: Brass plus Woodwinds saved as one group, found with Find, and dimmed from the Show tab', async (ctx) => {
+  const page = await editorWith(ctx, draft);
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByRole('button', { name: /^Try the sample show/ }).click();
+  const inspector = page.locator('.editor-inspector'), selectedLine = () => inspector.getByText(/^\d+ selected/).first().innerText();
+  await page.getByRole('tab', { name: /^Select/ }).click();
+  const groups = page.getByRole('group', { name: 'Groups' });
+  await groups.getByRole('button', { name: /^Brass/ }).click();
+  await groups.getByRole('button', { name: /^Woodwinds/ }).click({ modifiers: ['Shift'] });
+  check((await selectedLine()).startsWith('30 selected'), 'Shift-click did not add Woodwinds to Brass');
+  await groups.getByRole('button', { name: 'Save as group…' }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill('Horns and reeds');
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await groups.getByRole('button', { name: 'Horns and reeds (30)' }).waitFor();
+  await page.keyboard.press('Escape'); // nothing selected
+  await page.getByRole('button', { name: /^Find( set or performer)?…$/ }).click();
+  await page.getByRole('button', { name: 'Find performer', exact: true }).click();
+  const search = page.getByRole('searchbox', { name: 'Search by name, dot, or group' });
+  await search.fill('horns and');
+  await search.press('Enter');
+  check((await selectedLine()).startsWith('30 selected'), 'Find did not select the group');
+  await page.getByRole('tab', { name: /^Show/ }).click();
+  await page.getByText('Groups', { exact: true }).click();
+  await page.getByRole('button', { name: 'Brass: shown in the editor' }).click();
+  await page.getByRole('button', { name: 'Horns and reeds: some dimmed or hidden in the editor' }).waitFor();
+  await page.getByRole('tab', { name: /^Select/ }).click();
+  check(await groups.getByRole('button', { name: 'Brass (0)' }).isDisabled(), 'a dimmed group can still be picked');
 });
 
 await journey('A new writer gets from the opening dots to the next set and Shape', async (ctx) => {

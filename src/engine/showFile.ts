@@ -5,6 +5,7 @@ import { validTempo } from './tempo';
 import { HASHES, type Point } from './coords';
 import { validMusic } from './music';
 import { validMark } from './marks';
+import { MAX_GROUPS, type Group } from './groups';
 import {
   COLOR_RE, LABEL_SIDES, SET_COLOR_NAMES, MAX_PROP_SIZE, triangleWidth, MAX_MOVEMENT, MAX_NAME, MAX_PROPS, MAX_STEP_LIMIT, MAX_TURNS, MIN_STEP_LIMIT, normalizeFtl, validField,
   type DrillSet, type LabelSide, type Movement, type Performer, type Prop, type PropSpot, type Section, type Show,
@@ -132,6 +133,13 @@ function checkShow(s: any): Show { // eslint-disable-line @typescript-eslint/no-
   unique(s.sections, 'sections'); unique(s.performers, 'performers'); unique(s.sets, 'sets'); unique(s.props ?? [], 'props');
   const sectionIds = new Set(s.sections.map((x: Section) => x.id)), performerIds = new Set(s.performers.map((x: Performer) => x.id));
   for (const x of s.performers) if (!sectionIds.has(x.section)) bad(`performer in a section that isn't in the show`);
+  // Groups point at sections and performers; one deleted since just leaves its group, so drop it instead of refusing the file.
+  if (s.groups !== undefined && (!Array.isArray(s.groups) || s.groups.length > MAX_GROUPS || !s.groups.every((g: Group) => okId(g?.id) && str(g.name) && g.name.length <= MAX_NAME
+    && [g.sections, g.performers].every((l) => l === undefined || (Array.isArray(l) && l.length <= 10_000 && l.every(str)))))) bad('groups');
+  unique(s.groups ?? [], 'groups');
+  if (s.groups) s.groups = s.groups.map((g: Group) => ({ id: g.id, name: g.name,
+    ...(g.sections?.some((id) => sectionIds.has(id)) ? { sections: g.sections.filter((id) => sectionIds.has(id)) } : {}),
+    ...(g.performers?.some((id) => performerIds.has(id)) ? { performers: g.performers.filter((id) => performerIds.has(id)) } : {}) }));
   s.sets.forEach((set: DrillSet, i: number) => {
     // The opening set has no move into it (0 counts); every other set is a move of at least one count.
     if (!(Number.isInteger(set?.counts) && set.counts >= (i ? 1 : 0) && set.counts <= MAX_MOVEMENT)) bad(`counts in set ${i + 1}`);

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { matchesSearch } from '../engine/roster';
 import { label, type Show } from '../engine/show';
 import { useDialog } from './useDialog';
+import { groupMembers } from '../engine/groups';
+import { groupText, lookOf } from './Groups';
 
 export type FindMode = 'set' | 'performer';
 
@@ -15,7 +17,7 @@ function matchesMeasure(query: string, measures = '') {
   });
 }
 
-export function FindDrill({ show, mode, setMode, look, hasSpot, onSet, onPerformer, onClose }: {
+export function FindDrill({ show, mode, setMode, look, hasSpot, onSet, onPerformer, onGroup, onClose }: {
   show: Show;
   mode: FindMode;
   setMode: (mode: FindMode) => void;
@@ -23,6 +25,7 @@ export function FindDrill({ show, mode, setMode, look, hasSpot, onSet, onPerform
   hasSpot: (id: string) => boolean;
   onSet: (i: number) => void;
   onPerformer: (id: string) => void;
+  onGroup: (id: string) => void;
   onClose: () => void;
 }) {
   const [query, setQuery] = useState('');
@@ -30,7 +33,7 @@ export function FindDrill({ show, mode, setMode, look, hasSpot, onSet, onPerform
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => { input.current?.focus(); }, [mode]);
   const sets = mode === 'set';
-  const prompt = sets ? 'Search by set or measure' : 'Search by name or dot';
+  const prompt = sets ? 'Search by set or measure' : 'Search by name, dot, or group';
   const setNameQuery = query.trim().replace(/^set\s+/i, '').toLowerCase();
   const measureOnly = /^m(?:easure)?[.\s]/i.test(query.trim());
   const results = sets ? show.sets.flatMap((s, i) => {
@@ -38,12 +41,17 @@ export function FindDrill({ show, mode, setMode, look, hasSpot, onSet, onPerform
     const measure = matchesMeasure(query, s.measures);
     if (measureOnly ? !measure : !measure && !matchesSearch(query, `Set ${s.name}`, s.measures ?? '')) return [];
     return [{ id: s.id, name: `Set ${s.name}`, detail: s.measures ? `m. ${s.measures}` : '', rank: exact ? 0 : measure ? 1 : 2, pick: () => onSet(i) }];
-  }).sort((a, b) => a.rank - b.rank) : show.performers.flatMap((p) => {
+  }).sort((a, b) => a.rank - b.rank) : [...(show.groups ?? []).flatMap((g) => {
+    // Groups first: "winds" should find Winds before every wind player.
+    if (!query.trim() || !matchesSearch(query, g.name)) return [];
+    const n = groupMembers(show, g).length;
+    return [{ id: g.id, name: `${g.name} (group of ${n})`, detail: groupText(show, g), exact: true, pick: () => onGroup(g.id) }];
+  }), ...show.performers.flatMap((p) => {
     const dot = label(show, p), section = show.sections.find((s) => s.id === p.section)?.name ?? '';
     if (!matchesSearch(query, dot, p.name ?? '', section)) return [];
-    const detail = [section, look[p.section] && 'Reveals section', !hasSpot(p.id) && 'No spot here'].filter(Boolean).join(' · ');
+    const detail = [section, lookOf(look, p) && 'Reveals section', !hasSpot(p.id) && 'No spot here'].filter(Boolean).join(' · ');
     return [{ id: p.id, name: p.name ? `${dot} · ${p.name}` : dot, detail, exact: dot.toLowerCase() === query.trim().toLowerCase(), pick: () => onPerformer(p.id) }];
-  }).sort((a, b) => Number(b.exact) - Number(a.exact));
+  })].sort((a, b) => Number(b.exact) - Number(a.exact));
   const pick = (use: () => void) => { use(); onClose(); };
   return (
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={sets ? 'Go to set' : 'Find performer'} className="find-drill">

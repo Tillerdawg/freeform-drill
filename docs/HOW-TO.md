@@ -180,6 +180,14 @@ The Selection area also has **Select all** (⌘A, or Ctrl+A on Windows) and **Se
 
 **Grid** (in the toolbar) sets how dragging and adding land: on a **Whole step**, **Half step**, or **Quarter step** grid, or anywhere (**Free**). If performers are already off the grid (after a rotate, a shape, or an import), select them and click **Snap to grid** to round them onto the grid (with **Free** chosen, onto whole steps). FreeFORM warns you if two performers would land on the same spot.
 
+**Groups.** A group is a name for performers you select again and again: **Brass**, **Battery**, **Front arc**. Select them (with **Select a section…**, a box, or Shift-click), then click **Save as group…** in the sidebar's **Select** tab and type a name. After that, the group's button there selects them in one click, and Shift-click (or **Add to selection**) adds them to what's already picked. Groups can overlap: select **Brass**, Shift-click **Woodwinds**, and save that as **Winds**.
+
+A group keeps whole sections whole. If everyone in a section was selected when you saved it, the group holds the section, so a trumpet you add later is in every group that holds Trumpets. Anyone from a section you only picked part of is held one by one. A group made only of whole sections also starts your next **New show…**, matched by section letter (**Winds** holds F, K, A, P, and the rest).
+
+![Group buttons in the Select tab](img/groups.png)
+
+The **Groups** list in the sidebar's **Show** tab, under **Sections**, says what each group holds. Its **Show** button dims or hides a whole group, the same way as a section. **Edit** renames a group, **Use the selection** makes it the performers selected now, and **Delete group** takes it away (Undo brings it back). The sample show has four to try: **Woodwinds**, **Brass**, **Winds**, and **Battery**. Groups are only for writing: they don't print or show on phones.
+
 **Dimming or hiding sections.** When the field is crowded, open **Sections** in the sidebar and click the **Show** button on a section's row. It cycles **Show**, **Dim** (drawn faint, with no labels), and **Hide**. Dimmed and hidden performers can't be clicked, boxed, or picked by **Select all**, and their paths aren't drawn, so you can write the guard without grabbing the horns. **Show all** brings everyone back. This only changes your view in the editor, in this browser: printed charts and phones always show everyone.
 
 **Reading coordinates.** Click one performer and the sidebar's **Select** tab shows exactly where they are, in standard drill language. On the field, the one performer you picked gets a gold ring in four pieces, so you can find them under the mouse. The note in the bottom-left corner of the field that starts with **Pointer:** is where the mouse is, not where the performer stands.
@@ -194,7 +202,7 @@ Coordinates read side to side first, then front to back, from the nearest yard l
 
 **Moves carry forward through holds.** When you move someone in a set, every later set where they were still standing on their old spot (holding) moves with them, up to the first set where you'd already put them somewhere else. So if you add performers, then place them in set 2, they stay there in sets 3, 4 and on until you move them again, and drill you've already written for later sets is never changed. This works the same for dragging, shapes, flips, rotating and stretching, snapping, and **Place exactly**.
 
-**Find set or performer… → Find performer** searches by name, dot code, or section. Pick a result to select and center the performer on the field where you are. A dimmed or hidden section is shown when you pick one of its performers.
+**Find set or performer… → Find performer** searches by name, dot code, section, or group. Pick a result to select and center the performer on the field where you are, or pick a group to select everyone in it. A dimmed or hidden section is shown when you pick one of its performers.
 
 **Reset to set** in the toolbar puts the selected performers back where they were in the set before, so you can start their move over.
 
