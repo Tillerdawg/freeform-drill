@@ -29,15 +29,13 @@ export function ShowSettingsDialog({ show, setShow, onClose }: { show: Show; set
           <option value="dots">Dots</option>
         </select>
       </div>
-      {show.surface?.kind !== 'court' && (
-        <div style={row}>
-          <FieldDetails value={fieldOf(show)} onChange={(f) => {
-            // Other hashes under written drill: ask what should happen to it.
-            if (typeof f === 'string' && show.performers.length) setPendingHash(f);
-            else setShow((s) => withField(s, f));
-          }} />
-        </div>
-      )}
+      <div style={row}>
+        <FieldDetails value={fieldOf(show)} onChange={(f) => {
+          // Other hashes under written drill: ask what should happen to it.
+          if (typeof f === 'string' && show.performers.length) setPendingHash(f);
+          else setShow((s) => withField(s, f));
+        }} />
+      </div>
       {show.surface && show.performers.some((x) => show.sets.some((st) => { const q = st.pos[x.id]; return q && (Math.abs(q.x) > show.surface!.w / 2 || q.y < 0 || q.y > show.surface!.d); })) && (
         <p role="status" style={{ color: 'var(--warn)', fontSize: 12, margin: 0 }}>Some performers are off the floor in some sets. They kept their spots in steps from the center and the front.</p>
       )}

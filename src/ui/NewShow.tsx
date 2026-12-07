@@ -28,7 +28,7 @@ export function NewShowDialog({ onStart, onClose }: { onStart: (title: string, f
             <FieldSelect value={field} onChange={setField} />
             <FieldDetails value={field} onChange={setField} />
           </span>
-          <span style={{ fontSize: 12, opacity: 0.75 }}>A football field by its hashes, a basketball court, or a floor or tarp you size. You can change it later in the sidebar.</span>
+          <span style={{ fontSize: 12, opacity: 0.75 }}>A football field by its hashes, a basketball court by its level, or a floor or tarp you size. You can change it later in the sidebar.</span>
         </div>
         <div style={{ display: 'grid', gap: 4 }}>
           <span>Sections</span>

@@ -30,7 +30,7 @@ A note on where the ideas came from: FreeFORM is modeled on Pyware and the Ultim
 ## What it does
 
 **Writing drill**
-- A football field with high school, college/DCI, or NFL hashes and an 8-to-5 grid, seen from the press box (Side 1 on the left), or a basketball court or custom floor for indoor shows, picked when you start the show.
+- A football field with high school, college/DCI, or NFL hashes and an 8-to-5 grid, seen from the press box (Side 1 on the left), or a basketball court (high school, middle school, college, NBA, WNBA, or international lines and size) or custom floor for indoor shows, picked when you start the show.
 - Coordinates in standard drill language, like "2 steps outside the Side 2 45, 2 steps in front of Front Hash." Click a performer for their exact step size into the set, and the same move at half time.
 - Sections with letters and colors (type a new count to add players or pick who goes), a roster of names (paste it from a spreadsheet), and labels that stay out of each other's way. FreeFORM's own letters are built around a dot at each performer's exact spot, on screen, on paper, and on phones. In the editor, numbers show for the performers you select or point at, or for everyone at 300% zoom and up; printed charts show every number.
 - Shapes: line, arc, curve, Bézier, circle, polygon, star, spiral, block, and letters (spell a word). Edit Bézier handles independently with touch or Apple Pencil. A picture under the field to trace. FreeFORM assigns spots by least total travel, so paths don't cross, or with **Closest dot**, to whoever stands nearest each spot.

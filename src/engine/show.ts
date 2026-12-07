@@ -1,5 +1,5 @@
 // Show data model and the pure operations on it. All positions are in steps (see coords.ts).
-import { HASHES, FIELD_WIDTH, GOAL_LINE_X, STEP_LIMIT, distance, fieldDepth, ftlPositions, stepSize, type FieldSpec, type Floor, type HashPreset, type Point, type StepTier } from './coords';
+import { COURTS, HASHES, FIELD_WIDTH, GOAL_LINE_X, STEP_LIMIT, distance, fieldDepth, ftlPositions, stepSize, type FieldSpec, type Floor, type HashPreset, type Point, type StepTier } from './coords';
 import { assign } from './shapes';
 import { validMusic, type Music } from './music';
 import { validMark, type Mark } from './marks';
@@ -250,8 +250,10 @@ export function withField(show: Show, field: FieldSpec): Show {
 export function validField(x: unknown): FieldSpec | null {
   if (typeof x === 'string') return Object.hasOwn(HASHES, x) ? x as HashPreset : null;
   const f = x as Floor | null;
+  const level = f?.court;
+  if (level !== undefined && !(f?.kind === 'court' && typeof level === 'string' && Object.hasOwn(COURTS, level))) return null;
   return (f?.kind === 'court' || f?.kind === 'floor') && Number.isFinite(f.w) && f.w >= 4 && f.w <= 400 && Number.isFinite(f.d) && f.d >= 4 && f.d <= 400
-    ? { kind: f.kind, w: f.w, d: f.d } : null;
+    ? { kind: f.kind, w: f.w, d: f.d, ...(level ? { court: level } : {}) } : null;
 }
 
 /** The color a performer's section is drawn in, if it has one. */
