@@ -8,7 +8,8 @@ export async function makeDatabase(build: (exec: (sql: string, ...params: unknow
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'freeform-db-')), file = path.join(dir, 'test.db');
   try {
     const db = new DatabaseSync(file);
-    db.exec(`PRAGMA page_size = ${pageSize}; PRAGMA journal_mode = DELETE;`);
+    // synchronous = OFF: a throwaway file needs no disk syncs, and a slow one on a CI runner timed the tests out.
+    db.exec(`PRAGMA page_size = ${pageSize}; PRAGMA journal_mode = DELETE; PRAGMA synchronous = OFF;`);
     // One transaction: thousands of rows saved one by one take seconds (each waits for the disk); together, milliseconds.
     db.exec('BEGIN');
     build((sql, ...params) => { if (params.length) db.prepare(sql).run(...params); else db.exec(sql); });
