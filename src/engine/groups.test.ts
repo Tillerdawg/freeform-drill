@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addPerformer, newShow, parseShow, removePerformers, type Show } from './show';
-import { groupFrom, groupMembers, groupsFromStarting, startingGroupOf, validStartingGroups } from './groups';
+import { DEFAULT_GROUPS, groupFrom, groupMembers, groupsFromStarting, startingGroupOf, validStartingGroups } from './groups';
 
 /** Two trumpets, a flute, and a snare. */
 function band() {
@@ -60,5 +60,16 @@ describe('named groups', () => {
     const [winds] = groupsFromStarting(next, validStartingGroups([{ name: 'Winds', letters: ['P', 'F', 'Z'] }, { name: 7 }]));
     expect(winds.name).toBe('Winds');
     expect(winds.sections).toEqual(['P', 'F'].map((l) => next.sections.find((s) => s.letter === l)!.id)); // Z isn't in this show
+  });
+
+  it('start every new show as Woodwinds, Brass, Battery, and Color Guard, and pick up its own letters', () => {
+    const show = newShow(), byLetter = (l: string) => show.sections.find((s) => s.letter === l)!.id;
+    const groups = groupsFromStarting(show, DEFAULT_GROUPS);
+    expect(groups.map((g) => g.name)).toEqual(['Woodwinds', 'Brass', 'Battery', 'Color Guard']);
+    expect(groups[1].sections).toEqual(['P', 'H', 'N', 'E', 'T'].map(byLetter));
+    expect(validStartingGroups(DEFAULT_GROUPS)).toEqual(DEFAULT_GROUPS);
+    // A writer's own list without a battery: that group is left out, the rest come along.
+    const indoor = newShow([{ name: 'Trumpet', letter: 'P' }, { name: 'Guard', letter: 'G' }]);
+    expect(groupsFromStarting(indoor, DEFAULT_GROUPS).map((g) => g.name)).toEqual(['Brass', 'Color Guard']);
   });
 });

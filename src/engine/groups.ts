@@ -28,6 +28,11 @@ export function startingGroupOf(show: Show, g: Group): StartingGroup | null {
   const letters = g.sections.flatMap((id) => show.sections.find((s) => s.id === id)?.letter ?? []);
   return letters.length ? { name: g.name, letters } : null;
 }
+/** Every new show starts with these (Jason), on FreeFORM's starting letters, until the writer changes the list. */
+export const DEFAULT_GROUPS: StartingGroup[] = [
+  { name: 'Woodwinds', letters: ['F', 'K', 'A', 'X'] }, { name: 'Brass', letters: ['P', 'H', 'N', 'E', 'T'] },
+  { name: 'Battery', letters: ['S', 'Q', 'B', 'C'] }, { name: 'Color Guard', letters: ['G'] },
+];
 /** Starting groups for a new show, on its own section ids. A letter the show doesn't have is left out. */
 export function groupsFromStarting(show: Show, list: StartingGroup[]): Group[] {
   return list.flatMap(({ name, letters }) => {

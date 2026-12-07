@@ -67,6 +67,11 @@ const GUIDE = '../guide/'; // made from docs/HOW-TO.md when the site is built
 const fileSavedKey = (id?: string) => `freeform:file-saved:${id}`, SNOOZE = 'freeform:backup-later';
 // Made once: building a date format is slow, and the save status asks for one on every render.
 const CLOCK = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' }), SHORT_DATE = new Intl.DateTimeFormat([], { month: 'short', day: 'numeric' });
+/** A new show with the writer's starting groups (Brass, Woodwinds…), matched to its sections by letter. */
+function startingShow(sections: SectionList, field: FieldSpec): Show {
+  const made = newShow(sections, field), groups = groupsFromStarting(made, startingGroups());
+  return groups.length ? { ...made, groups } : made;
+}
 const LOOK = 'freeform:section-view'; // which sections are dimmed or hidden in the editor
 
 /** This tab, so a tab can tell another tab's saves from its own (EDITED). */
@@ -100,7 +105,7 @@ function loadAutosave(): Show {
     // Bad data: keep a copy before the fresh show's autosave overwrites it.
     try { if (raw) localStorage.setItem(`${AUTOSAVE}:unreadable`, raw); } catch { /* storage blocked */ }
   }
-  return newShow(startingSections(), startingField());
+  return startingShow(startingSections(), startingField());
 }
 
 const toBase64 = (b: Blob) => new Promise<string>((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] ?? ''); r.onerror = () => fail(r.error); r.readAsDataURL(b); });
@@ -1199,8 +1204,7 @@ export function App() {
     saveStartingField(field); // the next new show starts on the same surface
     saveStartingList(sections); // and with the same sections and letters (Jason, 2026-11-22)
     await leave(async () => {
-      const made = newShow(sections, field), groups = groupsFromStarting(made, startingGroups()); // Winds, Brass…: by section letter
-      openShow({ ...made, title, ...(groups.length ? { groups } : {}) }); // nothing to back up yet
+      openShow({ ...startingShow(sections, field), title }); // nothing to back up yet
       setTool('select'); // the blank field's note leads: Enter section counts, Import a roster, or the sample (Jason, 2026-11-21)
     });
   };
@@ -1259,7 +1263,7 @@ export function App() {
       await forgetShow(id);
       writeTime(unexportedKey(id), null);
       const next = (await listShows())[0];
-      openShow(next ? await loadShow(next.id) : newShow(startingSections(), startingField()));
+      openShow(next ? await loadShow(next.id) : startingShow(startingSections(), startingField()));
       disposable.current = !next; // the last show is gone: the blank one in its place is throwaway, like a first visit's
     },
     restore: async (version) => {
