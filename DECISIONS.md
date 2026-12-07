@@ -1084,3 +1084,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** The "Who are you?" and Loop pictures were taken upright, where the field view is drawn turned, so they read sideways on the page. The Spanish students' guide showed English screens. Tall phone pictures filled more than a screen.
 - **Other options:** keep the upright pictures and rely on the text to explain; make the app show the first picker upright (an app change, not asked for); set each picture's width by hand.
 - **Decision:** Those two pictures are taken with the phone on its side. The Spanish students' guide has its own pictures (`*-es.png`), taken by the same script. Pictures on the site are at most 70% of the window's height. The students' guides and the how-to guide say the first picker is sideways.
+
+## 2026-12-07 13:25 EST: A section's row reads; Edit changes it
+- **Who:** Jason asked for an Edit button on each row instead of a line of fields and buttons, and for "Show, Dim, Hide" instead of "On, Dim, Off"; two lines were fine if needed. Claude chose the details (*Jason can veto*).
+- **Context:** With eight controls on a row, the name box in the sidebar was 14 px wide: "Flute" read "Flu".
+- **Other options:** keep every control and give the name a line of its own; drop the color or renumber controls.
+- **Decision:** A row is the grip, the Show/Dim/Hide button, the letter, name and count as text (wrapping if long), and Edit. Edit opens letter, name, how many, color, Renumber and Delete under that row, one row at a time. Reordering and Show/Dim/Hide stay on the row because they're used while writing.
