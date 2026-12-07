@@ -21,6 +21,12 @@ describe('the guide page', () => {
     expect(html).toContain('src="../logo-small-light.svg" alt="FreeFORM Drill"');
     expect(studentPage(estudiantes, 'es')).toContain('<a class="logo" href="../../es/"><img class="dark-only" src="../../logo-small.svg"');
   });
+  it('puts every table in a box that scrolls by itself, reachable by keyboard, so a phone page never scrolls sideways', () => {
+    const tables = html.match(/<table>/g)!.length;
+    expect(tables).toBeGreaterThan(1);
+    expect(html.match(/<div class="table" tabindex="0"><table>/g)).toHaveLength(tables);
+    expect(html).toContain('.table { overflow-x: auto; }');
+  });
   it('makes anchors the way GitHub does', () => {
     expect(slug('Shapes: lines, arcs, and letters')).toBe('shapes-lines-arcs-and-letters');
     expect(slug('Saving, backing up, and opening files')).toBe('saving-backing-up-and-opening-files');

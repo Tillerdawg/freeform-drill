@@ -1072,3 +1072,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** On 2026-11-29 (`016d925`) an OpenMarch import test took 7 s against a 5 s limit and passed when run again. In the same run the first SQLite reader test took 4 s. Both build a database file with `makeDatabase`, which waited for the disk on every save. Delaying each disk sync on Linux reproduces the timeout.
 - **Other options:** a longer timeout for these tests (a slower disk would still fail them); building the database in memory (Node 22 can't hand back its bytes).
 - **Decision:** `makeDatabase` sets `PRAGMA synchronous = OFF`. The file is read back and deleted at once, so it never needs to survive a crash.
+
+## 2026-12-07 12:25 EST: Wide tables in the guide scroll by themselves
+- **Who:** Jason asked Claude to fix the guide scrolling sideways on phones; Claude chose how (*Jason can veto*).
+- **Context:** The five-column table under "Send the show to your performers" made the whole guide scroll sideways on a phone (78 px on an iPhone SE, 58 px on an iPhone 15).
+- **Other options:** smaller text or words broken mid-word (still tight, and less readable); stack each row as a card on phones (more code); rewrite the table with fewer columns.
+- **Decision:** Every table on the guide, student, and privacy pages sits in its own box that scrolls sideways when it must. The box takes keyboard focus and shows the gold ring.

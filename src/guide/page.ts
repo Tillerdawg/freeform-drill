@@ -1,6 +1,6 @@
 // The how-to guide as a page on the site (freeformdrill.org/guide/), made from docs/HOW-TO.md at build time (vite.config.ts).
 // HOW-TO.md stays the only copy, so the page and the guide on GitHub can't drift apart.
-import { Marked, type Tokens } from 'marked';
+import { Marked, Renderer, type Tokens } from 'marked';
 import { LIGHT, PALETTE, THEME_KEY } from '../ui/palette';
 
 /** A heading's anchor the way GitHub makes it, so the guide's own "#…" links work in both places. */
@@ -60,6 +60,9 @@ const themeScript = (lang: 'en' | 'es') => `<script>(function () {
 export function guidePage(md: string, o: PageOptions = GUIDE): string {
   const marked = new Marked({
     renderer: {
+      table(this: Renderer, token: Tokens.Table) { // a wide table scrolls by itself, not the whole page on a phone
+        return `<div class="table" tabindex="0">${Renderer.prototype.table.call(this, token)}</div>\n`;
+      },
       heading(this: { parser: { parseInline: (t: Tokens.Heading['tokens']) => string } }, { tokens, depth, text }: Tokens.Heading) {
         return `<h${depth} id="${slug(text)}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
       },
@@ -94,6 +97,8 @@ document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : win
   a { color: var(--blue); }
   img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
   table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  .table { overflow-x: auto; }
+  .table:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
   code { background: var(--surface-2); padding: 1px 4px; border-radius: 4px; }
   h2 { margin-top: 2em; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
