@@ -2,7 +2,8 @@ import { expect, it } from 'vitest';
 import readme from '../../README.md?raw';
 
 // The README's code map stays true: every folder in the repo (and in src/) is in it, and every path it lists exists.
-const files = Object.keys(import.meta.glob(['/**/*', '!/node_modules/**', '!/dist/**', '!/Examples_Drill/**', '!/samples/**']))
+// The skipped folders are git-ignored (keep the two lists together), so a local checkout passes like a clean one.
+const files = Object.keys(import.meta.glob(['/**/*', '!/node_modules/**', '!/dist/**', '!/Examples_Drill/**', '!/samples/**', '!/Claude outputs/**']))
   .map((k) => k.slice(1)); // '/src/App.tsx' → 'src/App.tsx'
 
 const section = readme.slice(readme.indexOf('### Code map'));

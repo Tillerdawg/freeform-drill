@@ -8,3 +8,6 @@ node_modules/
 *.gh-token
 dist/
 .wrangler/
+
+# Claude's working files on Jason's Mac (also skipped by readme.test.ts)
+Claude outputs/

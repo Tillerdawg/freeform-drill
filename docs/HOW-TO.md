@@ -85,7 +85,7 @@ When the field has no performers, the **Add performers** note in the middle of t
 
 ![The getting-started checklist](img/getting-started.png)
 
-1. **Name it.** Type the title in the box under the file buttons. It prints on every dot sheet and chart.
+1. **Name it.** Type the title in **New show…** when you start the show, or change it later in **Show settings…** (click the show's name in the top bar). It prints on every dot sheet and chart.
 2. **Pick your field.** You picked it when you started the show, and **Show settings…** (under the show's name) changes it: **Football field**, or **Basketball court** and **Custom floor** for indoor shows (more on those just below). For a football field, the **Hashes** menu under it picks **High school**, **College / DCI**, or **NFL**. FreeFORM draws the field the way drill software does, with whole-step hashes:
 
    | Level | Sideline to hash / hash to hash / hash to sideline |
@@ -138,7 +138,7 @@ If your program always uses the same sections, set them up once and choose **Sta
 
 **Add performer** is two buttons in one. The main part places performers of the section in its name: **Add performer (P)** places trumpets. The **▾** part opens its menu, where you pick another section, a set, or a prop. The main button always adds performers, whatever you picked last.
 
-After **Start the show** you land here: the field is blank, adding performers is on, and the **Add** menu is open.
+After **Start the show** you land on a blank field with the **Add performers** note in the middle (see [Set up a new show](#set-up-a-new-show) for its three ways to begin). To place performers one at a time, use the **Add** menu:
 
 1. Click **Add**'s **▾** and pick a section under **Performers**. For a section that isn't there yet (a drum major, a soloist), click **Create New Section**, type its name and letter, and click **Add**: it's made and picked in one step. The letter has to be one no other section uses; if it's taken, FreeFORM says which section has it. Later, **Add performer (P)** (or whichever section you used last) picks up where you left off, and so does the A key.
 2. Click the field wherever you want each one. They're numbered in order: P1, P2, P3, and so on.
@@ -158,7 +158,7 @@ If you already have your roster in a spreadsheet, use **Import a list…** in Ro
 
 New dots from an import wait in rows on the front sideline, centered on the 50. The whole import is one step, so a single Undo takes it all back.
 
-Names are saved with the show and print on dot sheets. Plain share links leave them out, since anyone with the link could read them. Locked hosted links keep them (see [Send the show to your performers](#send-the-show-to-your-performers)).
+Names are saved with the show and print on dot sheets. Plain share links leave the roster's names out, since anyone with the link could read them. Notes go along as you wrote them, so a name typed in a note ("Sarah, watch your interval") goes too. Keep names out of notes in a show you send by plain link. Locked hosted links keep them (see [Send the show to your performers](#send-the-show-to-your-performers)).
 
 ## Select and move performers
 
@@ -210,7 +210,7 @@ A set is one picture of the drill, and the move into it takes a number of counts
 
 - **+ Set**, at the right end of the timeline's top row, adds a set 16 counts after the one you're on, and the sets after it move along. (**Add performer**'s **▾**, then **Set**, does the same.) The new set starts as a copy of the one you were on, so you only move the people who move.
 - Change a set's **Counts** and **Measures** in the sidebar's **Set** tab, next to its name. New counts take effect when you press Enter or tap away, so the set doesn't jump around while you type. Type measures the way the score numbers them (a pickup bar is m. 1).
-- Change the tempo partway through with the set's **Tempo**, next to **Measures**. Like **Counts** and **Measures**, it's for the move *into* that set, and it holds until another set changes it. So if the move into set 5 is at 144, type 144 on set 5. This is how Pyware keeps tempos too. The **Set** tab labels which move you're editing, such as **Move from 2 to 3**. Set 1 shows the opening tempo, which you edit beside Play on the timeline (**♩ =**). **Inherited** shows the tempo that carries over when the move has no tempo change. The **×** next to a tempo takes the change away. On the timeline, a move with a new tempo says so (**tempo = 132**), so you can see every tempo change at a glance. The sample show has one, on the move into set 3. (See [Play it back](#play-it-back).)
+- Change the tempo partway through with the set's **Tempo**, next to **Measures**. Like **Counts** and **Measures**, it's for the move *into* that set, and it holds until another set changes it. So if the move into set 5 is at 144, type 144 on set 5. As far as we know, that's how Pyware keeps tempos too (a Pyware writer is checking). The **Set** tab labels which move you're editing, such as **Move from 2 to 3**. Set 1 shows the opening tempo, which you edit beside Play on the timeline (**♩ =**). **Inherited** shows the tempo that carries over when the move has no tempo change. The **×** next to a tempo takes the change away. On the timeline, a move with a new tempo says so (**tempo = 132**), so you can see every tempo change at a glance. The sample show has one, on the move into set 3. (See [Play it back](#play-it-back).)
 - **Delete set** (at the bottom of the sidebar's **Set** tab) removes the set you're on, after asking. **Delete** on the toolbar (at the right end, in red with a trash can) deletes what you've picked: **Delete P4**, **Delete 6** (six performers), **Delete prop**, or **Delete markup**. It asks first. The Delete key never deletes a set. Until you name a set yourself (see below), the sets stay numbered in order: delete set 7 of 8 and the old 8 becomes 7. Adding a set in the middle moves the later ones up a number the same way. Sub-sets keep their place after the set before them and stay lettered in order (the old 8A becomes 7A).
 - **Click a set's button** on the timeline to go to it, or click any count to see where everyone is on that count. With a keyboard, Tab to a set's button and press Enter or Space. To jump farther, use **Find set or performer… → Go to set** and type a set name or a measure, such as **m. 7**.
 
@@ -251,7 +251,7 @@ While you shape, anyone whose new spot is less than a step from someone else get
 
 **Moving handles with the keyboard.** With a shape open, press Tab (click the field first if a button has focus) to step to its first handle: a gold ring goes around it, and a note at the bottom of the field names it and says where it is, like "Arc, middle: 2 steps inside the Side 1 45, 3 steps in front of Back Hash." Tab goes to the next handle and Shift+Tab to the one before. The arrow keys move the handle 1 step (Shift for 4 steps, Option or Alt for half a step), Enter keeps it where it is, and Esc puts it back where it was when you picked it. Tab past the last handle goes on to the rest of the page as usual.
 
-FreeFORM decides who goes to which spot by keeping total travel from the previous set as short as it can, so the paths don't cross. If you've already set the performers roughly where you want them in this set, check **Closest dot** in the shape's options (the **Select** tab) instead: each performer takes the spot closest to where they're standing now, so a rough circle tidies up without anyone crossing to the far side. It keeps doing that as you drag the handles, and it stays on for the next shape until you uncheck it. Curves can take extra points (**+ Curve point**) and Béziers extra segments (**+ Segment**). Blocks also take a number of **Columns**.
+FreeFORM decides who goes to which spot by keeping the selected performers' total travel from the previous set as short as it can, so their straight paths don't cross each other. It only looks at the performers you selected: someone you didn't select can still be in the way, so watch the move and check **Review** (it flags anyone who passes too close). If you've already set the performers roughly where you want them in this set, check **Closest dot** in the shape's options (the **Select** tab) instead: FreeFORM keeps travel from where they're standing now as short as it can, so each one ends up near their spot and a rough circle tidies up without anyone crossing to the far side. Each spot still gets just one performer, so it isn't always the single nearest one. It keeps doing that as you drag the handles, and it stays on for the next shape until you uncheck it. Curves can take extra points (**+ Curve point**) and Béziers extra segments (**+ Segment**). Blocks also take a number of **Columns**.
 
 **Bézier handles.** In the shape's options (the **Select** tab), turn on **Independent handles** to drag one handle at a time with a finger, Apple Pencil, or mouse. Turn it off and drag a round handle at a joint to make that joint smooth again. The switch itself leaves the curve in place. You can also hold Option (Alt on Windows) while dragging to move a single handle.
 
@@ -526,7 +526,7 @@ Click **Share…** in the top bar. The dialog has two choices at the top, and ea
 
 **Send this version** is the quick way. The whole show is packed inside the link, so there's no server and no account involved. Use **Copy link**, then text it, email it, or post it in your band's group chat. If the link is too long for a QR code, **Use Keep phones up to date** takes you to the option that makes a shorter link. For a small show you also get a QR code you can put on a screen at rehearsal. Three things to keep in mind:
 
-- Anyone with the link can see the show, so names are left out.
+- Anyone with the link can see the show, so the roster's names are left out. Notes are included as written, names and all.
 - A link can't carry audio, so the music isn't included. Phones can still play at a tempo.
 - Changes you make later aren't sent. After you edit, share a new link.
 - A bigger show makes a packed QR code that's hard to scan from across a room. The dialog says so, and **Switch to it** goes to **Keep phones up to date**, whose code stays simple.
@@ -762,7 +762,7 @@ Press **?** in the editor (or open **Help**, then **Keyboard shortcuts**) to see
 | Redo | ⇧⌘Z (Ctrl+Y or Ctrl+Shift+Z on Windows) |
 | Show this list of shortcuts | ? |
 
-Arrows move the selection the way it looks on screen: ↑ is toward the back sideline. Shortcuts don't fire while you're typing in a box, except ⌘S. With the mouse anywhere but the field, ⌘+, ⌘−, and ⌘0 zoom the whole page, the way they do on any website, so you can make the buttons and text bigger.
+Arrows move the selection the way it looks on screen: ↑ is toward the back sideline. Shortcuts don't fire while you're typing in a box, except ⌘S. When you've moved to a button with Tab, the arrows belong to it, so they never nudge the performers behind it: on the sidebar's tabs, ← and → (and Home and End) go from tab to tab. Click the field to nudge again. With the mouse anywhere but the field, ⌘+, ⌘−, and ⌘0 zoom the whole page, the way they do on any website, so you can make the buttons and text bigger.
 
 ## If something goes wrong
 

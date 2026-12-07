@@ -212,7 +212,6 @@
       .who-current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       /* The "who are you" sheet: whole screen on a phone, a centered panel on anything wider. */
       .who-backdrop { position: fixed; inset: 0; z-index: 50; }
-      @media (min-width: 600px) and (min-height: 600px) { .perform[data-sideways] .who-sheet { top: 5%; height: 90%; } } /* the page is turned a quarter turn: size the card to the turned page, not the screen */
       @media (min-width: 600px) and (min-height: 600px) { .who-backdrop { background: var(--backdrop); } }
       .who-sheet { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)); background: var(--bg); }
       @media (min-width: 600px) and (min-height: 600px) { .who-sheet { inset: 5vh auto auto 50%; inset: 5dvh auto auto 50%; transform: translateX(-50%); width: min(440px, 92vw); height: 90vh; height: 90dvh; box-sizing: border-box;

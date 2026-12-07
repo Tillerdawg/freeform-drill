@@ -264,7 +264,7 @@ function spiralSlots(pts: Point[], n: number, interval: number | null): Point[] 
 
 /**
  * Least-total-travel assignment (Hungarian algorithm). Returns, for each performer i, the slot index it takes.
- * Requires slots.length >= from.length. Minimizing total distance also means no two paths cross.
+ * Requires slots.length >= from.length. Minimizing total distance also means no two of these paths cross (performers left out of `from` aren't considered).
  */
 export function assign(from: Point[], to: Point[]): number[] {
   const n = from.length, m = to.length;
@@ -299,8 +299,8 @@ export function assign(from: Point[], to: Point[]): number[] {
 
 /**
  * Which performer takes each of a shape's spots in set i: least total travel, measured from the set before (the shortest
- * move, so the move's paths never cross), or with `closest` from where they stand in set i now (each takes the dot nearest
- * them, so a rough circle tidies up instead of performers crossing to the far side). `show` is the show before the shape.
+ * move, so these performers' paths never cross each other), or with `closest` from where they stand in set i now (least
+ * travel from there, so a rough circle tidies up instead of performers crossing to the far side). `show` is the show before the shape.
  * Returns the ids in spot order.
  */
 export function dealShape(shape: Shape, ids: string[], show: { sets: { pos: Record<string, Point> }[] }, i: number, closest: boolean): string[] {

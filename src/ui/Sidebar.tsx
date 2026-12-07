@@ -211,11 +211,19 @@ export function Sidebar(p: Props) {
         </button>
         <span title={selectionLine(show, selected, mark, prop?.name, Infinity)} style={{ ...one1, color: selected.size || mark || prop ? 'var(--text)' : 'var(--hint)' }}>{sel}</span>
       </div>
-      <div role="tablist" aria-label="Inspector" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', borderBottom: '1px solid var(--line)' }}>
+      <div role="tablist" aria-label="Inspector" onKeyDown={(e) => {
+        // Arrows move between the tabs (the usual tab keys), not the playhead or the selected performers behind them.
+        const n = TABS.length, at = TABS.findIndex((x) => x[0] === p.tab);
+        const i = { ArrowRight: (at + 1) % n, ArrowLeft: (at + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+        if (i === undefined) return;
+        e.preventDefault();
+        p.setTab(TABS[i][0]);
+        (e.currentTarget.children[i] as HTMLElement).focus();
+      }} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', borderBottom: '1px solid var(--line)' }}>
         {TABS.map(([id, name, Icon]) => {
           const on = p.tab === id;
           return (
-            <button key={id} role="tab" aria-selected={on} onClick={() => p.setTab(id)}
+            <button key={id} role="tab" aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => p.setTab(id)}
               style={{ all: 'unset', cursor: 'pointer', position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '7px 0 5px', fontSize: 12,
                 color: on ? 'var(--text)' : 'var(--hint)', fontWeight: on ? 600 : 400, boxShadow: on ? 'inset 0 -3px 0 var(--gold)' : 'none' }}>
               <span style={{ fontSize: 16, color: on ? 'var(--gold)' : undefined }}><Icon on={on} /></span>{name}

@@ -780,6 +780,9 @@ export function App() {
       if ((e.metaKey || e.ctrlKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); saveRef.current(true); return; }
       if (printing || document.querySelector('[role=dialog]') || el.closest('input, select, textarea')) return; // text fields keep the browser's own undo
       if (e.defaultPrevented) return; // a control used the key itself (arrows reordering sections)
+      // An arrow on a control reached with the keyboard belongs to that control: never nudge the drill or the playhead
+      // behind it. (After a mouse click on a button, it isn't :focus-visible, so arrows still nudge the selection.)
+      if (e.key.startsWith('Arrow') && el.closest('button, [role=button], [role=tab], summary, a') && el.matches(':focus-visible')) return;
       if (handleKeys(e, el)) return; // an open shape's handles, or a group's turns: Tab, arrows, Enter, Esc
       boundary.current = true;
       const mod = e.metaKey || e.ctrlKey;
