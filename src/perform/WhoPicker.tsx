@@ -1,6 +1,7 @@
 // "Who are you?" on the phone: a big button showing the choice, opening a sheet with a search box (type a name or a
 // dot like P4) over the band listed by section. iOS's own <select> wheel can't be typed into, and a band is long.
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { label, type Performer, type Show } from '../engine/show';
 import { byLastName, lastFirst, matchesSearch } from '../engine/roster';
 import { useDialog } from '../ui/useDialog';
@@ -34,7 +35,9 @@ export function WhoPicker({ show, value, staff, onPick }: { show: Show; value: s
         {(mine || value === staff) && <span className="sr-only">{tr('Who are you?')} </span>}{/* VoiceOver: "Who are you? G6", not just "G6" */}
         <span className="who-current">{current}</span><span aria-hidden="true">▾</span>
       </button>
-      {open && (
+      {/* On the body, not in the page: an upright phone draws the field page turned a quarter turn, and typing a name
+          shouldn't need the phone turned (the keyboard comes up upright). */}
+      {open && createPortal(
         <div className="who-backdrop">{/* dims and blocks the page behind on a tablet or computer, like the editor's dialogs */}
           <div ref={dialog} tabIndex={-1} className="who-sheet" role="dialog" aria-modal="true" aria-label={tr('Who are you?')}>
             <div className="who-head"><strong>{tr('Who are you?')}</strong><button onClick={close}>{tr('Cancel')}</button></div>
@@ -53,7 +56,7 @@ export function WhoPicker({ show, value, staff, onPick }: { show: Show; value: s
               <p className="who-lang"><span lang="en">Language</span> · <span lang="es">Idioma</span> <LanguageButton /></p>
             </div>
           </div>
-        </div>
+        </div>, document.body,
       )}
     </>
   );

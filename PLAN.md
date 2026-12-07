@@ -84,6 +84,31 @@
 - [x] Every editor dialog looks and acts like the others (2026-12-05): the same shadow, border, corners, and padding, failures shown as alerts in red words, **Close** at the bottom right, and one green button for the main action.
 - Not doing (Jason): pictures of each set in the timeline's band. The band gives the set numbers a second row when sets come in quick succession.
 
+## From the 2026-12-07 review (Hermes Agent with GPT, an outside look, checked against the code by Claude)
+Jason asked another AI agent to audit the docs, the code, and the live site. Claude checked each claim; the confirmed fixes are done, and the rest are here to build or to test with pilots first. Not true on checking: a red **Max** selecting the wrong performers (the red one goes to Review's list, and a yellow one only shows when nobody in the move is red).
+- [x] **Who are you?** on an upright phone opened sideways along with the field; it now opens upright, over the page.
+- [x] Arrows on a button or tab reached with Tab nudged the selected performers or moved the playhead behind it. They now belong to that control, and the sidebar's tabs move with ← and → (Home and End).
+- [x] The guide, README, and front page said shape assignment means "paths don't cross." True only among the selected performers; they now say so, and that Review catches the rest.
+- [x] Plain share links leave the roster's names out, but a name typed in a note goes along. The Share dialog and the guide say so.
+- [x] Stale guide steps: the title box under the file buttons, and the **Add** menu opening after **Start the show**. The Pyware tempo sentence now says it's still being checked.
+- [x] The README test failed on a checkout with a `Claude outputs/` folder in it; that folder is git-ignored and skipped.
+- [ ] **Named groups** (Jason, 2026-12-07): save a selection as a group that can hold sections and dots, and overlap (Winds = Brass + Woodwinds). In progress.
+- [ ] Review: performers off the field or floor, with a way to mark an entrance or exit as on purpose. "All clear" should say what was checked.
+- [ ] Midseason rewrites: replace, remove, or add a performer across a range of sets, respacing only the forms you pick, with a preview.
+- [ ] **This set only** when an edit would carry forward through holds, and show the range it would change.
+- [ ] Printed and played measures side by side through repeats ("m. 13, printed m. 5, second time").
+- [ ] **Find** searches actions too, with drill words for them (page, gate turn, print charts).
+- [ ] A sets list (production sheet): sets, counts, measures, notes, and warnings, sortable, as a keyboard and touch alternative to the timeline.
+- [ ] Type a set's start count, with a choice to shift later sets or not.
+- [ ] Named checkpoints, and compare before restoring an earlier version.
+- [ ] Pan the field without pinch or hover on an iPad (a hand tool or pan buttons).
+- [ ] Shape preview before it's applied: who changes spots, the biggest step, the closest pass, and which later sets move, with **Apply** and **Cancel**.
+- [ ] A published table of what each Pyware and OpenMarch version brings in.
+- [ ] A one-page sheet for school IT: the web addresses FreeFORM uses, offline use, and what data goes where.
+- [ ] Keyboard-only field editing (a focusable field and a performer list) and a step-by-step text version of a curved route. Big jobs for a small group; after the pilots.
+- Positioning (from the review, checked on pyware.com): Pyware 3DX Free (coming January 2027) is free with a Pyware account, prints only 4 watermarked pages, and charges for exports to performer apps. It's aimed at methods classes. FreeFORM's case: print everything and send it to phones, with no accounts.
+- Pilot first (the review's suggestion, matching the student-testing follow-ups above): a new director makes and recovers a short show, an experienced writer imports and rewrites part of one, and students find a changed dot offline.
+
 ## Later milestones (rough order)
 - ✅ Shape tools: line, arc, curve, Bézier, circle, polygon, star, spiral, block (select, then shape; even or interval spacing; least-travel assignment).
 - ✅ Keyboard shortcuts for drill writing: one letter per shape, arrow-key nudges (1 step, Shift 4, Option/Alt half), ⌘/Ctrl +/− zoom the field, F or ⌘0 fit. ✅ A **?** cheat sheet (also **Help → Keyboard shortcuts**, 2026-11-16), kept in step with the guide by a test. Later: a customizable keymap.

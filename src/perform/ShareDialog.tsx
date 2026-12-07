@@ -141,7 +141,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
             No account or server is involved. Edits you make later aren't sent: send a new link.
           </p>
           <p style={{ margin: '0 0 8px' }}>
-            <strong>Included:</strong> the drill, sets, counts, and notes. <strong>Not included:</strong> performers' names (anyone with the link can read it) and the music (a link can't carry audio).
+            <strong>Included:</strong> the drill, sets, counts, and notes. <strong>Not included:</strong> the roster's names (anyone with the link can read it, so keep names out of notes too) and the music (a link can't carry audio).
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <input aria-label="Share link" readOnly value={url || 'Making the link…'} onFocus={(e) => e.currentTarget.select()}

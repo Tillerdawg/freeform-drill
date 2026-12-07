@@ -1102,3 +1102,12 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
   - NBA (Rule 1 and its court diagram): 94 by 50; 23 ft 9 in arc, corner lines 3 ft from the sidelines (22 ft); 16 ft lane; 4 ft restricted arc; basket 5 ft 3 in from the baseline.
   - WNBA (2026 rule book and its court diagram): 94 by 50; 22 ft 1¾ in arc, but its corner lines are 3 ft from the sidelines like the NBA's (22 ft, running 93⅓ in from the baseline), not college's 21 ft 7⅞ in; 16 ft lane; 4 ft restricted arc. So it has its own choice.
   - FIBA (Official Basketball Rules 2024): 28 by 15 m; 6.75 m arc with straight lines 0.90 m from the sidelines; 4.90 m lane; free-throw line 5.80 m from the endline; 1.80 m circles; 1.30 m no-charge semicircle; basket 1.575 m from the endline.
+
+## 2026-12-07 16:40 EST: Fixes from the Hermes review, and the rest on the plan
+- **Who:** Jason approved the fixes; Claude chose how (*Jason can veto*).
+- **Context:** Hermes Agent (GPT 6.2) audited FreeFORM Drill. Claude checked its ten "fix first" items against the code: seven were real, one was half right (shape wording), and one was wrong (red **Max** selection). Two big ones (keyboard-only field editing, a text version of curved routes) are real but go after the pilots.
+- **Decisions:**
+  - **Who are you?** opens on the page's body, not inside the field page that's drawn a quarter turn on an upright phone, so typing a name never needs the phone turned. Other option: show **My dots** until someone is picked (changes the decided "field until picked" layout).
+  - Arrows on a button, tab, or link that has keyboard focus (`:focus-visible`) belong to it; the editor's shortcut doesn't nudge or move the playhead. After a mouse click on a button, arrows still nudge, as before. The sidebar tabs use ← → Home End, with only the open tab in the Tab order. Other option: ignore arrows on any button (would stop nudging right after a click, a common habit).
+  - Share wording says the roster's names stay out and notes go as written. Other options: a check for roster names in notes, or a **Leave out notes** box (both later, if directors ask).
+  - The rest of the review is in PLAN.md under "From the 2026-12-07 review."

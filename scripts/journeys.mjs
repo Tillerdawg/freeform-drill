@@ -138,6 +138,21 @@ await journey('Keyboard activation opens timeline sets and restores focus from a
   check(await review.locator('li button:focus').innerText() === warningText, 'focus did not return to the warning');
 });
 
+await journey("Arrows on a tab reached by keyboard switch tabs, and never nudge the selected performers or the playhead", async (ctx) => {
+  const page = await editorWith(ctx, { ...withMusic, id: 'journey-keys', music: undefined });
+  await page.getByRole('button', { name: 'Go to set 2', exact: true }).press('Enter');
+  await page.keyboard.press('Control+a');
+  const setTab = page.getByRole('tab', { name: /^Set/ }), selectTab = page.getByRole('tab', { name: /^Select/ });
+  await setTab.focus();
+  await page.keyboard.press('ArrowRight');
+  check(await selectTab.getAttribute('aria-selected') === 'true', 'ArrowRight did not move to the Select tab');
+  check(await selectTab.evaluate((el) => el === document.activeElement), 'focus did not follow the tab');
+  await page.keyboard.press('ArrowLeft');
+  check(await setTab.getAttribute('aria-selected') === 'true', 'ArrowLeft did not move back to the Set tab');
+  check(await page.getByRole('button', { name: 'Undo' }).isDisabled(), 'an arrow on a tab nudged the selected performer');
+  check(await page.getByRole('button', { name: 'Go to set 2', exact: true }).getAttribute('aria-current') === 'step', 'an arrow on a tab moved the playhead');
+});
+
 await journey('On iPad the tools are reachable and the portrait inspector leaves the shape handles on the field', async (ctx0) => {
   await ctx0.close();
   const ctx = await browser.newContext({ ...devices['iPad Mini'], colorScheme: 'dark' });
@@ -325,6 +340,24 @@ await journey('On a phone, playback stays in reach with long notes and Watch ret
     await page.getByRole('dialog', { name: 'Loop sets' }).getByRole('button', { name: 'Cancel' }).click();
     await page.getByRole('button', { name: 'Back to my dot' }).click();
     await page.locator('.dot-card .set-name').getByText('Set 2', { exact: true }).waitFor();
+  } finally { await ctx.close(); }
+});
+
+await journey('On an upright phone, Who are you? opens upright even though the field is drawn sideways', async (ctx0) => {
+  await ctx0.close();
+  const ctx = await browser.newContext({ ...devices['iPhone 13'] });
+  try {
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}app/#perform`);
+    await page.evaluate((show) => localStorage.setItem('freeform:performer', JSON.stringify({ shows: [{ show, me: null, facingFront: false, follow: true }], current: 0 })), withMusic);
+    await page.reload();
+    await page.locator('main.perform[data-sideways]').waitFor(); // no one picked yet: the field, turned a quarter turn
+    await page.locator('.who-button').click();
+    const box = await page.getByRole('searchbox').boundingBox();
+    check(box.width > box.height * 3, `the search box is sideways (${Math.round(box.width)} × ${Math.round(box.height)})`);
+    await page.getByRole('searchbox').fill('T1');
+    await page.keyboard.press('Enter');
+    check(await page.getByRole('dialog').count() === 0, 'picking from the upright list did not close it');
   } finally { await ctx.close(); }
 });
 
