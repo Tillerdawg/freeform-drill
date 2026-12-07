@@ -570,7 +570,7 @@ To cut off a link (say, a student leaves the program), click **Stop sharing**, t
 
 **A two-minute guide for students.** Send your students [freeformdrill.org/students/](https://freeformdrill.org/students/) (in Spanish, [freeformdrill.org/es/students/](https://freeformdrill.org/es/students/)) with the show link the first time. It walks them through opening the link, picking who they are, reading their dots, watching a move, and checking their revision. The phone links to it too, under **My dots** and on its first screen. It's written in [docs/STUDENTS.md](STUDENTS.md).
 
-When a student opens your link on their phone, they pick who they are.
+When a student opens your link on their phone, they pick who they are. That first list is laid out sideways like the field, so they turn the phone to read it.
 
 ![Picking who you are on a phone](img/phone-who.png)
 

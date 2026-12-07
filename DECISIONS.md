@@ -1078,3 +1078,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** The five-column table under "Send the show to your performers" made the whole guide scroll sideways on a phone (78 px on an iPhone SE, 58 px on an iPhone 15).
 - **Other options:** swipe the table sideways in its own box (columns hidden until you swipe); smaller text or words broken mid-word; rewrite the table with fewer columns.
 - **Decision:** Below 600 px wide, a table with five or more columns shows each row as a card: the first cell is the card's title, and every other cell is named by its column. Other tables sit in a box that scrolls sideways by itself if it must, takes keyboard focus, and shows the gold ring. This covers the guide, student, and privacy pages.
+
+## 2026-12-07 13:15 EST: Phone pictures in the guides match how the phone is held, in the reader's language
+- **Who:** Jason said the sideways pictures are probably the landscape layout, asked for better pictures where needed, and asked for Spanish screens in the Spanish guide. Claude chose the details (*Jason can veto*).
+- **Context:** The "Who are you?" and Loop pictures were taken upright, where the field view is drawn turned, so they read sideways on the page. The Spanish students' guide showed English screens. Tall phone pictures filled more than a screen.
+- **Other options:** keep the upright pictures and rely on the text to explain; make the app show the first picker upright (an app change, not asked for); set each picture's width by hand.
+- **Decision:** Those two pictures are taken with the phone on its side. The Spanish students' guide has its own pictures (`*-es.png`), taken by the same script. Pictures on the site are at most 70% of the window's height. The students' guides and the how-to guide say the first picker is sideways.

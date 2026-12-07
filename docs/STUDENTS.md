@@ -10,7 +10,7 @@ If the link opens inside another app (Instagram, Snapchat, or a team app), use t
 
 ## 2. Pick who you are
 
-Tap the box at the top and find yourself. You can search by your name or your dot, like **G6**. The phone remembers who you are.
+Tap the box at the top and find yourself. You can search by your name or your dot, like **G6**. The phone remembers who you are. The first time, this list is sideways like the field, so turn your phone to read it.
 
 ![Picking who you are](img/phone-who.png)
 

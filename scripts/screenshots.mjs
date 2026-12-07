@@ -614,21 +614,38 @@ shot('ipad-portrait', async () => {
   await page.waitForTimeout(350);
   await save(page, 'ipad-portrait');
 });
+// The students' guide has its own Spanish screens (docs/img/*-es.png): a phone set to Spanish shows the app in Spanish.
+const phoneIn = (lang) => browser.newContext({ ...devices['iPhone 15'], colorScheme: 'dark', locale: lang === 'es' ? 'es-US' : 'en-US' });
+const upright = { width: 393, height: 659 }, onItsSide = { width: 844, height: 390 };
 shot('phone', async () => {
   const ed = await editor();
   const link = await ed.evaluate(async () => {
     const { encodeShow, SHARE_PREFIX } = await import('/src/engine/share.ts');
     return SHARE_PREFIX + await encodeShow(JSON.parse(localStorage.getItem('freeform:autosave')));
   });
-  const ctx = await browser.newContext({ ...devices['iPhone 15'], colorScheme: 'dark' });
-  const page = await ctx.newPage();
-  await page.goto(URL_ + link);
-  await page.waitForTimeout(1500);
-  await page.locator('.who-button').click();
-  await page.getByRole('searchbox').fill('P1');
-  await page.waitForTimeout(200);
-  await save(page, 'phone-who');
-  await page.keyboard.press('Enter');
+  let page;
+  for (const [lang, end] of [['es', '-es'], ['en', '']]) { // English last: the rest of the shots carry on from it
+    page = await (await phoneIn(lang)).newPage();
+    await page.goto(URL_ + link);
+    await page.waitForTimeout(1500);
+    // Until someone is picked the field is showing, which is laid out sideways: picture the picker with the phone turned.
+    await page.setViewportSize(onItsSide);
+    await page.locator('.who-button').click();
+    await page.getByRole('searchbox').fill('P1');
+    await page.waitForTimeout(300);
+    await save(page, `phone-who${end}`);
+    await page.keyboard.press('Enter');
+    if (lang === 'en') break;
+    await page.setViewportSize(upright);
+    await page.locator('.perform-card-sets button', { hasText: /^2$/ }).click();
+    await page.waitForTimeout(400);
+    await save(page, `phone${end}`);
+    await page.setViewportSize(onItsSide);
+    await page.waitForTimeout(800);
+    await save(page, `phone-field${end}`);
+  }
+  await page.setViewportSize(upright);
+  await page.waitForTimeout(400);
   // Upright: My dots, one set at a time, on set 2 (its button in the row of sets).
   await page.locator('.perform-card-sets button', { hasText: /^2$/ }).click();
   await page.waitForTimeout(400);
@@ -639,14 +656,16 @@ shot('phone', async () => {
   await save(page, 'phone-all');
   await page.getByRole('button', { name: /One set at a time/ }).click();
   // On its side: the field and playback.
-  await page.setViewportSize({ width: 844, height: 390 });
+  await page.setViewportSize(onItsSide);
   await page.waitForTimeout(800);
   await save(page, 'phone-field');
-  // Back upright, the Field switch: the field is drawn sideways (turn the phone to read it), then Loop.
-  await page.setViewportSize({ width: 393, height: 659 });
+  // Back upright, the Field switch: the field is drawn sideways, so turn the phone to read it, then Loop.
+  await page.setViewportSize(upright);
   await page.waitForTimeout(400);
   await page.getByRole('button', { name: 'Field', exact: true }).click();
   await page.waitForTimeout(400);
+  await page.setViewportSize(onItsSide);
+  await page.waitForTimeout(800);
   await page.getByRole('button', { name: 'Loop', exact: true }).click();
   await page.getByRole('combobox', { name: 'Loop from set' }).selectOption({ label: '2' });
   await page.getByRole('combobox', { name: 'Loop to set' }).selectOption({ label: '3' });
@@ -665,8 +684,8 @@ shot('phone-changed', async () => {
     let u = nextRevision(setCue(setCounts(placeInSet(s, 2, { [p1]: { x: at.x + 2, y: at.y } }), 3, s.sets[3].counts + 4), 3, [p1], 'Stick click on 1'));
     return [SHARE_PREFIX + await encodeShow(s), SHARE_PREFIX + await encodeShow(u)];
   });
-  const ctx = await browser.newContext({ ...devices['iPhone 15'], colorScheme: 'dark' });
-  const page = await ctx.newPage();
+  for (const [lang, end] of [['en', ''], ['es', '-es']]) {
+  const page = await (await phoneIn(lang)).newPage();
   await page.goto(URL_ + first);
   await page.waitForTimeout(1500);
   await page.locator('.who-button').click();
@@ -675,7 +694,8 @@ shot('phone-changed', async () => {
   await page.waitForTimeout(300);
   await page.goto(URL_ + update); // the same show again, updated: it replaces the copy on the phone
   await page.waitForTimeout(1500);
-  await save(page, 'phone-changed');
+  await save(page, `phone-changed${end}`);
+  }
 });
 /** A printed page (US Letter width at 96 dpi), as the browser would print it. */
 async function printed(kind, name, opts = {}) {

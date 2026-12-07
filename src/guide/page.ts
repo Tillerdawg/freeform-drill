@@ -102,7 +102,8 @@ document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : win
   :root[data-theme=light] .dark-only, :root:not([data-theme=light]) .light-only { display: none !important; }
   main { max-width: 820px; margin: 0 auto; padding: 8px 16px 64px; }
   a { color: var(--blue); }
-  img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+  /* The pictures are taken at 2x or 3x for sharpness: cap the height too, so tall ones don't fill several screens. */
+  img { max-width: 100%; max-height: 70vh; width: auto; height: auto; border: 1px solid var(--line); border-radius: 6px; }
   table { border-collapse: collapse; width: 100%; font-size: 15px; }
   .table { overflow-x: auto; }
   .table:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
