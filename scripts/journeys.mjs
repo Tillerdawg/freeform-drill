@@ -295,6 +295,18 @@ await journey('Named groups overlap: Brass plus Woodwinds saved as one group, fo
   check(await groups.getByRole('button', { name: 'Brass (0)' }).isDisabled(), 'a dimmed group can still be picked');
 });
 
+await journey('Review flags a performer off the field, and a dismissed entrance stays dismissed', async (ctx) => {
+  const off = { ...withMusic, id: 'journey-off', music: undefined, sets: [withMusic.sets[0], { ...withMusic.sets[1], pos: { p1: { x: 100, y: 28 } } }] };
+  const page = await editorWith(ctx, off);
+  await page.getByRole('tab', { name: /^Review/ }).click();
+  const review = page.getByRole('region', { name: 'Review', exact: true });
+  await review.getByText(/1 performer off the field: T1/).waitFor();
+  await review.getByRole('checkbox', { name: /^Select: Off the edge/ }).check(); // an entrance, say (the move is also too big; that one stays)
+  await review.getByRole('button', { name: 'Dismiss 1' }).click();
+  await review.getByRole('tab', { name: 'Dismissed (1)' }).waitFor();
+  check(await review.getByText(/off the field/).count() === 0, 'the dismissed off-the-field warning is still in the list');
+});
+
 await journey('A new writer gets from the opening dots to the next set and Shape', async (ctx) => {
   const show = { ...draft, id: 'journey-first-move', props: [],
     performers: [{ id: 'p1', section: 's1', number: 1 }, { id: 'p2', section: 's1', number: 2 }],

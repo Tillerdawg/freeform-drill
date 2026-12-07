@@ -9,6 +9,10 @@ export const STEP_IN = 22.5;
 export const FIELD_WIDTH = 84;
 export const YARDLINE_SPACING = 8; // 5 yards
 export const GOAL_LINE_X = 80; // 50 yards
+export const END_LINE_X = 96; // the back of the end zone: 10 yards past the goal line
+
+/** The surface's edges, in steps: from -x to x across, and 0 (the front sideline or baseline) to `d` deep. */
+export const surfaceBounds = (f: FieldSpec) => (typeof f === 'string' ? { x: END_LINE_X, d: FIELD_WIDTH } : { x: f.w / 2, d: f.d });
 
 /** Hash distance from the nearer sideline, in steps (real: HS 28.44, college 32, NFL 37.73). */
 export const HASHES = {

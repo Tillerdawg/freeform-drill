@@ -392,6 +392,7 @@ The warnings on the timeline cover one move at a time. The sidebar's **Review** 
 - **Too close**: each pair of performers who come within a step of each other, and on what count.
 - **Straight now**: imported Pyware paths that are straight lines now (see below).
 - **No spot**: performers missing a spot in a set (this can happen with an imported show).
+- **Off the edge**: performers whose spot in a set is past a sideline or the back of an end zone (or, indoors, off the floor). A spot on the line counts as on. If they're entering or leaving on purpose, dismiss the warning (below).
 - **Not written**: counts in your **Movements** that don't have sets yet.
 - **Same letter**: two sections that share a letter (only in a show from an older file, since FreeFORM won't let you make them), so their labels clash.
 
