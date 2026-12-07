@@ -15,7 +15,7 @@
 //   measures           start_beat; numbered from workspace_settings measurementOffset (default 1).
 //   audio_files        the recording (data), when the show file carries one; selected = the one in use.
 // Midsets, shapes, tags, rotations, colors, and the field picture aren't brought in.
-import { COURT, FIELD_WIDTH, HASHES, STEP_IN, type FieldSpec, type HashPreset, type Point } from './coords';
+import { COURTS, COURT_ORDER, FEET, courtAt, FIELD_WIDTH, HASHES, STEP_IN, type FieldSpec, type HashPreset, type Point } from './coords';
 import { openDatabase, type Row, type Value } from './sqlite';
 import { MAX_NAME, evenPath, newId, parseShow, scoreOrder, type DrillSet, type Performer, type Section, type Show } from './show';
 
@@ -214,8 +214,10 @@ function readField(row: Row | undefined): { cx: number; cy: number; hash: HashPr
     return { cx: width / 2, cy: height, hash, depth: FIELD_WIDTH };
   }
   const q = (n: number) => Math.min(400, Math.max(4, Math.round(n * 4) / 4));
-  const court = /basketball|court/i.test(name) && Math.abs(wide - COURT.w) < 2 && Math.abs(depth - COURT.d) < 2;
-  return { cx: width / 2, cy: height, hash: 'highSchool', surface: court ? COURT : { kind: 'floor', w: q(wide), d: q(depth) }, depth };
+  // A court: the level its size matches, the one its name says when sizes tie (94 by 50 is high school, college, or NBA).
+  const sized = /basketball|court/i.test(name) ? COURT_ORDER.filter((k) => Math.abs(wide - COURTS[k].w * FEET) < 2 && Math.abs(depth - COURTS[k].d * FEET) < 2) : [];
+  const level = sized.find((k) => (k === 'nba' ? /nba/i : k === 'college' ? /college|ncaa/i : k === 'fiba' ? /fiba|international/i : /high school/i).test(name)) ?? sized[0];
+  return { cx: width / 2, cy: height, hash: 'highSchool', surface: level ? courtAt(level) : { kind: 'floor', w: q(wide), d: q(depth) }, depth };
 }
 
 // ---- Pathways: sample the stretch a marcher walks, evenly by length, one spot per count.

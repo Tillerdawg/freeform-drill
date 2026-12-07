@@ -2,7 +2,7 @@ import { chrome, FIELD as F, LIGHT, PALETTE } from '../ui/palette';
 import { placeLabels, turned } from './labels';
 import { drawDotLetters } from './dotLetters';
 import { propShape, triangleCorners, type LabelSide } from '../engine/show';
-import { FEET, FIELD_WIDTH, GOAL_LINE_X, HASHES, STEP_IN, type FieldSpec, type Floor, type Point } from '../engine/coords';
+import { COURTS, FEET, FIELD_WIDTH, GOAL_LINE_X, HASHES, STEP_IN, type FieldSpec, type Floor, type Point } from '../engine/coords';
 import { TEXT_STEPS, type Mark } from '../engine/marks';
 
 /** Screen transform: px per step, plus screen position of world origin (50 yd line, front sideline). */
@@ -70,7 +70,7 @@ export const INK = {
     propFill: F.white, propLine: F.black, propName: F.black, propHalo: F.white },
 } as const;
 
-/** An indoor floor: its grid and edge, and for a court the center line, circles, lanes, three-point lines, and hoops. */
+/** An indoor floor: its grid and edge, and for a court the center line, circles, lanes, three-point lines, restricted arcs, and hoops, by its level. */
 function drawFloor(ctx: CanvasRenderingContext2D, v: View, f: Floor, theme: Theme) {
   const T = THEMES[theme], s = v.scale, hw = f.w / 2;
   ctx.fillStyle = T.bg; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -91,16 +91,19 @@ function drawFloor(ctx: CanvasRenderingContext2D, v: View, f: Floor, theme: Them
     seg({ x: 0, y: 0 }, { x: 0, y: 1 }); seg({ x: 0, y: f.d - 1 }, { x: 0, y: f.d });
     return;
   }
+  const c = COURTS[f.court ?? 'highSchoolLong'];
   seg({ x: 0, y: 0 }, { x: 0, y: f.d });
-  arc({ x: 0, y: my }, 6 * FEET);
+  arc({ x: 0, y: my }, c.center * FEET);
   for (const side of [-1, 1]) { // each end, in feet from its baseline
     const bx = side * hw, inward = -side, at = (ft: number, y: number) => ({ x: bx + inward * ft * FEET, y });
-    const lane = 8 * FEET;
-    seg(at(0, my - lane), at(19, my - lane)); seg(at(19, my - lane), at(19, my + lane)); seg(at(19, my + lane), at(0, my + lane)); // the lane
-    arc(at(19, my), 6 * FEET); // the free-throw circle
-    const hoop = at(5.25, my), r3 = 19.75 * FEET; // the three-point line (high school): an arc around the hoop, straight to the baseline
-    seg(at(0, my - r3), at(5.25, my - r3)); seg(at(0, my + r3), at(5.25, my + r3));
-    const p = toScreen(v, hoop); ctx.beginPath(); ctx.arc(p.x, p.y, r3 * s, side > 0 ? Math.PI / 2 : -Math.PI / 2, side > 0 ? (3 * Math.PI) / 2 : Math.PI / 2); ctx.stroke();
+    const lane = (c.lane / 2) * FEET, face = side > 0 ? Math.PI : 0; // the screen angle that points from the hoop toward center court
+    seg(at(0, my - lane), at(c.ft, my - lane)); seg(at(c.ft, my - lane), at(c.ft, my + lane)); seg(at(c.ft, my + lane), at(0, my + lane)); // the lane
+    arc(at(c.ft, my), c.ftR * FEET); // the free-throw circle
+    // The three-point line: straight from the baseline, `corner` feet from the hoop, until it meets the arc around the hoop.
+    const hoop = at(c.hoop, my), r3 = c.arc * FEET, cr = c.corner * FEET, meet = c.hoop + Math.sqrt(c.arc ** 2 - c.corner ** 2), turn = Math.asin(c.corner / c.arc);
+    seg(at(0, my - cr), at(meet, my - cr)); seg(at(0, my + cr), at(meet, my + cr));
+    arc(hoop, r3, face - turn, face + turn);
+    if (c.restricted) arc(hoop, c.restricted * FEET, face - Math.PI / 2, face + Math.PI / 2); // the restricted-area arc under the hoop
     arc(hoop, 0.75 * FEET);
   }
 }

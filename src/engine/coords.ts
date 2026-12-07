@@ -22,11 +22,30 @@ export type HashPreset = keyof typeof HASHES;
  * An indoor surface instead of a football field: a basketball court ('court', with its lines) or a plain floor or tarp
  * ('floor'), `w` steps side to side and `d` front to back. Same origin as the field: x from the center line, y from the front edge.
  */
-export interface Floor { kind: 'court' | 'floor'; w: number; d: number }
+export interface Floor { kind: 'court' | 'floor'; w: number; d: number; court?: CourtLevel }
 /** What a show is written on: a football field (named by its hashes) or a floor. */
 export type FieldSpec = HashPreset | Floor;
 export const FEET = 12 / STEP_IN; // steps per foot
-export const COURT: Floor = { kind: 'court', w: 94 * FEET, d: 50 * FEET }; // a high school or college court, 94 by 50 feet
+const M = 1 / 0.3048; // feet per meter
+/**
+ * A basketball court's size and lines by level, in feet: `w` baseline to baseline, `d` sideline to sideline; from each
+ * baseline the `hoop` center, the free-throw line `ft` (with its circle, radius `ftR`), the `lane` width, the three-point
+ * `arc` radius, `corner` (how far its straight lines are from the hoop, side to side), and the `restricted` arc (0: none).
+ */
+export const COURTS = {
+  highSchool: { label: 'High school, 84 by 50 ft', w: 84, d: 50, hoop: 5.25, ft: 19, ftR: 6, center: 6, lane: 12, arc: 19.75, corner: 19.75, restricted: 0 },
+  highSchoolLong: { label: 'High school, 94 by 50 ft', w: 94, d: 50, hoop: 5.25, ft: 19, ftR: 6, center: 6, lane: 12, arc: 19.75, corner: 19.75, restricted: 0 },
+  middleSchool: { label: 'Middle school, 74 by 42 ft', w: 74, d: 42, hoop: 5.25, ft: 19, ftR: 6, center: 6, lane: 12, arc: 19.75, corner: 19.75, restricted: 0 },
+  college: { label: 'College (NCAA), 94 by 50 ft', w: 94, d: 50, hoop: 5.25, ft: 19, ftR: 6, center: 6, lane: 12, arc: 22 + 1.75 / 12, corner: 21 + 8 / 12, restricted: 4 },
+  nba: { label: 'NBA / WNBA, 94 by 50 ft', w: 94, d: 50, hoop: 5.25, ft: 19, ftR: 6, center: 6, lane: 16, arc: 23.75, corner: 22, restricted: 4 },
+  fiba: { label: 'International (FIBA), 28 by 15 m', w: 28 * M, d: 15 * M, hoop: 1.575 * M, ft: 5.8 * M, ftR: 1.8 * M, center: 1.8 * M, lane: 4.9 * M, arc: 6.75 * M, corner: 6.6 * M, restricted: 1.25 * M },
+} as const;
+export type CourtLevel = keyof typeof COURTS;
+/** The menu's order: the gyms indoor shows happen in first. */
+export const COURT_ORDER: CourtLevel[] = ['highSchool', 'highSchoolLong', 'middleSchool', 'college', 'nba', 'fiba'];
+/** A court at `level`, sized to it. Shows saved before courts had levels have none: they're `highSchoolLong`, as drawn then. */
+export const courtAt = (level: CourtLevel): Floor => ({ kind: 'court', w: COURTS[level].w * FEET, d: COURTS[level].d * FEET, court: level });
+export const COURT: Floor = courtAt('highSchool');
 /** A custom floor before it's sized: 60 by 40 feet, on quarter steps. */
 export const DEFAULT_FLOOR: Floor = { kind: 'floor', w: Math.round(60 * FEET * 4) / 4, d: Math.round(40 * FEET * 4) / 4 };
 /** How deep the surface is, front to back, in steps. */

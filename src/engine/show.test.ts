@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COURT, DEFAULT_FLOOR, HASHES, readout } from './coords';
+import { COURT, DEFAULT_FLOOR, courtAt, HASHES, readout } from './coords';
 import {
   closeInSet,
   nextRevision, revisionLabel, setColor, withRevisionOf,
@@ -38,7 +38,10 @@ describe('what a new show is written on', () => {
     expect(validField('college')).toBe('college');
     expect(validField(COURT)).toEqual(COURT);
     expect(validField({ kind: 'floor', w: 32, d: 21, extra: 1 })).toEqual({ kind: 'floor', w: 32, d: 21 });
-    for (const bad of ['toString', 'grass', null, 3, {}, { kind: 'floor', w: 2, d: 20 }, { kind: 'floor', w: 20, d: 1e9 }, { kind: 'pool', w: 20, d: 20 }, { kind: 'court', w: NaN, d: 20 }])
+    expect(validField({ kind: 'court', w: 50, d: 26 })).toEqual({ kind: 'court', w: 50, d: 26 }); // saved before courts had levels
+    expect(validField(courtAt('fiba'))).toEqual(courtAt('fiba'));
+    for (const bad of ['toString', 'grass', null, 3, {}, { kind: 'floor', w: 2, d: 20 }, { kind: 'floor', w: 20, d: 1e9 }, { kind: 'pool', w: 20, d: 20 }, { kind: 'court', w: NaN, d: 20 },
+      { kind: 'court', w: 50, d: 26, court: 'toString' }, { kind: 'court', w: 50, d: 26, court: 3 }, { kind: 'floor', w: 50, d: 26, court: 'nba' }])
       expect(validField(bad)).toBeNull();
   });
 });

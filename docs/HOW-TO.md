@@ -69,7 +69,7 @@ From top to bottom:
 
 ## Set up a new show
 
-Click the show's name in the top bar, then **New show…**, to start a show. A box asks for the show's **Title**, what it's **Written on**, and its **Sections**. Written on is a **Football field** (pick its **Hashes**: **High school**, **College / DCI**, or **NFL**), a **Basketball court**, or a **Custom floor** with its **Wide** and **Deep** in feet (see step 2 below). It starts on whatever your last new show used, so a winter guard writer doesn't have to pick the floor every time. You can change it later in **Show settings…** (under the show's name).
+Click the show's name in the top bar, then **New show…**, to start a show. A box asks for the show's **Title**, what it's **Written on**, and its **Sections**. Written on is a **Football field** (pick its **Hashes**: **High school**, **College / DCI**, or **NFL**), a **Basketball court** (pick its **Court**: high school, middle school, college, NBA, or international), or a **Custom floor** with its **Wide** and **Deep** in feet (see step 2 below). It starts on whatever your last new show used, so a winter guard writer doesn't have to pick the floor every time. You can change it later in **Show settings…** (under the show's name).
 
 **Sections** lists each section's letter and name. Use your own letters from the start: the letter begins each performer's label (A1, A2), on the field, on paper, and on phones. Each section needs its own letter. If you type one another section already has (capitals don't matter, so c and C are the same), FreeFORM says which section has it, and **Start the show** waits until every section has a letter of its own and a name. **+ Section** adds a row, **×** removes one, and **FreeFORM's list** puts back FreeFORM's sections. Your next new show starts with the list you used. Click **Start the show**. The show you had open stays in this browser: **My shows…** opens it again (see [Several shows: Opener, Ballad, Closer](#saving-backing-up-and-opening-files)).
 
@@ -96,7 +96,18 @@ When the field has no performers, the **Add performers** note in the middle of t
 
    If you change the hashes after you've written drill, FreeFORM asks whether performers should keep their places relative to the hashes (on the hash stays on the hash) or keep their exact spots on the field.
 
-   **Indoor shows.** **Basketball court** draws a 94 by 50 foot court with its lines. **Custom floor** is a plain floor or tarp: type how **Wide** and **Deep** it is in feet. Indoors, coordinates read from the center line and the nearer front or back edge, like "3 steps Side 1 of center, 2.5 steps behind Front Sideline" on a court or "… behind Front Edge" on a floor. The step grid works the same as outside. If you switch a show you've already written onto a floor, performers keep their spots in steps, and FreeFORM tells you if any end up off the floor. **Place exactly** is for football fields only for now.
+   **Indoor shows.** **Basketball court** draws a court with its lines. Courts come in different sizes, and their lines change with the level of basketball played on them, so the **Court** menu under it picks one:
+
+   | Court | Size | Three-point line | Lane |
+   |---|---|---|---|
+   | **High school, 84 by 50 ft** (the starting choice) | 84 by 50 feet | 19 ft 9 in | 12 feet wide |
+   | **High school, 94 by 50 ft** | 94 by 50 feet | 19 ft 9 in | 12 feet wide |
+   | **Middle school, 74 by 42 ft** | 74 by 42 feet | 19 ft 9 in | 12 feet wide |
+   | **College (NCAA), 94 by 50 ft** | 94 by 50 feet | 22 ft 1¾ in (21 ft 8 in in the corners) | 12 feet wide |
+   | **NBA / WNBA, 94 by 50 ft** | 94 by 50 feet | 23 ft 9 in (22 ft in the corners) | 16 feet wide |
+   | **International (FIBA), 28 by 15 m** | about 92 by 49 feet | 6.75 m (6.6 m in the corners) | 4.9 m wide |
+
+   College, NBA, and international courts also show the small arc under each hoop. Pick the one that matches the gym you'll perform in. If yours is another size, use **Custom floor** instead. **Custom floor** is a plain floor or tarp: type how **Wide** and **Deep** it is in feet. Indoors, coordinates read from the center line and the nearer front or back edge, like "3 steps Side 1 of center, 2.5 steps behind Front Sideline" on a court or "… behind Front Edge" on a floor. The step grid works the same as outside. If you switch a show you've already written onto a floor, performers keep their spots in steps, and FreeFORM tells you if any end up off the floor. **Place exactly** is for football fields only for now.
 
    ![An indoor show on a basketball court](img/court.png)
 3. **Letters or dots.** By default each performer is drawn as their section letter. FreeFORM draws its own letters, each built around a dot at the performer's exact spot, so you can tell exactly where they stand: the dot sits on the H's crossbar, in the middle of the O, and where the K's arms meet. A two-letter section like TP gets the dot between its letters, and a three-letter one gets it in the middle letter. A performer's number shows when you select them or point at them, which keeps a full band from turning into a wall of numbers. Zoom to 300% or more and every number shows, since there's room. The same letters are on printed charts, where every number shows beside its letter, on students' phones, and in videos. In **Show settings…**, switch **Letters** to **Dots** if you'd rather see plain dots labeled P4.

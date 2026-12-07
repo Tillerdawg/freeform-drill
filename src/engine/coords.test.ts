@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HASHES, frontToBack, ftlPositions, readout, sideToSide, stepSize, COURT, fieldDepth } from './coords';
+import { HASHES, frontToBack, ftlPositions, readout, sideToSide, stepSize, COURT, COURTS, COURT_ORDER, FEET, courtAt, fieldDepth } from './coords';
 
 describe('readouts (IDEA.md examples)', () => {
   it('45" right of Side 2 45, 45" in front of front hash', () => {
@@ -84,6 +84,24 @@ describe('indoor floors', () => {
     expect(readout({ x: 1, y: 10 }, tarp)).toBe('1 step Side 2 of center, 10 steps behind Front Edge'); // the middle goes to the front
     expect(fieldDepth(tarp)).toBe(20);
     expect(fieldDepth('college')).toBe(84);
+  });
+});
+
+describe('basketball courts by level', () => {
+  it('sizes each court to its level, high school 84 by 50 by default', () => {
+    expect([COURT.w / FEET, COURT.d / FEET, COURT.court]).toEqual([84, 50, 'highSchool']);
+    expect(courtAt('middleSchool').w / FEET).toBeCloseTo(74);
+    expect(courtAt('fiba').w / FEET).toBeCloseTo(91.86, 2); // 28 m
+    expect(COURT_ORDER.slice().sort()).toEqual(Object.keys(COURTS).sort()); // every level is in the menu
+  });
+  it('fits every three-point line inside the court, its corner lines no farther out than the arc', () => {
+    for (const c of Object.values(COURTS)) {
+      expect(c.corner).toBeLessThanOrEqual(c.arc);
+      expect(c.corner).toBeLessThan(c.d / 2); // inside the sideline
+      expect(c.hoop + c.arc).toBeLessThan(c.w / 2); // short of the center line
+    }
+    expect(COURTS.nba.d / 2 - COURTS.nba.corner).toBe(3); // NBA corners: 3 ft from the sideline
+    expect(COURTS.fiba.d / 2 - COURTS.fiba.corner).toBeCloseTo(0.9 / 0.3048); // FIBA: 0.9 m
   });
 });
 
