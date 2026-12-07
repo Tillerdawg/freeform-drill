@@ -101,6 +101,10 @@ describe('basketball courts by level', () => {
       expect(c.hoop + c.arc).toBeLessThan(c.w / 2); // short of the center line
     }
     expect(COURTS.nba.d / 2 - COURTS.nba.corner).toBe(3); // NBA corners: 3 ft from the sideline
+    expect(COURTS.wnba.d / 2 - COURTS.wnba.corner).toBe(3); // WNBA too, under a shorter arc
+    const wnbaMeet = COURTS.wnba.hoop + Math.sqrt(COURTS.wnba.arc ** 2 - COURTS.wnba.corner ** 2);
+    expect(wnbaMeet * 12).toBeCloseTo(93 + 1 / 3, 0); // WNBA Rule 1: the corner lines run 93 1/3 in from the baseline
+    expect(COURTS.highSchool.hoop * 12).toBe(63); // NFHS: the straight ends of the arc are 63 in long
     expect(COURTS.fiba.d / 2 - COURTS.fiba.corner).toBeCloseTo(0.9 / 0.3048); // FIBA: 0.9 m
   });
 });

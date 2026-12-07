@@ -33,7 +33,7 @@ export function FieldDetails({ value, onChange }: { value: FieldSpec; onChange: 
     </select></label>
   );
   if (value.kind === 'court') return (
-    <label>Court <select aria-label="Court" title="The basketball court's size and lines, by level: high school, middle school, college, NBA, or international"
+    <label>Court <select aria-label="Court" title="The basketball court's size and lines, by level: high school, middle school, college, NBA, WNBA, or international"
       value={value.court ?? 'highSchoolLong'} onChange={(e) => onChange(courtAt(e.target.value as CourtLevel))}>
       {COURT_ORDER.map((k) => <option key={k} value={k}>{COURTS[k].label}</option>)}
     </select></label>

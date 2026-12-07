@@ -216,7 +216,7 @@ function readField(row: Row | undefined): { cx: number; cy: number; hash: HashPr
   const q = (n: number) => Math.min(400, Math.max(4, Math.round(n * 4) / 4));
   // A court: the level its size matches, the one its name says when sizes tie (94 by 50 is high school, college, or NBA).
   const sized = /basketball|court/i.test(name) ? COURT_ORDER.filter((k) => Math.abs(wide - COURTS[k].w * FEET) < 2 && Math.abs(depth - COURTS[k].d * FEET) < 2) : [];
-  const level = sized.find((k) => (k === 'nba' ? /nba/i : k === 'college' ? /college|ncaa/i : k === 'fiba' ? /fiba|international/i : /high school/i).test(name)) ?? sized[0];
+  const level = sized.find((k) => (k === 'wnba' ? /wnba/i : k === 'nba' ? /(^|[^w])nba/i : k === 'college' ? /college|ncaa/i : k === 'fiba' ? /fiba|international/i : /high school/i).test(name)) ?? sized[0];
   return { cx: width / 2, cy: height, hash: 'highSchool', surface: level ? courtAt(level) : { kind: 'floor', w: q(wide), d: q(depth) }, depth };
 }
 
