@@ -1066,3 +1066,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** After importing a Pyware show synced to its music, **Music** said "408 of 403 counts placed." The show's 402 counts have 403 count points (count 0 to 402). The writer had tapped the sync in Pyware 5 counts past the end of the drill. The first tap is count 0 and the taps keep a steady pace through the last set, so the timing is right and nothing plays early or late. Only the menu's arithmetic was wrong: it counted every tap. **Tap the counts** had the same arithmetic, and tapping on past the last set is allowed there on purpose ("keep tapping as long as you like").
 - **Other options:** cut the extra taps off on import (they'd be lost if sets are added later); show just "All 403 counts placed."
 - **Decision:** The extra taps are kept. Both places now say "All 403 counts placed, and 5 past the last set" when there are more taps than counts, and "120 of 403 counts placed" otherwise (`countsPlaced` in `src/engine/music.ts`, with tests).
+
+## 2026-12-07 12:07 EST: Test databases are written without disk syncs
+- **Who:** Jason asked Claude to fix the OpenMarch test that timed out; Claude chose the fix (*Jason can veto*).
+- **Context:** On 2026-11-29 (`016d925`) an OpenMarch import test took 7 s against a 5 s limit and passed when run again. In the same run the first SQLite reader test took 4 s. Both build a database file with `makeDatabase`, which waited for the disk on every save. Delaying each disk sync on Linux reproduces the timeout.
+- **Other options:** a longer timeout for these tests (a slower disk would still fail them); building the database in memory (Node 22 can't hand back its bytes).
+- **Decision:** `makeDatabase` sets `PRAGMA synchronous = OFF`. The file is read back and deleted at once, so it never needs to survive a crash.
