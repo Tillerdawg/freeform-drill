@@ -678,6 +678,21 @@ await journey('Printed measures: through a repeat, the Set tab says which printe
   await page.getByText('In the printed music: m. 1–4, second time').waitFor();
 });
 
+await journey('Support FreeFORM sits beside the sun/moon button, opens Ko-fi in a new tab, and keeps its name when it shrinks to the mug', async (ctx) => {
+  const page = await editorWith(ctx, { ...draft, id: 'journey-support' });
+  await page.evaluate(() => { window.open = (url, target) => { window.__opened = [url, target]; return null; }; }); // no real trip to Ko-fi
+  const support = page.locator('.topbar').getByRole('button', { name: 'Support FreeFORM', exact: true });
+  check(await support.isVisible(), 'no Support FreeFORM button in the top bar');
+  const next = await support.evaluate((b) => b.nextElementSibling?.querySelector('button')?.getAttribute('aria-label') ?? '');
+  check(/light mode|dark mode/i.test(next), `the sun/moon button isn't next to Support (found "${next}")`);
+  await support.click();
+  const opened = await page.evaluate(() => window.__opened);
+  check(opened?.[0] === 'https://ko-fi.com/tillerdawg' && opened?.[1] === '_blank', `Support opened ${JSON.stringify(opened)}`);
+  await page.setViewportSize({ width: 860, height: 700 }); await page.waitForTimeout(300);
+  check(await support.isVisible(), 'Support left the top bar in a narrow window');
+  check((await support.innerText()).trim() === '', 'Support still shows words in a narrow window, not just the mug');
+});
+
 await browser.close();
 await new Promise((ok) => server.httpServer.close(ok));
 if (failed) { console.log(`${failed} journey(s) failed`); process.exit(1); }

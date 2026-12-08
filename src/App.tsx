@@ -58,7 +58,7 @@ import { RosterImport } from './ui/RosterImport';
 import { practiceShow, sampleShow } from './engine/sample';
 
 import { AUTOSAVE } from './ui/showStore';
-import { IconExport, IconFit, IconHelp, IconLayout, IconShare, IconZoomIn, IconZoomOut } from './ui/icons';
+import { IconCoffee, IconExport, IconFit, IconHelp, IconLayout, IconShare, IconZoomIn, IconZoomOut } from './ui/icons';
 import { useSettled } from './ui/useSettled';
 import { lookOf } from './ui/Groups';
 import { groupMembers, groupsFromStarting } from './engine/groups';
@@ -1475,6 +1475,11 @@ export function App() {
             </div>
           )}</Menu>
         </span>
+        {/* Support (Jason): the Ko-fi tip jar in plain sight, beside the sun/moon button, green with a coffee mug. "Support FreeFORM", then "Support",
+            then the mug alone as the bar runs short of room; screen readers always hear the full name. On an upright iPad it
+            leaves the bar, like the sun/moon button, and Help still has it (index.html). */}
+        <button className="primary topbar-wide-only" style={{ flex: 'none' }} aria-label="Support FreeFORM" onClick={() => window.open('https://ko-fi.com/tillerdawg', '_blank', 'noopener')}
+          title="FreeFORM is free and always will be. A tip on Ko-fi helps with hosting (opens in a new tab)"><IconCoffee /><span className="support-word">Support<span className="find-long"> FreeFORM</span></span></button>
         <span className="topbar-wide-only" style={{ flex: 'none' }}><ThemeButton /></span>
       </div>
       <Toolbar openAdd={openAdd} t={t} setT={(x) => { setPlaying(false); setT(x); }} selectedProp={selectedProp} setSelectedProp={setSelectedProp}

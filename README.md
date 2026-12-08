@@ -83,7 +83,7 @@ A note on where the ideas came from: FreeFORM is modeled on Pyware and the Ultim
 - Shape handles you can move with the keyboard: Tab steps through them, arrows move them.
 - Import Pyware 3D shows: `.3dj` files and Pyware 10's `.3dz` packages, which bring the recording timed to the counts. Tested with files from Pyware 8 and older (2008 to 2010) and from Pyware 10. Pyware 11 encrypts its dot positions, so its shows don't open. FreeFORM never opens locked or encrypted drill: it says so plainly, so you can ask the drill writer for an unlocked copy.
 - Import OpenMarch (`.dots`) shows: pages, counts, measures, sections, drill numbers and names, curved paths, and the recording. After either import, a summary says what came in, what to check (what FreeFORM worked out or left behind, and what Review finds), with the first problem a click away.
-- **Help → Send feedback**: a short form that goes straight to the developer, with no account needed. Help also has **Support FreeFORM** (a tip jar on Ko-fi), **About FreeFORM Drill** (the front page), **See the code on GitHub**, and **Open-source credits** (every library FreeFORM ships, with its license).
+- **Help → Send feedback**: a short form that goes straight to the developer, with no account needed. **Support FreeFORM** (a tip jar on Ko-fi) is the green coffee-mug button beside the sun/moon button, and in Help too. Help also has **About FreeFORM Drill** (the front page), **See the code on GitHub**, and **Open-source credits** (every library FreeFORM ships, with its license).
 
 It runs on a current Chrome, Edge, Firefox, or Safari, and on iPadOS/iOS 16.4 or later. Write drill on a computer or an iPad (hide the timeline and sidebar for more field). Phones get only the performer view.
 

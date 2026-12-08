@@ -126,6 +126,9 @@
       @media (max-width: 1600px) { .tb-long-xl { display: none; } } /* with performers picked, the icons and words fit a 1440 screen: "Rotate", "Snap", "Reset" (the tooltips say the rest) */
       /* An upright iPad (mini, 744 wide, and up to 900): the top bar's buttons sit closer, and the sun/moon button moves
          into Layout, so everything fits without scrolling (it ran 136 px past the edge). */
+      /* An iPad on its side (up to 1200): Support is just its coffee mug, and the top bar's buttons sit a little closer, so the
+         sun/moon button still fits (it had 12 px to spare before Support joined the bar). Before the upright-iPad rules, which win. */
+      @media (max-width: 1200px) { :where(.big) .support-word { display: none; } :where(.big) .topbar { gap: 8px !important; } :where(.big) .topbar button { padding-left: 7px; padding-right: 7px; } }
       .topbar-narrow-only { display: none; }
       @media (max-width: 900px) {
         :where(.big) .topbar { gap: 4px !important; }
@@ -186,7 +189,8 @@
         gap: 4px; align-items: stretch; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: var(--raise);
         white-space: normal; font-size: 13px; z-index: 20; max-height: 70vh; overflow-y: auto; }
       .tb-menu-panel > button { text-align: left; }
-      @media (max-width: 1280px) { .find-long { display: none; } } /* "Find set or performer…" → "Find…" when the top bar is short of room */
+      @media (max-width: 1280px) { .find-long { display: none; } } /* "Find set or performer…" → "Find…" and "Support FreeFORM" → "Support" when the top bar is short of room */
+      @media (max-width: 900px) { .support-word { display: none; } } /* then Support is just its coffee mug (the tooltip and its name say the rest) */
       .menu-list > button { justify-content: flex-start; text-align: left; } /* menu items read down a left edge, like any app's menus (Jason) */
       @media screen { #print-root { display: none; } }
       /* The page itself never scrolls (panels scroll inside themselves): pinned, so iOS can't leave it scrolled after
