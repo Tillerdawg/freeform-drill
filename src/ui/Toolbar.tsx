@@ -311,6 +311,23 @@ export function Menu({ label, name, panelName, title, disabled, pressed, openNow
  * What the open shape does to the move into this set, live as the handles move (Jason, 2026-12-08): the biggest step, anyone
  * passing closer than a step on the way (the dashed rings only check where they end up), and the later sets it carries into.
  */
+/** Pin without dragging (keyboard or touch): pick a performer and a spot number along the shape (1 is where the shape starts). */
+function PinBySpot({ show, spots, onPin }: { show: Show; spots: string[]; onPin: (id: string, spot: number) => void }) {
+  const ids = spots.filter(Boolean), name = (id: string) => label(show, show.performers.find((p) => p.id === id)!);
+  const [who, setWho] = useState(ids[0]);
+  const [spot, setSpot] = useState(1);
+  const pick = ids.includes(who) ? who : ids[0], k = Math.min(Math.max(1, spot), spots.length);
+  return (
+    <div style={row}>
+      <label>Put <select aria-label="Performer to pin" value={pick} onChange={(e) => setWho(e.target.value)}>
+        {ids.map((id) => <option key={id} value={id}>{name(id)} (spot {spots.indexOf(id) + 1})</option>)}
+      </select></label>
+      <label>on spot <NumberField aria-label="Spot to pin them on" min={1} max={spots.length} integer value={k} style={{ width: 48 }} onValue={setSpot} /></label>
+      <button onClick={() => onPin(pick, k - 1)} title={`Put ${name(pick)} on spot ${k} of ${spots.length} and deal everyone else around them`}>Pin there</button>
+    </div>
+  );
+}
+
 function ShapeInfo({ show: live, onSet, ids }: { show: Show; onSet: number; ids: string[] }) {
   const show = useDeferredValue(live); // the close-pass check runs every count of the move: let a handle drag stay smooth
   if (onSet < 1 || !show.sets[onSet] || !ids.length) return null;
@@ -339,8 +356,8 @@ const ASSIGN_HELP: Record<AssignBy, string> = {
   even: 'Spots are dealt so the biggest step anyone takes is as small as it can be, even if the total walking is a little longer.',
 };
 
-export function ShapePanel({ shape, startShape, updateShape, endShape, independentHandles, setIndependentHandles, assignBy, setAssignBy, show, onSet, pinned = [], unpinAll, pinMode = false, setPinMode, shapeIds = [] }:
-  Pick<ToolbarProps, 'shape' | 'startShape' | 'updateShape' | 'endShape' | 'independentHandles' | 'setIndependentHandles' | 'assignBy' | 'setAssignBy' | 'show' | 'onSet'> & { pinned?: string[]; unpinAll?: () => void; pinMode?: boolean; setPinMode?: (on: boolean) => void; shapeIds?: string[] }) {
+export function ShapePanel({ shape, startShape, updateShape, endShape, independentHandles, setIndependentHandles, assignBy, setAssignBy, show, onSet, pinned = [], unpinAll, pinMode = false, setPinMode, shapeIds = [], spots = [], onPin }:
+  Pick<ToolbarProps, 'shape' | 'startShape' | 'updateShape' | 'endShape' | 'independentHandles' | 'setIndependentHandles' | 'assignBy' | 'setAssignBy' | 'show' | 'onSet'> & { pinned?: string[]; unpinAll?: () => void; pinMode?: boolean; setPinMode?: (on: boolean) => void; shapeIds?: string[]; spots?: string[]; onPin?: (id: string, spot: number) => void }) {
   return (
     <>
       <div className="inspector-shape-picker" role="radiogroup" aria-label="Shape">
@@ -409,6 +426,7 @@ export function ShapePanel({ shape, startShape, updateShape, endShape, independe
               <button onClick={unpinAll} title="Let the pinned performers be dealt like everyone else">Unpin all</button>
             </>}
           </div>
+          {onPin && spots.filter(Boolean).length > 1 && <PinBySpot show={show} spots={spots} onPin={onPin} />}
           <ShapeInfo show={show} onSet={onSet} ids={shapeIds} />
           {(() => { const n = closeInSet(show, onSet).length; return n > 0 && <p role="status" style={{ ...help, color: 'var(--danger)', opacity: 1 }}>
             {n} {n === 1 ? 'pair stands' : 'pairs stand'} less than a step apart, ringed with dashes on the field. Move the shape or its handles until the rings go away.</p>; })()}
@@ -422,7 +440,7 @@ export function ShapePanel({ shape, startShape, updateShape, endShape, independe
             <button className="primary" onClick={endShape}>Done (Esc)</button>
           </div>
           <p style={help}>
-            Drag the blue handles on the field, or press Tab to step through them and move one with the arrow keys. {ASSIGN_HELP[assignBy]} To put someone on a certain spot (a soloist in the center), drag them onto it: they're pinned there, in a square, and everyone else is dealt around them. Tap a pinned performer to unpin them. For someone standing under a handle, turn on Pin first, so the press goes to them and not the handle.
+            Drag the blue handles on the field, or press Tab to step through them and move one with the arrow keys. {ASSIGN_HELP[assignBy]} To put someone on a certain spot (a soloist in the center), drag them onto it: they're pinned there, in a square, and everyone else is dealt around them. Tap a pinned performer to unpin them. For someone standing under a handle, turn on Pin first, so the press goes to them and not the handle. Or, without dragging, choose them under <strong>Put</strong>, type the spot (1 is where the shape starts), and click <strong>Pin there</strong>.
             {(shape.kind === 'polygon' || shape.kind === 'star') && ` ${shape.kind === 'star' ? 'The middle handle is the center. Drag the point handle to size and turn the star, and the inside-corner handle to make the points longer or shorter.' : 'The first handle is the center; drag the corner handle to size and turn it.'} Performers go evenly around the outline, starting at the ${shape.kind === 'star' ? 'point' : 'corner'} handle.`}
             {shape.kind === 'spiral' && ' The first handle is the center; the second is the outer end. Intervals are measured performer to performer.'}
             {shape.kind === 'text' && ` The letters fill the box between the two handles. Capitals, numbers, and hyphens. Each letter reads best with about 8 to 12 performers${cleanText(shape.text ?? '').replace(/ /g, '').length ? ` (about ${8 * cleanText(shape.text ?? '').replace(/ /g, '').length} or more for this)` : ''}.`}

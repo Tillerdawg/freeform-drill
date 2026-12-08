@@ -26,6 +26,23 @@ export const setNames = (show: Show, names: Record<string, string>): Show => ({
 /** The same show with no people's names: for plain share links, which anyone holding the link can read. */
 export const withoutNames = (show: Show): Show =>
   show.performers.some((p) => p.name) ? { ...show, performers: show.performers.map(({ name: _, ...p }) => p) } : show;
+/**
+ * Roster names that also appear in the show's text (set notes, performer notes, text on the field, set names, the title):
+ * a plain share link leaves the roster out but carries that text. A name matches as a whole word, in full or by any part of
+ * three letters or more ("Maria" in "Maria leads the arc"), ignoring case. A warning, so a common word that's also a name is fine.
+ */
+export function namesInNotes(show: Show): string[] {
+  const text = [show.title, ...show.sets.flatMap((s) => [s.name, s.note ?? '', ...Object.values(s.cues ?? {}), ...(s.marks ?? []).map((m) => (m.kind === 'text' ? m.text : ''))])]
+    .join('\n').toLowerCase();
+  const word = (w: string) => new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'u').test(text);
+  const found = show.performers.flatMap((p) => {
+    const name = p.name?.trim();
+    if (!name) return [];
+    const parts = [name.toLowerCase(), ...name.toLowerCase().split(/[\s,]+/).filter((w) => w.length >= 3)];
+    return parts.some(word) ? [name] : [];
+  });
+  return [...new Set(found)];
+}
 /** A set ("page"). `counts` = counts of the move INTO this set; ignored for the first set. */
 /** The colors a set can be tagged with (Shubreet Kaur asked for color-coded sets, 2026-11-21). Shades: SET_COLORS in src/ui/palette.ts. */
 export const SET_COLOR_NAMES = ['blue', 'purple', 'pink', 'orange', 'teal', 'gray'] as const;
@@ -659,13 +676,13 @@ export function setAt(show: Show, t: number): number {
 
 /** Every performer's position at time t (float / straight-line moves). */
 /** Each turning group's arcs, worked out once per move (playback and the too-close check ask for them many times a move). */
-const turnCache = new WeakMap<string[], { a: Record<string, Point>; b: Record<string, Point>; routes: Record<string, Point[]> | null }>();
+const turnCache = new WeakMap<string[], { a: Record<string, Point>; b: Record<string, Point>; long?: string[]; routes: Record<string, Point[]> | null }>();
 function turnRoutes(show: Show, to: number, ids: string[]): Record<string, Point[]> | null {
-  const a = show.sets[to - 1].pos, b = show.sets[to].pos, hit = turnCache.get(ids);
-  if (hit && hit.a === a && hit.b === b) return hit.routes;
+  const a = show.sets[to - 1].pos, b = show.sets[to].pos, long = show.sets[to].longWay, hit = turnCache.get(ids);
+  if (hit && hit.a === a && hit.b === b && hit.long === long) return hit.routes; // long: Long way around keeps the same group
   const fit = groupTurn(show, to, ids);
   const routes = fit ? Object.fromEntries(ids.map((id) => [id, turnRoute(a[id] ?? b[id], b[id], fit.center, fit.angle)])) : null;
-  turnCache.set(ids, { a, b, routes });
+  turnCache.set(ids, { a, b, long, routes });
   return routes;
 }
 

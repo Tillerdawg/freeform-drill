@@ -3,7 +3,7 @@ import { askConfirm } from '../ui/ConfirmDialog';
 import { encodeShow, fetchHosted, hostedLink, linkHash, lockAudio, lockShow, newKey, parseHosted, SHARE_PREFIX } from '../engine/share';
 import { qrSvg } from '../engine/qr';
 import { QrExport } from './QrExport';
-import { nextRevision, revisionLabel, type Show } from '../engine/show';
+import { namesInNotes, nextRevision, revisionLabel, type Show } from '../engine/show';
 import { FIELD, QR_LOGO } from '../ui/palette'; // the QR code's white: scanners need it
 import { synced } from '../engine/music';
 import { getAudio } from '../ui/audioStore';
@@ -40,6 +40,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
   const [madeKey, setMadeKey] = useState<string | null>(() => loadKeys()[sid] ?? loadKeys()[show.title] ?? null);
   const [cloud, setCloud] = useState<CloudShow | null>(() => loadCloud()[sid] ?? null);
   const [mode, setMode] = useState<'send' | 'live'>(field || cloud ? 'live' : 'send'); // starts on Keep phones up to date once it's in use
+  const named = namesInNotes(show); // roster names typed into notes, which a plain link carries
   const pasted = (() => { const h = linkHash(field); return h ? parseHosted(h) : null; })();
   const fileUrl = pasted ? pasted.url : field.trim();
   const key = pasted ? pasted.key : madeKey;
@@ -143,6 +144,10 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
           <p style={{ margin: '0 0 8px' }}>
             <strong>Included:</strong> the drill, sets, counts, and notes. <strong>Not included:</strong> the roster's names (anyone with the link can read it, so keep names out of notes too) and the music (a link can't carry audio).
           </p>
+          {named.length > 0 && <p role="alert" style={{ margin: '0 0 8px', padding: '6px 8px', border: '2px solid var(--danger)' }}>
+            <strong>⚠ Names in the notes:</strong> {named.length > 5 ? `${named.slice(0, 5).join(', ')}, and ${named.length - 5} more` : named.join(', ')}.
+            {' '}This link carries the notes, so anyone with it can read them. Take the names out of the notes, or use <strong>Keep phones up to date</strong>, which locks the show.
+          </p>}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <input aria-label="Share link" readOnly value={url || 'Making the link…'} onFocus={(e) => e.currentTarget.select()}
               style={{ flex: 1, minWidth: 0 }} />

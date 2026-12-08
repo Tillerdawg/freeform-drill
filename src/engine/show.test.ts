@@ -5,7 +5,7 @@ import {
   nextRevision, revisionLabel, setColor, withRevisionOf,
   addPerformer, placeSectionCounts, addSetAfter, advance, biggestStep, chainOrder, clearFtl, ftlTrail, moveSteps, normalizeFtl, flip, mirrorSides, moveSetTo, remapHash, rotateScale, setFtl, newShowId, parseShowFile, snapSelection, playRange, playPlan, label, locate, newShow, parseShow, placeInSet, positionsAt,
   removePerformers, renumberSets, scoreOrder, DEFAULT_SECTIONS, removeSet, setAt, setCounts, setStarts, totalCounts, xFrom, yFrom, insertSetAt, showLength, movementAt, movementOfSet, setFtlTurns,
-  addSetHere, setCue, newPropSpot, setFtlSmooth, routeTurns, leaderDistance, setTiming, timingOf, fitTurn, setTurning, setLongWay, setHalfTime, turnRoute, groupTurn, counterMarch, closeCalls, addProp, placeProp, propsAt, hitProp, removeProp, updateProp, propShape, shapePatch, triangleCorners, triangleSides, triangleFromSides, triangleWidth, fieldOf, moveSegments, withShowId, withField, validField, isBlankShow,
+  addSetHere, setCue, newPropSpot, setFtlSmooth, routeTurns, leaderDistance, setTiming, timingOf, fitTurn, namesInNotes, setNote, withoutNames, setTurning, setLongWay, setHalfTime, turnRoute, groupTurn, counterMarch, closeCalls, addProp, placeProp, propsAt, hitProp, removeProp, updateProp, propShape, shapePatch, triangleCorners, triangleSides, triangleFromSides, triangleWidth, fieldOf, moveSegments, withShowId, withField, validField, isBlankShow,
 } from './show';
 
 function twoSetShow() {
@@ -763,9 +763,21 @@ describe('delayed step-offs, turning moves, counter-march, close calls', () => {
     expect(setTurning(show, 1, ids, false).sets[1].turning).toBeUndefined();
   });
 
+  it('finds roster names typed into notes, which a plain link carries', () => {
+    let { show, ids } = line(3, (k) => ({ x: k * 4, y: 40 }));
+    show = { ...show, performers: show.performers.map((p, k) => ({ ...p, name: ['Maria Lopez', 'Al Diaz', 'Grace Kim'][k] })) };
+    expect(namesInNotes(show)).toEqual([]);
+    show = setNote(show, 1, 'Maria leads the arc; graceful turn here');
+    expect(namesInNotes(show)).toEqual(['Maria Lopez']); // "graceful" isn't "Grace"; "Al" is too short to match alone
+    show = setCue(show, 1, [ids[2]], 'Swap with KIM on 5');
+    expect(namesInNotes(show)).toEqual(['Maria Lopez', 'Grace Kim']);
+    expect(namesInNotes(withoutNames(show))).toEqual([]);
+  });
+
   it('turns the long way around: the same end spots, three quarters of a circle, one step size', () => {
     let { show, ids } = line(3, (k) => ({ x: k * 4, y: 40 }));
     show = setTurning(rotateScale(show, 1, ids, 90, 1, 1, show.sets[1].pos[ids[0]]), 1, ids, true);
+    expect(positionsAt(show, 8)[ids[2]].y).toBeGreaterThan(40); // the short way, worked out first (and cached)
     show = setLongWay(show, 1, ids, true);
     expect(groupTurn(show, 1, ids)!.angle).toBeCloseTo(-1.5 * Math.PI); // 90° counterclockwise becomes 270° clockwise
     const mid = positionsAt(show, 8)[ids[2]]; // halfway: 135° clockwise from Side 2, behind the pivot

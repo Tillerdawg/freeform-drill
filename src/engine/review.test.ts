@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { insidePolygon, stepSize } from './coords';
 import { bigStepTarget, dismissIssues, issueKey, newlyStraight, restoreIssues, reviewShow, splitDismissed } from './review';
-import { addPerformer, addSetAfter, brokenPaths, closeCalls, closeCallsMemo, newShow, overLimit, parseShow, placeInSet, setCounts, setStarts, type Show } from './show';
+import { addPerformer, addSetAfter, brokenPaths, closeCalls, closeCallsMemo, newShow, overLimit, parseShow, placeInSet, setCounts, setLongWay, setStarts, setTurning, type Show } from './show';
 
 /** Two trumpets 16 steps apart, then a 16-count move: T1 marches 16 steps (8-to-5), T2 holds. */
 function show2() {
@@ -182,6 +182,23 @@ describe('off the field', () => {
     const entrance = at({ x: 97, y: 28 }, { x: 0, y: -2 });
     const dismissed = dismissIssues(entrance, reviewShow(entrance), out.map((x) => issueKey(entrance, x)));
     expect(splitDismissed(dismissed, reviewShow(dismissed)).open.filter((x) => x.kind === 'off')).toEqual([]);
+  });
+  it('flags a turn that swings past the front sideline and back, though both ends are on the field', () => {
+    let show = newShow();
+    const sec = show.sections[0].id, ids: string[] = [];
+    for (const x of [0, 4, 8]) { const r = addPerformer(show, sec, { x, y: 4 }); show = r.show; ids.push(r.id); }
+    show = addSetAfter(show, 0, 16);
+    show = placeInSet(show, 1, { [ids[1]]: { x: 0, y: 8 }, [ids[2]]: { x: 0, y: 12 } }); // a gate turn on the first, 90° toward the back
+    show = setTurning(show, 1, ids, true);
+    const offway = (s: Show) => reviewShow(s).filter((x) => x.kind === 'offway');
+    expect(offway(show)).toEqual([]); // the short way stays in front of the sideline
+    const long = setLongWay(show, 1, ids, true); // the long way swings out in front of the sideline
+    const out = offway(long);
+    expect(out).toHaveLength(1);
+    expect(out[0].ids).toEqual([ids[2]]); // the middle one only reaches the sideline itself (on the line is in)
+    expect(out[0].text).toMatch(/^1 performer leaves the field partway through the move \(first on count [\d.]+\) and come back/);
+    expect(out[0].t).toBeGreaterThan(0); expect(out[0].t).toBeLessThan(16);
+    expect(reviewShow(long).some((x) => x.kind === 'off')).toBe(false); // every set's own spots are on the field
   });
   it('uses the floor\'s own edges indoors', () => {
     const { show, a } = show2();

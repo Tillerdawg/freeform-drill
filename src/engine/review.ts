@@ -1,8 +1,8 @@
 // Review: every problem in the whole show, in show order, each pointing at a count and the performers to select.
-import { brokenPaths, closeCalls, closeCallsMemo, duplicateLetters, fieldOf, label, moveSteps, overLimit, setStarts, showLength, totalCounts, type Show } from './show';
+import { brokenPaths, closeCalls, closeCallsMemo, duplicateLetters, fieldOf, label, moveSteps, overLimit, positionsAt, setStarts, showLength, totalCounts, type Show } from './show';
 import { STEP_LIMIT, YELLOW_PER5, surfaceBounds } from './coords';
 
-export type IssueKind = 'steps' | 'close' | 'straight' | 'missing' | 'off' | 'unwritten' | 'letters';
+export type IssueKind = 'steps' | 'close' | 'straight' | 'missing' | 'off' | 'offway' | 'unwritten' | 'letters';
 /**
  * `set`: the set it's in (for a move, the set the move goes into). `t`: the count to go to. `ids`: the performers to select.
  * `m`: how bad it is, where smaller is worse (the biggest step as N-to-5, the closest distance in steps), so a dismissed
@@ -38,6 +38,22 @@ export function reviewShow(show: Show): Issue[] {
     for (const c of i ? closeCallsMemo(show, i) : closeCalls(show, 0))
       out.push({ kind: 'close', set: i, t: (i ? starts[i - 1] : 0) + c.count, ids: [c.a, c.b], m: Math.round(c.d * 10) / 10, text: `${names([c.a, c.b]).replace(', ', ' and ')} ${Math.round(c.d * 10) / 10} ${Math.round(c.d * 10) === 10 ? 'step' : 'steps'} apart${i ? ` on count ${c.count}` : ''}` });
     if (!i) return;
+    // A straight move between two spots on the field stays on it; a curved route (a turn, follow the leader, a custom or
+    // imported path) can swing off and back. Sampled every eighth of a count, like the too-close check on curves.
+    const was = show.sets[i - 1].pos, inside = (id: string) => !!was[id] && !outside(was[id]) && !!set.pos[id] && !outside(set.pos[id]);
+    const curved = [...new Set([...(set.turning ?? []).flat(), ...(set.ftl ?? []).flatMap((g) => g.order), ...Object.keys(set.paths ?? {})])].filter(inside);
+    if (curved.length) {
+      const first = new Map<string, number>();
+      for (let h = 1; h < 8 * set.counts && first.size < curved.length; h++) {
+        const pos = positionsAt(show, starts[i - 1] + h / 8);
+        for (const id of curved) if (!first.has(id) && pos[id] && outside(pos[id])) first.set(id, h / 8);
+      }
+      if (first.size) {
+        const away = [...first.keys()], c = Math.round(Math.min(...first.values()) * 4) / 4;
+        out.push({ kind: 'offway', set: i, t: starts[i - 1] + c, ids: away,
+          text: `${people(away.length)} ${away.length === 1 ? 'leaves' : 'leave'} the ${surface} partway through the move (first on count ${c}) and come back: ${names(away)}. Check the route, or dismiss it if they're meant to.` });
+      }
+    }
     const over = overLimit(show, i);
     if (over.length) {
       const steps = moveSteps(show, i), big = Math.min(...over.map((id) => steps[id].per5));
