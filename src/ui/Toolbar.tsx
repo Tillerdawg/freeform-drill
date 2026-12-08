@@ -312,8 +312,8 @@ const ASSIGN_HELP: Record<AssignBy, string> = {
   even: 'Spots are dealt so the biggest step anyone takes is as small as it can be, even if the total walking is a little longer.',
 };
 
-export function ShapePanel({ shape, startShape, updateShape, endShape, independentHandles, setIndependentHandles, assignBy, setAssignBy, show, onSet }:
-  Pick<ToolbarProps, 'shape' | 'startShape' | 'updateShape' | 'endShape' | 'independentHandles' | 'setIndependentHandles' | 'assignBy' | 'setAssignBy' | 'show' | 'onSet'>) {
+export function ShapePanel({ shape, startShape, updateShape, endShape, independentHandles, setIndependentHandles, assignBy, setAssignBy, show, onSet, pinned = [], unpinAll, pinMode = false, setPinMode }:
+  Pick<ToolbarProps, 'shape' | 'startShape' | 'updateShape' | 'endShape' | 'independentHandles' | 'setIndependentHandles' | 'assignBy' | 'setAssignBy' | 'show' | 'onSet'> & { pinned?: string[]; unpinAll?: () => void; pinMode?: boolean; setPinMode?: (on: boolean) => void }) {
   return (
     <>
       <div className="inspector-shape-picker" role="radiogroup" aria-label="Shape">
@@ -374,6 +374,14 @@ export function ShapePanel({ shape, startShape, updateShape, endShape, independe
                 <option value="even">Even steps (no one gets a huge step)</option>
               </select></label>
           </div>
+          <div style={row}>
+            <button aria-pressed={pinMode} onClick={() => setPinMode?.(!pinMode)}
+              title="While on, dragging a performer pins them to the spot you drop them on, even one standing under a handle">Pin</button>
+            {pinned.length > 0 && <>
+              <span>Pinned: {pinned.join(', ')}</span>
+              <button onClick={unpinAll} title="Let the pinned performers be dealt like everyone else">Unpin all</button>
+            </>}
+          </div>
           {(() => { const n = closeInSet(show, onSet).length; return n > 0 && <p role="status" style={{ ...help, color: 'var(--danger)', opacity: 1 }}>
             {n} {n === 1 ? 'pair stands' : 'pairs stand'} less than a step apart, ringed with dashes on the field. Move the shape or its handles until the rings go away.</p>; })()}
           <div style={row}>
@@ -386,7 +394,7 @@ export function ShapePanel({ shape, startShape, updateShape, endShape, independe
             <button className="primary" onClick={endShape}>Done (Esc)</button>
           </div>
           <p style={help}>
-            Drag the blue handles on the field, or press Tab to step through them and move one with the arrow keys. {ASSIGN_HELP[assignBy]} To trade two performers' spots afterward, select just those two and click Swap spots.
+            Drag the blue handles on the field, or press Tab to step through them and move one with the arrow keys. {ASSIGN_HELP[assignBy]} To put someone on a certain spot (a soloist in the center), drag them onto it: they're pinned there, in a square, and everyone else is dealt around them. Tap a pinned performer to unpin them. For someone standing under a handle, turn on Pin first, so the press goes to them and not the handle.
             {(shape.kind === 'polygon' || shape.kind === 'star') && ` ${shape.kind === 'star' ? 'The middle handle is the center. Drag the point handle to size and turn the star, and the inside-corner handle to make the points longer or shorter.' : 'The first handle is the center; drag the corner handle to size and turn it.'} Performers go evenly around the outline, starting at the ${shape.kind === 'star' ? 'point' : 'corner'} handle.`}
             {shape.kind === 'spiral' && ' The first handle is the center; the second is the outer end. Intervals are measured performer to performer.'}
             {shape.kind === 'text' && ` The letters fill the box between the two handles. Capitals, numbers, and hyphens. Each letter reads best with about 8 to 12 performers${cleanText(shape.text ?? '').replace(/ /g, '').length ? ` (about ${8 * cleanText(shape.text ?? '').replace(/ /g, '').length} or more for this)` : ''}.`}

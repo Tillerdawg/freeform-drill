@@ -270,7 +270,11 @@ While you shape, anyone whose new spot is less than a step from someone else get
 
 Your choice stays for the next shape, until you change it or close FreeFORM.
 
-**Swap spots.** To trade two performers' spots (the soloist belongs in the center, say), select just those two and click **Swap spots** in the **Select** tab, under the line that says how far apart they are. Do it after the shape is the way you want it (clicking performers finishes the shape). Like any move, the swap carries forward through holds, or not, with **This set only**.
+**Pinning someone to a spot.** To put a performer on a certain spot of the shape (the soloist in the center, the drum major on the end), drag them onto that spot while the shape is open. They're pinned there, with a square around them, and everyone else is dealt around them the way **Who goes where** says. They stay on that spot as you drag the handles or change **Who goes where**. Tap a pinned performer to unpin them, or click **Unpin all** in the shape's options, which also list who's pinned. Tapping someone who isn't pinned pins them where they are.
+
+The performers on the ends of a line or an arc stand under its handles, so pressing them grabs the handle. To move one of them, turn on **Pin** in the shape's options first: while it's on, a press always goes to the performer, not the handle. Turn it off to drag the handles again. It turns off when you finish the shape.
+
+**Swap spots.** To trade two performers' spots outside a shape, select just those two and click **Swap spots** in the **Select** tab, under the line that says how far apart they are. Like any move, the swap carries forward through holds, or not, with **This set only**.
 
 Curves can take extra points (**+ Curve point**) and Béziers extra segments (**+ Segment**). Blocks also take a number of **Columns**.
 

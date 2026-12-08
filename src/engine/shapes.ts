@@ -310,12 +310,20 @@ function assignCost(n: number, m: number, at: (i: number, j: number) => number):
  */
 export type AssignBy = 'travel' | 'closest' | 'order' | 'even';
 
-/** Which performer takes each of a shape's spots in set i. `show` is the show before the shape. Returns the ids in spot order. */
-export function dealShape(shape: Shape, ids: string[], show: { sets: { pos: Record<string, Point> }[] }, i: number, by: AssignBy): string[] {
-  if (by === 'order') return [...ids];
-  const from = ids.map((id) => (by === 'closest' ? show.sets[i].pos[id] : show.sets[Math.max(0, i - 1)].pos[id] ?? show.sets[i].pos[id]));
-  const to = slots(shape, ids.length), slotOf = by === 'even' ? assignEven(from, to) : assign(from, to), order: string[] = [];
-  ids.forEach((id, k) => { order[slotOf[k]] = id; });
+/**
+ * Which performer takes each of a shape's spots in set i. `show` is the show before the shape. `pins` (performer id → spot
+ * index) keeps those performers on their spots, whatever the rest do; a pin past the shape's last spot is ignored.
+ * Returns the ids in spot order.
+ */
+export function dealShape(shape: Shape, ids: string[], show: { sets: { pos: Record<string, Point> }[] }, i: number, by: AssignBy,
+  pins: Record<string, number> = {}): string[] {
+  const all = slots(shape, ids.length), order: string[] = [], taken = new Set<number>();
+  for (const id of ids) { const k = pins[id]; if (k !== undefined && k < all.length && !taken.has(k)) { taken.add(k); order[k] = id; } }
+  const rest = ids.filter((id) => !order.includes(id)), free = all.map((_, k) => k).filter((k) => !taken.has(k));
+  if (by === 'order' || !rest.length) { rest.forEach((id, k) => { order[free[k]] = id; }); return order; }
+  const from = rest.map((id) => (by === 'closest' ? show.sets[i].pos[id] : show.sets[Math.max(0, i - 1)].pos[id] ?? show.sets[i].pos[id]));
+  const to = free.map((k) => all[k]), slotOf = by === 'even' ? assignEven(from, to) : assign(from, to);
+  rest.forEach((id, k) => { order[free[slotOf[k]]] = id; });
   return order;
 }
 
