@@ -1148,7 +1148,7 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** keep the **Closest dot** checkbox and add more checkboxes; pin a performer to a spot while the shape is open (clicking a performer finishes the shape today, so pinning would need a new way to pick a spot).
 - **Decision:** One menu, **Who goes where**, replaces the checkbox: **Shortest moves** (default), **Closest dot**, **Keep order** (section order, then number, from the first handle), and **Even steps** (the bottleneck assignment: the smallest possible largest move from the set before, then the least total travel among those; worked out with a matching test and the Hungarian method with an over-the-limit penalty). The choice lasts for the visit, like **Closest dot** did. Pinning is done with **Swap spots** (two performers selected, in the Select tab) after the shape: it trades their spots in the set and carries forward like any move (or not, with **This set only**). Swap inside an open shape was left out, since selecting two performers finishes the shape.
 
-## 2026-12-08 10:25 EST: Pin a performer while the shape is open
+## 2026-12-08 10:30 EST: Pin a performer while the shape is open
 - **Who:** Jason asked for a true pin during shaping (more natural for a drill writer than **Swap spots** afterward). Claude chose how (*Jason can veto*).
 - **Context:** Clicking a performer used to finish the shape, so the first version of pinning was a swap after it.
 - **Other options:** a pin dialog listing spots by number; a long press; pin only through **Swap spots**.
