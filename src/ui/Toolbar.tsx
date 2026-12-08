@@ -328,7 +328,7 @@ function PinBySpot({ show, spots, onPin }: { show: Show; spots: string[]; onPin:
   );
 }
 
-function ShapeInfo({ show: live, onSet, ids }: { show: Show; onSet: number; ids: string[] }) {
+export function ShapeInfo({ show: live, onSet, ids }: { show: Show; onSet: number; ids: string[] }) {
   const show = useDeferredValue(live); // the close-pass check runs every count of the move: let a handle drag stay smooth
   if (onSet < 1 || !show.sets[onSet] || !ids.length) return null;
   const mine = new Set(ids), name = (id: string) => { const p = show.performers.find((x) => x.id === id); return p ? label(show, p) : '?'; };

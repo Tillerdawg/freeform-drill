@@ -8,7 +8,8 @@ import { RosterImport } from './RosterImport';
 import { putAudio } from './audioStore';
 import { IconFlag, IconGrip, IconReview, IconSelect, IconShow } from './icons';
 import { selectionLine } from './selectionLine';
-import { Menu } from './Toolbar';
+import { Menu, ShapeInfo } from './Toolbar';
+import { spacedSpots, whoMoves, type SpacingMode, type SpacingSession } from '../engine/spacing';
 import { Movements, SetControls } from './Timeline';
 import { STEP_TEXT } from '../field/drawField';
 import { fmtStep, halfTime } from './format';
@@ -31,6 +32,7 @@ interface Props {
   adding: boolean; // taps add to the selection (Add to selection, for touch screens)
   thisSetOnly: boolean; setThisSetOnly: (on: boolean) => void; // edits to a set don't carry into later holds
   onSwap: () => void; // two selected performers trade spots
+  spacing: SpacingSession | null; onSpacing: () => void; spacingMode: (m: SpacingMode) => void; endSpacing: () => void; // Adjust spacing (close a hole)
   onSetsList: () => void; // every set in one table
   lassoOn: boolean; setLassoOn: (on: boolean) => void; // dragging on open field draws a lasso (Option/Alt-drag without a keyboard)
   setAdding: (b: boolean) => void;
@@ -115,6 +117,9 @@ export function Sidebar(p: Props) {
             {onSet >= 0 && <button onClick={p.onSwap} title={`${label(show, x)} and ${label(show, y)} trade spots in this set`}>Swap spots</button>}
           </div>;
         })()}
+        {onSet >= 0 && selected.size >= 3 && !p.shape && !p.spacing && <div style={row}>
+          <button onClick={p.onSpacing} title="Close a hole in this line, curve, or circle">Adjust spacing</button>
+        </div>}
         <ThisSetOnly show={show} cur={cur} ids={ids} on={p.thisSetOnly} setOn={p.setThisSetOnly} mid={onSet < 0} />
         <div style={row}>
           <button onClick={() => p.setSelected(new Set(show.performers.filter((x) => !lookOf(p.look, x)).map((x) => x.id)))} disabled={!show.performers.length} title="Select every performer you can see (⌘A / Ctrl+A)">Select all</button>
@@ -281,6 +286,7 @@ export function Sidebar(p: Props) {
         </>}
         {p.tab === 'select' && <div style={{ marginTop: -1 }}>
           {p.shape && <section style={box} aria-label={`Shape: ${p.shape.kind}`}><strong>Shape</strong>{p.shapePanel}</section>}
+          {p.spacing && <SpacingPanel show={show} s={p.spacing} setMode={p.spacingMode} end={p.endSpacing} />}
           {selectionPanel}
         </div>}
         {/* Hidden, not unmounted: open sections and drafts stay as they were when you come back. */}
@@ -720,5 +726,46 @@ function StepLine({ show, i, id }: { show: Show; i: number; id: string }) {
       Move into set {name}{st.half ? ', half time' : ''}: <strong style={{ color: STEP_TEXT[st.tier] }}>{fmtStep(st.per5)}{warn(st.tier)}</strong>, {counts}
       {half && <><br />Half time: <span style={{ color: STEP_TEXT[half.tier] }}>{fmtStep(half.per5)}{warn(half.tier)}</span></>}
     </p>
+  );
+}
+
+/** Adjust spacing's options (Jason, 2026-12-08): close the hole a deleted performer left, by sliding one end or spreading. */
+function SpacingPanel({ show, s, setMode, end }: { show: Show; s: SpacingSession; setMode: (m: SpacingMode) => void; end: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const name = (id: string) => { const x = show.performers.find((q) => q.id === id); return x ? label(show, x) : '?'; };
+  const { form } = s, set = (k: number) => show.sets[k]?.name ?? '';
+  const moved = form.hole === null ? {} : spacedSpots(s.base.sets[s.set].pos, form, s.mode);
+  const into = carriesInto(show, s.set, Object.keys(moved));
+  const sets = into ? `sets ${set(s.set)}–${set(into[1])}` : `set ${set(s.set)}`;
+  const lines = whoMoves(show, s.set, s.base.sets[s.set].pos, moved, sets);
+  const last = into ? into[1] : s.set, out = last + 1 < show.sets.length ? moveSteps(show, last + 1) : null;
+  const worst = out ? s.ids.filter((id) => out[id] && out[id].per5 !== Infinity).reduce<string | null>((a, b) => (a === null || out[b].per5 < out[a].per5 ? b : a), null) : null;
+  const words = { ok: '', yellow: ', big', red: ', very big' } as const;
+  const modes: [SpacingMode, string][] = form.hole === null ? [] : [
+    ...(form.closed ? [] : [['slide-start', `Slide ${name(form.order[0])}'s end`], ['slide-end', `Slide ${name(form.order.at(-1)!)}'s end`]] as [SpacingMode, string][]),
+    ['spread', 'Spread'],
+  ];
+  const copy = () => { void navigator.clipboard?.writeText(lines.join('\n')).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); };
+  return (
+    <section style={box} aria-label="Adjust spacing">
+      <strong>Adjust spacing</strong>
+      <div style={{ marginTop: 4 }}>{form.hole === null ? 'No hole found in this form.'
+        : `A ${form.missing}-spot hole between ${name(form.order[form.hole])} and ${name(form.order[(form.hole + 1) % form.order.length])}.`}</div>
+      <div style={{ fontSize: 12, color: 'var(--muted)' }}>For a line, curve, or closed form.{form.closed ? ' A closed form spreads around.' : ''}</div>
+      {modes.length > 0 && <div style={row}>
+        {modes.map(([m, text]) => <button key={m} aria-pressed={s.mode === m} onClick={() => setMode(m)}
+          title={m === 'spread' ? (form.closed ? 'Even everyone out around the form' : 'Keep the two ends and even out everyone between them') : 'Everyone from the hole to this end moves up one spot; the spacing stays the same'}>{text}</button>)}
+      </div>}
+      {form.hole !== null && <>
+        <ShapeInfo show={show} onSet={s.set} ids={s.ids} />
+        {worst && out && <div style={{ fontSize: 12 }}>Biggest step out of set {set(last)}: <span style={{ color: STEP_TEXT[out[worst].tier], fontWeight: out[worst].tier === 'ok' ? 400 : 700 }}>{fmtStep(out[worst].per5)} ({name(worst)}){words[out[worst].tier]}</span></div>}
+        <div style={{ marginTop: 8 }}><strong>Who moves</strong></div>
+        {lines.length ? <ul style={{ margin: '4px 0 0', paddingLeft: 18, fontSize: 12 }}>{lines.map((l) => <li key={l}>{l}</li>)}</ul> : <div style={{ fontSize: 12 }}>No one.</div>}
+      </>}
+      <div style={{ ...row, justifyContent: 'flex-end' }}>
+        {lines.length > 0 && <button onClick={copy} title="Copy the list to paste into a message or a set note">{copied ? 'Copied' : 'Copy'}</button>}
+        <button onClick={end}>Done (Esc)</button>
+      </div>
+    </section>
   );
 }

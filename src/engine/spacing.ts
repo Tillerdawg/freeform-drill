@@ -6,6 +6,8 @@ import { inRankOrder, label, type Show } from './show';
 export type SpacingMode = 'spread' | 'slide-start' | 'slide-end'; // start/end: the side holding order[0] / order.at(-1)
 /** hole k: the gap between order[k] and order[k + 1] (a closed form is turned so its hole is the last gap, back to order[0]). */
 export interface SpacingForm { order: string[]; closed: boolean; hole: number | null; missing: number; usual: number }
+/** An open Adjust spacing in the editor: base is the show from before it began, so every mode starts over from there. */
+export interface SpacingSession { set: number; ids: string[]; base: Show; mode: SpacingMode; form: SpacingForm }
 
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 : 0; };
 

@@ -560,6 +560,38 @@ await journey('A phone opens the show, says Ready offline, and still works after
   } finally { await ctx.close(); }
 });
 
+await journey('Adjust spacing closes a hole: Spread keeps the ends, modes start over from before, one Undo puts it back', async (ctx) => {
+  const xs = [0, 2, 4, 6, 10, 12], at = Object.fromEntries(xs.map((x, k) => ['p' + (k + 1), { x, y: 30 }]));
+  const show = { ...draft, id: 'journey-spacing', props: [], sections: [{ id: 's1', name: 'Trumpets', letter: 'T' }, { id: 's2', name: 'Horns', letter: 'H' }],
+    performers: xs.map((_, k) => ({ id: 'p' + (k + 1), section: k < 4 ? 's1' : 's2', number: k + 1 })),
+    sets: [{ ...draft.sets[0], props: {}, pos: at }, { ...draft.sets[1], props: {}, pos: at }] };
+  const page = await editorWith(ctx, show);
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('freeform:autosave')).sets[1].pos);
+  const until = async (ok, what) => { for (let k = 0; k < 40; k++) { if (ok(await saved())) return; await page.waitForTimeout(150); } throw new Error(what); };
+  const panel = page.getByRole('region', { name: 'Adjust spacing' });
+  await page.getByRole('button', { name: 'Go to set 2', exact: true }).click();
+  await page.keyboard.press('Control+a');
+  await page.getByRole('tab', { name: 'Select', exact: true }).click();
+  await page.getByRole('button', { name: 'Adjust spacing' }).click();
+  await panel.getByText(/1-spot hole/).waitFor();
+  await panel.getByRole('button', { name: 'Spread' }).click();
+  await until((pos) => pos.p1.x === 0 && pos.p6.x === 12 && Math.abs(pos.p2.x - 2.4) < 0.01, 'Spread did not keep the ends and even the rest');
+  const spread = await saved();
+  await panel.getByRole('button', { name: /^Slide .+'s end$/ }).first().click();
+  await until((pos) => JSON.stringify(pos) !== JSON.stringify(spread), 'Slide changed nothing');
+  await panel.getByRole('button', { name: 'Spread' }).click();
+  await until((pos) => JSON.stringify(pos) === JSON.stringify(spread), 'Spread after Slide did not start over from before');
+  await panel.getByText(/^[TH]\d: [\d.]+ steps? toward /).first().waitFor(); // who moves
+  await panel.getByRole('button', { name: 'Done' }).click();
+  await panel.waitFor({ state: 'hidden' });
+  await page.waitForTimeout(600);
+  await page.keyboard.press('Control+z');
+  await until((pos) => xs.every((x, k) => pos['p' + (k + 1)].x === x), 'one Undo did not put every spot back');
+  await page.getByRole('combobox', { name: 'Select a section' }).selectOption({ label: 'T · Trumpets' }); // 0, 2, 4, 6: evenly spaced
+  await page.getByRole('button', { name: 'Adjust spacing' }).click();
+  await panel.getByText('No hole found in this form.').waitFor();
+});
+
 await browser.close();
 await new Promise((ok) => server.httpServer.close(ok));
 if (failed) { console.log(`${failed} journey(s) failed`); process.exit(1); }
