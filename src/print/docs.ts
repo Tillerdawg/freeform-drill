@@ -1,5 +1,6 @@
 // What goes on printed dot sheets and drill charts (pure data; layout is in Print.tsx).
 import { frontToBack, sideToSide } from '../engine/coords';
+import { printedMeasures } from '../engine/printedBars';
 import { fieldOf, timingOf, label, movementOfSet, setStarts, type Performer, type Show } from '../engine/show';
 
 export const ROWS_PER_CARD = 24; // what fits a quarter-letter card at a readable size
@@ -35,7 +36,7 @@ export function dotCards(show: Show, performers: Performer[], perCard = ROWS_PER
       index: i,
       set: s.name,
       counts: i === 0 ? '—' : String(s.counts),
-      measures: s.measures ?? '',
+      measures: [s.measures ?? '', printedMeasures(show.printedBars, s.measures)].filter(Boolean).join(' · '), // students read the printed part
       cue: [stepOff(show, i, p.id), s.cues?.[p.id]].filter(Boolean).join(' · '),
       side: s.pos[p.id] ? sideToSide(s.pos[p.id].x, fieldOf(show)) : '—',
       front: s.pos[p.id] ? frontToBack(s.pos[p.id].y, fieldOf(show)) : '—',
@@ -53,7 +54,7 @@ export function dotCards(show: Show, performers: Performer[], perCard = ROWS_PER
 /** Header for set i's chart, e.g. "Set 3 · 16 counts (counts 24–40)". */
 export function chartTitle(show: Show, i: number): string {
   const s = show.sets[i];
-  const m = s.measures ? ` · m. ${s.measures}` : '';
+  const printed = printedMeasures(show.printedBars, s.measures), m = s.measures ? ` · m. ${s.measures}${printed ? ` (${printed})` : ''}` : '';
   const mv = movementOfSet(show, i), pre = mv ? `${mv.name} · ` : ''; // a whole show in one file: which tune this chart is in
   if (i === 0) return `${pre}Set ${s.name} · opening set${m}`;
   const starts = setStarts(show);

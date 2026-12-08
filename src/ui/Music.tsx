@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { printedBarsOf } from '../engine/printedBars';
 import { IconEighth } from './icons';
 import { createPortal } from 'react-dom';
 import { secondsAt, type Midi } from '../engine/midi';
@@ -82,6 +83,8 @@ export function MusicMenu({ show, setShow, audio, onAudio, useMusic, setUseMusic
       if (!active) return;
       const next = { name: f.name, map, source };
       setScore(next);
+      const printedBars = printedBarsOf(map.measures); // so sheets can say "printed m. 5, second time"
+      setShow(({ printedBars: _, ...s }) => (printedBars ? { ...s, printedBars } : s));
       if (active.music && audio) {
         startPreview({ score: next, audioName: active.music.name, audioId: active.music.audioId, warning: pairWarning(audio.duration, map) });
       } else {

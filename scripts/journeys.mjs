@@ -669,6 +669,15 @@ await journey('Checkpoints: name one, change the show, then compare and restore 
   check(await counts() === 8, 'restoring the checkpoint did not bring back 8 counts');
 });
 
+await journey('Printed measures: through a repeat, the Set tab says which printed bars and which time', async (ctx) => {
+  const at = { p1: { x: 0, y: 30 } };
+  const show = { ...draft, id: 'journey-printed', props: [], printedBars: [1, 2, 3, 4, 1, 2, 3, 4], performers: [{ id: 'p1', section: 's1', number: 1 }],
+    sets: [{ ...draft.sets[0], props: {}, pos: at }, { ...draft.sets[1], props: {}, measures: '5–8', pos: at }] };
+  const page = await editorWith(ctx, show);
+  await page.getByRole('button', { name: 'Go to set 2', exact: true }).click();
+  await page.getByText('In the printed music: m. 1–4, second time').waitFor();
+});
+
 await browser.close();
 await new Promise((ok) => server.httpServer.close(ok));
 if (failed) { console.log(`${failed} journey(s) failed`); process.exit(1); }

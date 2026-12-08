@@ -6,6 +6,7 @@ import { HASHES, type Point } from './coords';
 import { validMusic } from './music';
 import { validMark } from './marks';
 import { MAX_GROUPS, type Group } from './groups';
+import { MAX_PRINTED_BARS } from './printedBars';
 import {
   COLOR_RE, LABEL_SIDES, SET_COLOR_NAMES, MAX_PROP_SIZE, triangleWidth, MAX_MOVEMENT, MAX_NAME, MAX_PROPS, MAX_STEP_LIMIT, MAX_TURNS, MIN_STEP_LIMIT, normalizeFtl, validField,
   type DrillSet, type LabelSide, type Movement, type Performer, type Prop, type PropSpot, type Section, type Show,
@@ -126,6 +127,8 @@ function checkShow(s: any): Show { // eslint-disable-line @typescript-eslint/no-
   if (s.dismissed !== undefined && !(Array.isArray(s.dismissed) && s.dismissed.length <= 5000 && s.dismissed.every((k: unknown) => typeof k === 'string' && k.length <= 20_000))) bad('dismissed warnings');
   if (s.setNaming !== undefined && s.setNaming !== 'manual') bad('set naming');
   if (s.tempo !== undefined && !validTempo(s.tempo)) bad('tempo');
+  if (s.printedBars !== undefined && !(Array.isArray(s.printedBars) && s.printedBars.length <= MAX_PRINTED_BARS
+    && s.printedBars.every((n: unknown) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= MAX_PRINTED_BARS))) bad('printed bars');
   if (s.stepLimit !== undefined && !(Number.isFinite(s.stepLimit) && s.stepLimit >= MIN_STEP_LIMIT && s.stepLimit <= MAX_STEP_LIMIT)) bad('step limit');
   const propIds = new Set((s.props ?? []).map((p: Prop) => p.id));
   // Ids are how everything points at everything else, so each must be unique, and every reference must land on something.

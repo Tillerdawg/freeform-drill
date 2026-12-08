@@ -106,3 +106,15 @@ it('fewer rows per page when each set gets a field picture, and each card knows 
   expect(cards.every((c) => c.id === s.performers[0].id)).toBe(true);
   expect(cards[1].rows[0].index).toBe(ROWS_WITH_PICTURES); // the row's set, for its picture
 });
+
+describe('printed measures through repeats', () => {
+  it('go beside the heard measures on dot sheets and chart headers', async () => {
+    const { dotCards, chartTitle } = await import('./docs');
+    const { newShow } = await import('../engine/show');
+    const base = newShow(), p = { id: 'p1', section: base.sections[0].id, number: 1 };
+    const show = { ...base, performers: [p], printedBars: [1, 2, 3, 4, 1, 2, 3, 4],
+      sets: [{ id: 'a', name: '1', counts: 0, pos: { p1: { x: 0, y: 20 } } }, { id: 'b', name: '2', counts: 16, measures: '5–8', pos: { p1: { x: 0, y: 20 } } }] };
+    expect(dotCards(show, [p])[0].rows[1].measures).toBe('5–8 · printed m. 1–4, second time');
+    expect(chartTitle(show, 1)).toContain('m. 5–8 (printed m. 1–4, second time)');
+  });
+});
