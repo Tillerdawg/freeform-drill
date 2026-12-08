@@ -444,6 +444,41 @@ export function placeInSet(show: Show, i: number, moves: Record<string, Point>, 
   }) };
 }
 
+/**
+ * "This set only": `after` with the carry-forward of an edit to set i taken back. Anyone (or any prop) who moved in set i
+ * keeps their spot from `before` in every later set. Any other change stays. Only for edits that keep the same sets (not
+ * adding, removing, or reordering them); otherwise `after` comes back as it is.
+ */
+export function onlyThisSet(before: Show, after: Show, i: number): Show {
+  if (i < 0 || before.sets.length !== after.sets.length || before.sets.some((s, j) => s.id !== after.sets[j].id)) return after;
+  const moved = (a?: Point, b?: Point) => !!a && !!b && (a.x !== b.x || a.y !== b.y || (a as { turn?: number }).turn !== (b as { turn?: number }).turn);
+  const keep = <T extends Point>(now: Record<string, T> | undefined, then: Record<string, T> | undefined, ids: string[]) => {
+    if (!now || !then) return now;
+    const back = ids.filter((id) => then[id] && now[id] && moved(now[id], then[id]));
+    return back.length ? { ...now, ...Object.fromEntries(back.map((id) => [id, then[id]])) } : now;
+  };
+  const b = before.sets[i], a = after.sets[i];
+  const ids = Object.keys(a.pos).filter((id) => moved(a.pos[id], b.pos[id]));
+  const props = Object.keys(a.props ?? {}).filter((id) => moved(a.props![id], b.props?.[id]));
+  if (!ids.length && !props.length) return after;
+  return { ...after, sets: after.sets.map((s, j) => {
+    if (j <= i) return s;
+    const pos = keep(s.pos, before.sets[j].pos, ids)!, pr = keep(s.props, before.sets[j].props, props);
+    return pos === s.pos && pr === s.props ? s : { ...s, pos, ...(pr ? { props: pr } : {}) };
+  }) };
+}
+
+/** The later sets an edit to these performers in set i would carry into (where they hold their set-i spot), or null. */
+export function carriesInto(show: Show, i: number, ids: Iterable<string>): [number, number] | null {
+  let last = i;
+  for (const id of ids) {
+    const at = show.sets[i]?.pos[id];
+    if (!at) continue;
+    for (let j = i + 1; j < show.sets.length; j++) { const q = show.sets[j].pos[id]; if (!q || q.x !== at.x || q.y !== at.y) break; last = Math.max(last, j); }
+  }
+  return last > i ? [i + 1, last] : null;
+}
+
 /** New set after `i`, starting as a copy of set i's positions. */
 export function addSetAfter(show: Show, i: number, counts = 16): Show {
   const src = show.sets[i];

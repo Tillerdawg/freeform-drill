@@ -16,7 +16,7 @@ import { STEP_LIMIT, STEP_IN, HASHES, distance, fieldDepth, readout, type HashPr
 import type { Shape, ShapeKind } from '../engine/shapes';
 import {
   fieldOf, movementOfSet, movementStarts, addProp, removeSet, setStarts, newPropSpot, MAX_PROPS, placeProp, removeProp, updateProp, propShape, shapePatch, triangleSides, triangleFromSides, MAX_PROP_SIZE, type PropShape, MAX_NAME, tooBigForBackup, scoreOrder, setCue, setMarks, setNames, setNote, label, locate, newId, moveToSection, removeSection, duplicateLetters, letterProblem, MAX_LETTER, renumberSection, placeInSet, positionsAt, xFrom, yFrom, moveSteps, timingOf,
-  growSection, removePerformers,
+  growSection, removePerformers, carriesInto,
   type FrontDir, type FrontRef, type Section, type Show, type SideDir,
 } from '../engine/show';
 import { NumberField } from './NumberField';
@@ -29,6 +29,7 @@ export type SideTab = 'set' | 'select' | 'show' | 'review';
 
 interface Props {
   adding: boolean; // taps add to the selection (Add to selection, for touch screens)
+  thisSetOnly: boolean; setThisSetOnly: (on: boolean) => void; // edits to a set don't carry into later holds
   lassoOn: boolean; setLassoOn: (on: boolean) => void; // dragging on open field draws a lasso (Option/Alt-drag without a keyboard)
   setAdding: (b: boolean) => void;
   show: Show;
@@ -74,6 +75,21 @@ const LINES = [50, 45, 40, 35, 30, 25, 20, 15, 10, 5, 0];
 const box: React.CSSProperties = { borderTop: '1px solid var(--line)', padding: '10px 0' };
 const row: React.CSSProperties = { display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 };
 
+/** This set only, and what an edit here would carry into: "Moving them here also moves them in sets 8–9". */
+function ThisSetOnly({ show, cur, ids, on, setOn, mid }: { show: Show; cur: number; ids: string[]; on: boolean; setOn: (on: boolean) => void; mid: boolean }) {
+  const into = mid ? null : carriesInto(show, cur, ids), sets = into && (into[0] === into[1] ? `set ${show.sets[into[0]].name}` : `sets ${show.sets[into[0]].name}–${show.sets[into[1]].name}`);
+  return (
+    <div style={{ marginTop: 6 }}>
+      <label title="While on, moving performers or props in this set doesn't move them in later sets where they hold the same spot">
+        <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} /> This set only
+      </label>
+      {sets && <span style={{ display: 'block', fontSize: 12, opacity: 0.8 }}>
+        {on ? `Changes stay in set ${show.sets[cur].name}; ${sets} ${into![0] === into![1] ? 'keeps its' : 'keep their'} spots.` : `Changes here carry into ${sets}, where they hold.`}
+      </span>}
+    </div>
+  );
+}
+
 export function Sidebar(p: Props) {
   const { show, setShow, onSet, selected } = p;
   const cur = onSet >= 0 ? onSet : locate(show, p.t).to;
@@ -94,6 +110,7 @@ export function Sidebar(p: Props) {
           const d = Math.round(distance(pos[x.id], pos[y.id]) * 4) / 4; // quarter steps, like the coordinates
           return <p style={{ margin: '4px 0 0' }}>{label(show, x)} to {label(show, y)}: {d} step{d === 1 ? '' : 's'} apart</p>;
         })()}
+        <ThisSetOnly show={show} cur={cur} ids={ids} on={p.thisSetOnly} setOn={p.setThisSetOnly} mid={onSet < 0} />
         <div style={row}>
           <button onClick={() => p.setSelected(new Set(show.performers.filter((x) => !lookOf(p.look, x)).map((x) => x.id)))} disabled={!show.performers.length} title="Select every performer you can see (⌘A / Ctrl+A)">Select all</button>
           <select aria-label="Select a section" value="" disabled={!show.performers.length}
@@ -209,7 +226,7 @@ export function Sidebar(p: Props) {
         <button onClick={() => p.setTab('set')} title="The set you're on: its counts, measures, tempo, and notes are in the Set tab"
           style={{ ...one1, all: 'unset', cursor: 'pointer', ...one1, fontWeight: 600 }}>
           {mid ? `Moving into set ${set.name}, count ${Math.floor(locate(show, p.t).count)} of ${set.counts}` : `Set ${set.name}`}
-          {!mid && <span style={{ fontWeight: 400 }}>{cur ? `, ${set.counts} counts` : ''}{set.measures ? `, m. ${set.measures}` : ''}</span>}
+          {!mid && <span style={{ fontWeight: 400 }}>{cur ? `, ${set.counts} counts` : ''}{set.measures ? `, m. ${set.measures}` : ''}{p.thisSetOnly ? ' · this set only' : ''}</span>}
         </button>
         <span title={selectionLine(show, selected, mark, prop?.name, Infinity)} style={{ ...one1, color: selected.size || mark || prop ? 'var(--text)' : 'var(--hint)' }}>{sel}</span>
       </div>
