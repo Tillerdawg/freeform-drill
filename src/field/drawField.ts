@@ -323,10 +323,11 @@ export function drawProps(
  * Performers, their incoming paths, and an optional selection box or lasso. `warn`: performers stepping over the show's
  * step limit in this move, ringed in the too-big-step red (on a dark casing, since red alone is 1.6:1 on the turf).
  * `crowd`: performers standing too close to someone (while a shape is edited), ringed the same red but dashed.
+ * `stuck`: performers pinned to a spot of the open shape, in a square (a different shape from every ring).
  */
 export function drawPerformers(
   ctx: CanvasRenderingContext2D, v: View, dots: Dot[], selected: Set<string>, paths: Path[], box?: [Point, Point], dpr = 1,
-  { warn, crowd, lasso, look = 'screen' }: { warn?: Set<string>; crowd?: Set<string>; lasso?: Point[]; look?: Look } = {},
+  { warn, crowd, lasso, look = 'screen', stuck }: { warn?: Set<string>; crowd?: Set<string>; lasso?: Point[]; look?: Look; stuck?: Set<string> } = {},
 ) {
   const s = v.scale, I = INK[look];
   ctx.setLineDash([s * 0.4, s * 0.3]);
@@ -383,6 +384,14 @@ export function drawPerformers(
       ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.setLineDash([]);
+  }
+  // Pinned to a spot of the open shape: a square around them, on a dark casing (a square, so it isn't mistaken for a ring).
+  if (stuck?.size) for (const d of dots) {
+    if (!stuck.has(d.id) || d.dim) continue;
+    const c = toScreen(v, d.at), h = r * 1.9, lw = Math.max(2 * dpr, r * 0.28);
+    for (const [color, width] of [[PALETTE['bg-deep'], lw + 3 * dpr], [I.selLine, lw]] as const) {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.strokeRect(c.x - h, c.y - h, 2 * h, 2 * h);
+    }
   }
   // One performer picked: a wider ring in four arcs around them, on a dark casing, so a lone pick stands out under the
   // pointer (Jason). Four arcs, not a full circle: a different shape from the red step ring and the dashed too-close ring.

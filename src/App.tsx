@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { openingTempo, tempoMap } from './engine/tempo';
-import { insidePolygon, readout, type FieldSpec, type Point } from './engine/coords';
+import { distance, insidePolygon, readout, type FieldSpec, type Point } from './engine/coords';
 import { bigStepTarget, newlyStraight, reviewShow, splitDismissed, type Issue } from './engine/review';
 import { ReviewPanel } from './ui/Review';
 import { FindDrill, type FindMode } from './ui/FindDrill';
@@ -127,6 +127,7 @@ type Drag =
   | { kind: 'lasso'; pts: Point[]; add: boolean }
   | { kind: 'pan'; x: number; y: number }
   | { kind: 'handle'; i: number; pointerId: number; start: Point; at: [number, number]; moved?: boolean }
+  | { kind: 'pin'; id: string; at: [number, number]; moved?: boolean } // a performer in the open shape, dragged to a spot to pin them there
   | { kind: 'mark'; id: string; start: Point; orig: Mark; at: [number, number]; moved?: boolean }
   | { kind: 'prop'; id: string; start: Point; orig: { x: number; y: number; angle: number }; at: [number, number]; moved?: boolean }
   | { kind: 'arrow'; id: string }
@@ -168,7 +169,7 @@ export function App() {
   // Shape being edited: performers in slot order (order[k] takes slot k), in the set it was started in.
   const [selectedMark, setSelectedMark] = useState<string | null>(null);
   const [selectedProp, setSelectedProp] = useState<string | null>(null); // a prop picked on the field or in the sidebar
-  const [shapeEdit, setShapeEdit] = useState<{ shape: Shape; order: string[]; set: number; base: Show; handleMode?: 'independent' | 'smooth'; assignBy?: AssignBy } | null>(null); // base: the show before this shape began
+  const [shapeEdit, setShapeEdit] = useState<{ shape: Shape; order: string[]; set: number; base: Show; handleMode?: 'independent' | 'smooth'; assignBy?: AssignBy; pins?: Record<string, number> } | null>(null); // base: the show before this shape began; pins: performer → spot
   // How a shape deals its spots (Shortest moves, Closest dot, Keep order, Even steps). Kept for the visit.
   const [assignBy, setAssignBy] = useState<AssignBy>('travel');
   // The handle the keyboard is on (Tab steps through the open shape's handles, or the selected follow-the-leader group's
@@ -179,6 +180,8 @@ export function App() {
   const [printing, setPrinting] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [box, setBox] = useState<[Point, Point]>();
+  const [pinGhost, setPinGhost] = useState<{ id: string; at: Point } | null>(null); // a performer being dragged to a spot to pin
+  const [pinMode, setPinMode] = useState(false); // Pin: presses go to performers, even one under a shape handle
   const [lasso, setLasso] = useState<Point[]>(); // the outline being drawn (Option/Alt-drag, or with Lasso on)
   const [lassoOn, setLassoOn] = useState(false); // dragging on open field lassos instead of boxing (touch screens: no Option key)
   const [sideTab, setSideTab] = useState<SideTab>('set'); // the inspector's tab
@@ -594,9 +597,9 @@ export function App() {
     // room (Jason): the letter's dot already marks the spot, and hundreds of numbers bury the drill. Plain dots keep their
     // labels (the label is all they have). Not while playing, since labels jump around as dots move.
     const shown = (p: Performer, m: ReturnType<typeof mark>) => selected.has(p.id) || p.id === pointedAt || (!playing && (!m.glyph || zoomPct >= 300));
-    const dots = show.performers.filter((p) => positions[p.id] && faded.get(p.id) !== 'hide').map((p) => { const m = mark(show, p), dim = faded.has(p.id) || !!(focused && !focused.has(p.id)); return { id: p.id, dim, label: shown(p, m) && !dim ? m.label : '', glyph: m.glyph, at: positions[p.id], pin: pins?.[p.id], color: colorOf(show, p) }; });
+    const dots = show.performers.filter((p) => positions[p.id] && faded.get(p.id) !== 'hide').map((p) => { const m = mark(show, p), dim = faded.has(p.id) || !!(focused && !focused.has(p.id)); return { id: p.id, dim, label: shown(p, m) && !dim ? m.label : '', glyph: m.glyph, at: pinGhost?.id === p.id ? pinGhost.at : positions[p.id], pin: pins?.[p.id], color: colorOf(show, p) }; });
     if (onSet >= 0) drawMarks(ctx, view, show.sets[onSet].marks ?? [], fieldLook, selectedMark);
-    drawPerformers(ctx, view, dots, selected, paths, box, dpr, { warn: focused ? new Set([...warn].filter((id) => focused.has(id))) : warn, crowd, lasso, look: fieldLook });
+    drawPerformers(ctx, view, dots, selected, paths, box, dpr, { warn: focused ? new Set([...warn].filter((id) => focused.has(id))) : warn, crowd, lasso, look: fieldLook, stuck: shapeEdit?.pins ? new Set(Object.keys(shapeEdit.pins)) : undefined });
     if (ftlGroup?.turns) drawShape(ctx, view, [], false, ftlGroup.turns, [], [], fieldLook); // the selected FTL group's turns: drag to move
     if (!shapeEdit && keyHandle !== null && ftlGroup?.turns?.[keyHandle]) drawHandleFocus(ctx, view, ftlGroup.turns[keyHandle]); // the one the keyboard is on
     const fr = frameNow();
@@ -618,7 +621,7 @@ export function App() {
       drawShape(ctx, view, guide.pts, guide.closed, h, h.map((_, k) => isControl(sh, k)), arms, fieldLook);
       if (keyHandle !== null && h[keyHandle]) drawHandleFocus(ctx, view, h[keyHandle]);
     }
-  }, [view, show, positions, selected, paths, box, lasso, warn, crowd, shapeEdit, keyHandle, onSet, selectedMark, selectedProp, playing, t, theme, tool, trace, faded, focused, fieldLook, pivotId, pointedAt]);
+  }, [view, show, positions, selected, paths, box, lasso, warn, crowd, shapeEdit, keyHandle, onSet, selectedMark, selectedProp, playing, t, theme, tool, trace, faded, focused, fieldLook, pivotId, pointedAt, pinGhost]);
 
   // Empty text notes are removed as soon as they're not the one being edited (no timing to get wrong).
   useEffect(() => {
@@ -633,19 +636,30 @@ export function App() {
   useEffect(() => { if (selectedMark && !show.sets[onSet]?.marks?.some((m) => m.id === selectedMark)) setSelectedMark(null); }, [show, onSet, selectedMark]); // undone or deleted: no Delete markup for nothing
   useEffect(() => { if (selectedProp && !show.props?.some((x) => x.id === selectedProp)) setSelectedProp(null); }, [show, selectedProp]);
 
+  useEffect(() => { if (!shapeEdit) setPinMode(false); }, [shapeEdit]); // Pin is for the open shape only
   // Leaving the set (scrubbing, undo, deleting performers) ends shape editing.
   useEffect(() => {
     if (shapeEdit && (onSet !== shapeEdit.set || shapeEdit.order.some((id) => !show.performers.some((p) => p.id === id)))) setShapeEdit(null);
   }, [onSet, show, shapeEdit]);
 
   /** Ids dealt the way `by` says: Keep order needs them in rank order first. */
-  const dealt = (shape: Shape, ids: string[], base: Show, i: number, by: AssignBy) => dealShape(shape, by === 'order' ? inRankOrder(base, ids) : ids, base, i, by);
+  const dealt = (shape: Shape, ids: string[], base: Show, i: number, by: AssignBy, pins?: Record<string, number>) =>
+    dealShape(shape, by === 'order' ? inRankOrder(base, ids) : ids, base, i, by, pins);
   /** Pick how spots are dealt, dealing the open shape's spots again the new way. */
   const setAssign = (by: AssignBy) => {
     setAssignBy(by);
     if (!shapeEdit) return;
-    const order = dealt(shapeEdit.shape, shapeEdit.order.filter(Boolean), shapeEdit.base, shapeEdit.set, by);
+    const order = dealt(shapeEdit.shape, shapeEdit.order.filter(Boolean), shapeEdit.base, shapeEdit.set, by, shapeEdit.pins);
     setShapeEdit({ ...shapeEdit, order, assignBy: by });
+    applyShape(shapeEdit.shape, order, shapeEdit.base);
+  };
+  /** Pin a performer to one of the open shape's spots (null unpins), and deal everyone else again around them. */
+  const pinTo = (id: string, spot: number | null) => {
+    if (!shapeEdit) return;
+    const pins = Object.fromEntries(Object.entries(shapeEdit.pins ?? {}).filter(([who, k]) => who !== id && k !== spot));
+    if (spot !== null) pins[id] = spot;
+    const order = dealt(shapeEdit.shape, shapeEdit.order.filter(Boolean), shapeEdit.base, shapeEdit.set, shapeEdit.assignBy ?? 'travel', pins);
+    setShapeEdit({ ...shapeEdit, order, pins });
     applyShape(shapeEdit.shape, order, shapeEdit.base);
   };
   /** The two selected performers trade spots in this set (after a shape, a soloist into the center, say). */
@@ -667,8 +681,9 @@ export function App() {
     const prev = shapeEdit && shapeEdit.shape.kind === kind ? shapeEdit.shape : null;
     const shape = prev ?? fitShape(kind, here);
     const base = shapeEdit?.set === onSet ? shapeEdit.base : show; // switching shapes keeps the show from before the first one
-    const order = dealt(shape, ids, base, onSet, assignBy);
-    setShapeEdit({ shape, order, set: onSet, base, handleMode: prev ? shapeEdit?.handleMode : undefined, assignBy });
+    const pins = shapeEdit?.set === onSet ? shapeEdit.pins : undefined; // switching shapes keeps the pins
+    const order = dealt(shape, ids, base, onSet, assignBy, pins);
+    setShapeEdit({ shape, order, set: onSet, base, handleMode: prev ? shapeEdit?.handleMode : undefined, assignBy, pins });
     applyShape(shape, order, base);
   };
 
@@ -677,7 +692,7 @@ export function App() {
     const shape = patch.text !== undefined ? fitText({ ...shapeEdit.shape, ...patch }) : { ...shapeEdit.shape, ...patch };
     let order = shapeEdit.order;
     // New letters (new spots), or Closest dot (every change: each performer keeps the spot nearest where they stood): deal again.
-    if (patch.text !== undefined || shapeEdit.assignBy === 'closest') order = dealt(shape, order.filter(Boolean), shapeEdit.base, shapeEdit.set, shapeEdit.assignBy ?? 'travel');
+    if (patch.text !== undefined || shapeEdit.assignBy === 'closest') order = dealt(shape, order.filter(Boolean), shapeEdit.base, shapeEdit.set, shapeEdit.assignBy ?? 'travel', shapeEdit.pins);
     setShapeEdit({ ...shapeEdit, shape, order });
     applyShape(shape, order, shapeEdit.base);
   };
@@ -930,13 +945,15 @@ export function App() {
     const grab = Math.max(HANDLE_PX * 1.5, touch ? 22 : 0) * dpr; // a handle's reach: 44px across for a finger
     if (shapeEdit) {
       let nearest = -1, best = Infinity;
-      shapeEdit.shape.handles.forEach((h, i) => {
+      if (!pinMode) shapeEdit.shape.handles.forEach((h, i) => {
         const q = toScreen(view, h);
         const dx = q.x - e.nativeEvent.offsetX * dpr, dy = q.y - e.nativeEvent.offsetY * dpr;
         const d = Math.hypot(dx, dy);
         if (Math.abs(dx) <= grab && Math.abs(dy) <= grab && d < best) { nearest = i; best = d; }
       });
       if (nearest >= 0) { drag.current = { kind: 'handle', i: nearest, pointerId: e.pointerId, start: p, at: [e.clientX, e.clientY] }; return; }
+      const who = hit(p, touch);
+      if (who && shapeEdit.order.includes(who)) { drag.current = { kind: 'pin', id: who, at: [e.clientX, e.clientY] }; return; } // drag to a spot to pin, or tap to pin in place
       setShapeEdit(null); // clicking elsewhere finishes the shape
     }
     // A selected FTL group's turns have handles: grab one to move that turn (in Select or Add turns).
@@ -1032,10 +1049,11 @@ export function App() {
     if (!d) return;
     // A click isn't a drag: nothing moves (or snaps to the grid) until the pointer has really traveled.
     if (d.kind === 'handle' && d.pointerId !== e.pointerId) return;
-    if ((d.kind === 'move' || d.kind === 'mark' || d.kind === 'prop' || d.kind === 'handle') && !d.moved) {
+    if ((d.kind === 'move' || d.kind === 'mark' || d.kind === 'prop' || d.kind === 'handle' || d.kind === 'pin') && !d.moved) {
       if (Math.hypot(e.clientX - d.at[0], e.clientY - d.at[1]) < 4) return;
       d.moved = true;
     }
+    if (d.kind === 'pin') { setPinGhost({ id: d.id, at: p }); return; }
     if (d.kind === 'pan') {
       const dx = (e.clientX - d.x) * dpr, dy = (e.clientY - d.y) * dpr;
       drag.current = { ...d, x: e.clientX, y: e.clientY };
@@ -1096,6 +1114,16 @@ export function App() {
     atDown.current = null; // after the last move: it still needs the show from when the drag began
     const d = drag.current;
     drag.current = null;
+    if (d?.kind === 'pin' && shapeEdit) {
+      setPinGhost(null);
+      const spots = slots(shapeEdit.shape, shapeEdit.order.length), mine = shapeEdit.order.indexOf(d.id);
+      if (!d.moved) pinTo(d.id, shapeEdit.pins?.[d.id] !== undefined ? null : mine); // a tap pins in place, or unpins
+      else { // dropped: the shape's spot nearest the release point
+        const q = world(e); let k = 0;
+        spots.forEach((sp, j) => { if (distance(sp, q) < distance(spots[k], q)) k = j; });
+        pinTo(d.id, k);
+      }
+    }
     if (d?.kind === 'arrow' || d?.kind === 'ink') {
       setShow((s) => setMarks(s, onSet, (ms) => ms.filter((m) => m.id !== d.id ||
         (m.kind === 'arrow' ? m.from.x !== m.to.x || m.from.y !== m.to.y : m.kind !== 'ink' || m.pts.length > 1))));
@@ -1525,6 +1553,9 @@ export function App() {
         onFit={fit} shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)}
         tab={sideTab} setTab={setSideTab} issueCount={issues.length}
         shapePanel={<ShapePanel shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)} show={show} onSet={onSet}
+          pinMode={pinMode} setPinMode={setPinMode}
+          pinned={Object.keys(shapeEdit?.pins ?? {}).flatMap((id) => { const p = show.performers.find((x) => x.id === id); return p ? [label(show, p)] : []; })}
+          unpinAll={() => { if (!shapeEdit) return; const order = dealt(shapeEdit.shape, shapeEdit.order.filter(Boolean), shapeEdit.base, shapeEdit.set, shapeEdit.assignBy ?? 'travel'); setShapeEdit({ ...shapeEdit, order, pins: undefined }); applyShape(shapeEdit.shape, order, shapeEdit.base); }}
           independentHandles={shapeEdit?.handleMode === 'independent'} assignBy={assignBy} setAssignBy={setAssign} setIndependentHandles={setIndependent} />}
         review={<ReviewPanel key={show.id} show={checked} setShow={setShow} checking={!reviewed} issues={issues} all={allIssues} dismissed={dismissed}
           onGo={goToIssue} move={pathSet} focused={!!focused} onFocus={focusIssue} />}

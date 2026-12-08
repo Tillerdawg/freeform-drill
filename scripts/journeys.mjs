@@ -359,6 +359,43 @@ await journey('Who goes where: Keep order puts T1 first along a line even when t
   await until((pos) => pos.p1.x > pos.p2.x, 'Swap spots did not trade T1 and T2');
 });
 
+await journey('Pin during a shape: drag a performer onto a spot, and with Pin on, one standing under a handle', async (ctx) => {
+  const at = { p1: { x: -8, y: 30 }, p2: { x: 0, y: 30 }, p3: { x: 8, y: 30 } };
+  const show = { ...draft, id: 'journey-pin', props: [], performers: [1, 2, 3].map((n) => ({ id: 'p' + n, section: 's1', number: n })),
+    sets: [{ ...draft.sets[0], props: {}, pos: at }, { ...draft.sets[1], props: {}, pos: at }] };
+  const page = await editorWith(ctx, show);
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('freeform:autosave')).sets[1].pos);
+  const until = async (ok, what) => { for (let k = 0; k < 40; k++) { if (ok(await saved())) return; await page.waitForTimeout(150); } throw new Error(what); };
+  await page.getByRole('button', { name: 'Go to set 2', exact: true }).click();
+  await page.keyboard.press('Control+a');
+  await page.getByRole('button', { name: 'Shape', exact: true }).click();
+  await page.getByRole('radio', { name: 'Line', exact: true }).click();
+  await page.waitForTimeout(300);
+  // Where things are, by color: the selected middle performer is gold, the two end handles (over T1 and T3) are blue.
+  const spots = await page.evaluate(() => {
+    const c = document.querySelector('canvas'), g = c.getContext('2d'), { width: w, height: h } = c, d = g.getImageData(0, 0, w, h).data, k = c.clientWidth / w;
+    const near = (i, [r, gg, b]) => Math.abs(d[i] - r) < 30 && Math.abs(d[i + 1] - gg) < 30 && Math.abs(d[i + 2] - b) < 30;
+    const gold = [], blue = [];
+    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { const i = (y * w + x) * 4; if (near(i, [255, 209, 102])) gold.push([x, y]); else if (near(i, [90, 209, 255])) blue.push([x, y]); }
+    const mean = (ps) => [ps.reduce((s, p) => s + p[0], 0) / ps.length * k, ps.reduce((s, p) => s + p[1], 0) / ps.length * k];
+    const m = mean(gold);
+    return { m, l: mean(blue.filter((p) => p[0] * k < m[0])), r: mean(blue.filter((p) => p[0] * k > m[0])) };
+  });
+  const box = await page.locator('canvas').boundingBox();
+  const drag = async (a, b) => {
+    await page.mouse.move(box.x + a[0], box.y + a[1]); await page.mouse.down();
+    for (let k = 1; k <= 8; k++) await page.mouse.move(box.x + a[0] + (b[0] - a[0]) * k / 8, box.y + a[1] + (b[1] - a[1]) * k / 8);
+    await page.mouse.up();
+  };
+  await drag(spots.m, spots.r); // T2 onto the right end
+  await until((pos) => pos.p2.x === 8 && pos.p3.x === 0, 'dragging T2 onto the end spot did not pin it there');
+  await page.getByText('Pinned: T2').waitFor();
+  await page.getByRole('button', { name: 'Pin', exact: true }).click();
+  await drag(spots.l, spots.m); // T1, under the left handle, onto the middle
+  await until((pos) => pos.p1.x === 0, 'with Pin on, T1 (under a handle) did not pin to the middle spot');
+  await page.getByText('Pinned: T2, T1').waitFor();
+});
+
 await journey("Delete asks in FreeFORM's own dialog: Escape and Cancel keep everyone, the red button deletes, Undo brings them back", async (ctx) => {
   const show = { ...draft, id: 'journey-delete', props: [],
     performers: [{ id: 'p1', section: 's1', number: 1 }, { id: 'p2', section: 's1', number: 2 }],

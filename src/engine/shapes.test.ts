@@ -267,3 +267,21 @@ describe('dealing spots: even steps, keep order, swap', () => {
     expect(dealShape(line, ['t1', 't2', 't3'], { sets: [{ pos: {} }] }, 0, 'order')).toEqual(['t1', 't2', 't3']);
   });
 });
+
+describe('pinned performers', () => {
+  const line: Shape = { kind: 'line', handles: [{ x: 0, y: 0 }, { x: 12, y: 0 }], interval: null, cols: 1 };
+  const was: Record<string, Point> = { a: { x: 0, y: 4 }, b: { x: 4, y: 4 }, c: { x: 8, y: 4 }, d: { x: 12, y: 4 } };
+  const show = { sets: [{ pos: was }, { pos: was }] };
+  it('stay on their spot whatever the rest do, in every way of dealing', () => {
+    for (const by of ['travel', 'closest', 'order', 'even'] as const) {
+      const order = dealShape(line, ['a', 'b', 'c', 'd'], show, 1, by, { d: 0 }); // the soloist pinned to the first spot
+      expect(order[0]).toBe('d');
+      expect([...order].sort()).toEqual(['a', 'b', 'c', 'd']);
+    }
+    expect(dealShape(line, ['a', 'b', 'c', 'd'], show, 1, 'travel', { d: 0 })).toEqual(['d', 'a', 'b', 'c']); // the rest shuffle along the shortest way
+  });
+  it('a pin past the last spot, or a second pin on a taken spot, is ignored', () => {
+    expect(dealShape(line, ['a', 'b'], show, 1, 'order', { b: 5 })).toEqual(['a', 'b']);
+    expect(dealShape(line, ['a', 'b'], show, 1, 'order', { a: 1, b: 1 })).toEqual(['b', 'a']);
+  });
+});
