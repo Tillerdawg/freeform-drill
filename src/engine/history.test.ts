@@ -40,3 +40,8 @@ it('a held drag stays one step even with long pauses, including right after an u
   h = record(h, 'Q', 9000, false, true);
   expect(h.past).toEqual(['A']);
 });
+
+it('a change never merges into nothing: with no undo steps left, even a held change gets one', () => {
+  const h = record(emptyHistory<string>(), 'A', 0, false, true); // held (a drag, or switching Adjust spacing's mode)
+  expect(h.past).toEqual(['A']);
+});

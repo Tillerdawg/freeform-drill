@@ -11,7 +11,7 @@ export const emptyHistory = <T>(): History<T> => ({ past: [], future: [], lastAt
  * `holding` = a drag is still held down, so it stays one step however slow it is.
  */
 export function record<T>(h: History<T>, prev: T, at: number, boundary: boolean, holding = false): History<T> {
-  const merge = !boundary && (holding || at - h.lastAt < MERGE_MS);
+  const merge = !boundary && h.past.length > 0 && (holding || at - h.lastAt < MERGE_MS); // never into nothing: that change could not be undone
   return { past: merge ? h.past : [...h.past, prev].slice(-LIMIT), future: [], lastAt: at };
 }
 

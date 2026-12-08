@@ -387,6 +387,7 @@ export function App() {
     const r = (dir === 'undo' ? undo : redo)(hist, show);
     if (!r) return;
     setShapeEdit(null);
+    setSpacing(null); // its options would describe the show from before the Undo
     fromHistory.current = true;
     setPlaying(false);
     setHist(r.h);
