@@ -109,7 +109,7 @@ Jason asked another AI agent to audit the docs, the code, and the live site. Cla
 - [ ] A one-page sheet for school IT: the web addresses FreeFORM uses, offline use, and what data goes where.
 - [ ] Keyboard-only field editing (a focusable field and a performer list) and a step-by-step text version of a curved route. Big jobs for a small group; after the pilots.
 - Positioning (from the review, checked on pyware.com): Pyware 3DX Free (coming January 2027) is free with a Pyware account, prints only 4 watermarked pages, and charges for exports to performer apps. It's aimed at methods classes. FreeFORM's case: print everything and send it to phones, with no accounts.
-- Order for these (Jason, 2026-12-08): **This set only**, then shape assignment options, then more to see while shaping, then the sets list. The **Move** menu additions when there's room.
+- Order for these (Jason, 2026-12-08): **This set only**, then shape assignment options, then more to see while shaping, then the sets list. The **Move** menu additions when there's room. ✅ All five done 2026-12-08, plus the smaller follow-ups (a names-in-notes warning before a plain link, a keyboard way to pin, and **Off mid-move** in Review).
 - Pilot first (the review's suggestion, matching the student-testing follow-ups above): a new director makes and recovers a short show, an experienced writer imports and rewrites part of one, and students find a changed dot offline.
 
 ## Later milestones (rough order)
