@@ -95,18 +95,21 @@ Jason asked another AI agent to audit the docs, the code, and the live site. Cla
 - [x] **Named groups** (Jason, 2026-12-07): **Save as group…** in the Select tab; a group holds whole sections and single dots, and groups overlap (Winds = Brass + Woodwinds). Group buttons in the Select tab, groups in **Find**, and a **Groups** list beside Sections to dim, hide, rename, refill, or delete. Groups of whole sections start the next new show. Every new show starts with Woodwinds, Brass, Battery, and Color Guard (Jason). The sample show has those and Winds. Follow-ups: a group's **Show** can't bring back one dot whose section is dimmed; groups on the phone's staff view, if staff ask.
 - [x] Review: performers off the field or floor (**Off the edge**: past a sideline or the back of an end zone, or off the floor), checked at each set. An entrance or exit is dismissed like any warning. The list's heading says "No warnings" instead of "All clear," and **Nothing to fix** lists the new check. Follow-up: performers who leave the field partway through a move and come back (only set spots are checked).
 - [ ] Midseason rewrites: replace, remove, or add a performer across a range of sets, respacing only the forms you pick, with a preview.
-- [ ] **This set only** when an edit would carry forward through holds, and show the range it would change.
+- [ ] **This set only** when an edit would carry forward through holds (a push forward for one set that settles back into the next), and show the range it would change. A checkbox or a modifier key while dragging, never an extra step. Next up (Jason, 2026-12-08).
 - [ ] Printed and played measures side by side through repeats ("m. 13, printed m. 5, second time").
 - [ ] **Find** searches actions too, with drill words for them (page, gate turn, print charts).
-- [ ] A sets list (production sheet): sets, counts, measures, notes, and warnings, sortable, as a keyboard and touch alternative to the timeline.
+- [ ] A sets list (production sheet): sets, counts, measures, tempo, biggest step, warnings, and notes in one table, editable like a spreadsheet (plan a movement from the score before any dots; a keyboard and touch alternative to the timeline). Sorting (by biggest step or warnings) is a bonus.
 - [ ] Type a set's start count, with a choice to shift later sets or not.
 - [ ] Named checkpoints, and compare before restoring an earlier version.
 - [ ] Pan the field without pinch or hover on an iPad (a hand tool or pan buttons).
-- [ ] Shape preview before it's applied: who changes spots, the biggest step, the closest pass, and which later sets move, with **Apply** and **Cancel**.
+- [ ] More to see while shaping, live in the shape's options: the biggest step into the set, the closest pass during the move (not only at the end), and which later sets carry-forward changes. Shaping is already a live preview with **Done**, Esc, and Undo, so no required **Apply**/**Cancel** (it would slow every shape down); an optional **Cancel** that puts everyone back is fine (Jason, 2026-12-08).
+- [ ] Shape assignment options, besides least travel and **Closest dot**: keep rank order along the line, pin a performer to a spot (a soloist in the center), swap two performers' spots, and balance the worst step (nobody gets one huge step so the rest can be short). Second after **This set only** (Jason, 2026-12-08).
+- [ ] In the **Move** menu (not a new editor): turn the long way around, a countermarch, and half time as a real movement, not just a readout.
 - [ ] A published table of what each Pyware and OpenMarch version brings in.
 - [ ] A one-page sheet for school IT: the web addresses FreeFORM uses, offline use, and what data goes where.
 - [ ] Keyboard-only field editing (a focusable field and a performer list) and a step-by-step text version of a curved route. Big jobs for a small group; after the pilots.
 - Positioning (from the review, checked on pyware.com): Pyware 3DX Free (coming January 2027) is free with a Pyware account, prints only 4 watermarked pages, and charges for exports to performer apps. It's aimed at methods classes. FreeFORM's case: print everything and send it to phones, with no accounts.
+- Order for these (Jason, 2026-12-08): **This set only**, then shape assignment options, then more to see while shaping, then the sets list. The **Move** menu additions when there's room.
 - Pilot first (the review's suggestion, matching the student-testing follow-ups above): a new director makes and recovers a short show, an experienced writer imports and rewrites part of one, and students find a changed dot offline.
 
 ## Later milestones (rough order)
