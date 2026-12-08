@@ -4,8 +4,9 @@ import { label, type Show } from '../engine/show';
 import { useDialog } from './useDialog';
 import { groupMembers } from '../engine/groups';
 import { groupText, lookOf } from './Groups';
+import { findTools } from '../engine/tools';
 
-export type FindMode = 'set' | 'performer';
+export type FindMode = 'set' | 'performer' | 'tool';
 
 function matchesMeasure(query: string, measures = '') {
   const match = /^(?:m(?:easure)?\.?\s*)?(\d+)$/i.exec(query.trim());
@@ -17,7 +18,7 @@ function matchesMeasure(query: string, measures = '') {
   });
 }
 
-export function FindDrill({ show, mode, setMode, look, hasSpot, onSet, onPerformer, onGroup, onClose }: {
+export function FindDrill({ show, mode, setMode, look, hasSpot, onSet, onPerformer, onGroup, onTool, onClose }: {
   show: Show;
   mode: FindMode;
   setMode: (mode: FindMode) => void;
@@ -26,6 +27,7 @@ export function FindDrill({ show, mode, setMode, look, hasSpot, onSet, onPerform
   onSet: (i: number) => void;
   onPerformer: (id: string) => void;
   onGroup: (id: string) => void;
+  onTool: (id: string) => void;
   onClose: () => void;
 }) {
   const [query, setQuery] = useState('');
@@ -33,10 +35,11 @@ export function FindDrill({ show, mode, setMode, look, hasSpot, onSet, onPerform
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => { input.current?.focus(); }, [mode]);
   const sets = mode === 'set';
-  const prompt = sets ? 'Search by set or measure' : 'Search by name, dot, or group';
+  const tools = mode === 'tool';
+  const prompt = sets ? 'Search by set or measure' : tools ? 'Search by what you want to do' : 'Search by name, dot, or group';
   const setNameQuery = query.trim().replace(/^set\s+/i, '').toLowerCase();
   const measureOnly = /^m(?:easure)?[.\s]/i.test(query.trim());
-  const results = sets ? show.sets.flatMap((s, i) => {
+  const results = tools ? findTools(query).map((x) => ({ id: x.id, name: x.name, detail: x.where, pick: () => onTool(x.id) })) : sets ? show.sets.flatMap((s, i) => {
     const exact = s.name.toLowerCase() === setNameQuery;
     const measure = matchesMeasure(query, s.measures);
     if (measureOnly ? !measure : !measure && !matchesSearch(query, `Set ${s.name}`, s.measures ?? '')) return [];
@@ -54,18 +57,19 @@ export function FindDrill({ show, mode, setMode, look, hasSpot, onSet, onPerform
   })].sort((a, b) => Number(b.exact) - Number(a.exact));
   const pick = (use: () => void) => { use(); onClose(); };
   return (
-    <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={sets ? 'Go to set' : 'Find performer'} className="find-drill">
+    <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={sets ? 'Go to set' : tools ? 'Find a tool' : 'Find performer'} className="find-drill">
       <section>
         <div className="find-modes">
           <button aria-pressed={sets} onClick={() => { setQuery(''); setMode('set'); }}>Go to set</button>
-          <button aria-pressed={!sets} onClick={() => { setQuery(''); setMode('performer'); }}>Find performer</button>
+          <button aria-pressed={mode === 'performer'} onClick={() => { setQuery(''); setMode('performer'); }}>Find performer</button>
+          <button aria-pressed={tools} onClick={() => { setQuery(''); setMode('tool'); }}>Find a tool</button>
         </div>
         <input ref={input} type="search" aria-label={prompt} placeholder={prompt} value={query} onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) { e.preventDefault(); pick(results[0].pick); } }} />
         <ul aria-label="Search results">
           {results.map((r) => <li key={r.id}><button onClick={() => pick(r.pick)}><strong>{r.name}</strong>{r.detail && <small>{r.detail}</small>}</button></li>)}
         </ul>
-        {!results.length && <p role="status">No matches.</p>}
+        {!results.length && <p role="status">{tools && !query.trim() ? 'Type what you want to do, in your own words: gate turn, print charts, close the hole.' : 'No matches.'}</p>}
         <button onClick={onClose}>Close</button>
       </section>
     </div>

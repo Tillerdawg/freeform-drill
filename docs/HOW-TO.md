@@ -206,6 +206,8 @@ Coordinates read side to side first, then front to back, from the nearest yard l
 
 **Find set or performer… → Find performer** searches by name, dot code, section, or group. Pick a result to select and center the performer on the field where you are, or pick a group to select everyone in it. A dimmed or hidden section is shown when you pick one of its performers.
 
+**Find set or performer… → Find a tool** finds a tool when you know what you want to do but not where it is. Type it in your own words, the way you'd say it at rehearsal: **gate turn**, **page** (a set), **print charts**, **counter-march**, **close the hole**. Each result says where the tool lives. Picking one opens it when FreeFORM can (**Print…**, **Share…**, the **Sets list**, **Review**, a new set, and so on); tools that work on a selection, like a gate turn, say what to select and where to find the tool.
+
 **Reset to set** in the toolbar puts the selected performers back where they were in the set before, so you can start their move over.
 
 ## Sets, counts, and the timeline

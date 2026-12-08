@@ -609,6 +609,22 @@ await journey('Pan: with Pan on, a one-finger or mouse drag moves the field inst
   check(await pan.getAttribute('aria-pressed') === 'false', 'Pan did not turn off');
 });
 
+await journey('Find a tool: drill words find the tool and where it is, and Enter opens it', async (ctx) => {
+  const at = { p1: { x: 0, y: 30 } };
+  const show = { ...draft, id: 'journey-tools', props: [], performers: [{ id: 'p1', section: 's1', number: 1 }], sets: [{ ...draft.sets[0], props: {}, pos: at }, { ...draft.sets[1], props: {}, pos: at }] };
+  const page = await editorWith(ctx, show);
+  await page.getByRole('button', { name: /^Find/ }).click();
+  await page.getByRole('button', { name: 'Find a tool', exact: true }).click();
+  const box = page.getByRole('searchbox', { name: 'Search by what you want to do' });
+  await box.fill('gate turn');
+  const results = page.getByRole('list', { name: 'Search results' });
+  await results.getByText('Rotate around a performer').waitFor();
+  await results.getByText('More tools, then Rotate, Around').waitFor();
+  await box.fill('print charts');
+  await box.press('Enter');
+  await page.getByRole('dialog', { name: 'Print', exact: true }).waitFor();
+});
+
 await browser.close();
 await new Promise((ok) => server.httpServer.close(ok));
 if (failed) { console.log(`${failed} journey(s) failed`); process.exit(1); }
