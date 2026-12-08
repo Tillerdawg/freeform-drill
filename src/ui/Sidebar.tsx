@@ -30,6 +30,7 @@ export type SideTab = 'set' | 'select' | 'show' | 'review';
 interface Props {
   adding: boolean; // taps add to the selection (Add to selection, for touch screens)
   thisSetOnly: boolean; setThisSetOnly: (on: boolean) => void; // edits to a set don't carry into later holds
+  onSwap: () => void; // two selected performers trade spots
   lassoOn: boolean; setLassoOn: (on: boolean) => void; // dragging on open field draws a lasso (Option/Alt-drag without a keyboard)
   setAdding: (b: boolean) => void;
   show: Show;
@@ -108,7 +109,10 @@ export function Sidebar(p: Props) {
         {selected.size === 2 && (() => {
           const [x, y] = ids.map((id) => show.performers.find((q) => q.id === id)!), pos = onSet >= 0 ? show.sets[onSet].pos : positionsAt(show, p.t);
           const d = Math.round(distance(pos[x.id], pos[y.id]) * 4) / 4; // quarter steps, like the coordinates
-          return <p style={{ margin: '4px 0 0' }}>{label(show, x)} to {label(show, y)}: {d} step{d === 1 ? '' : 's'} apart</p>;
+          return <div style={{ ...row, justifyContent: 'space-between' }}>
+            <span>{label(show, x)} to {label(show, y)}: {d} step{d === 1 ? '' : 's'} apart</span>
+            {onSet >= 0 && <button onClick={p.onSwap} title={`${label(show, x)} and ${label(show, y)} trade spots in this set`}>Swap spots</button>}
+          </div>;
         })()}
         <ThisSetOnly show={show} cur={cur} ids={ids} on={p.thisSetOnly} setOn={p.setThisSetOnly} mid={onSet < 0} />
         <div style={row}>

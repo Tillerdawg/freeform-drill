@@ -339,6 +339,26 @@ await journey('A new writer gets from the opening dots to the next set and Shape
   await tip.waitFor({ state: 'hidden' });
 });
 
+await journey('Who goes where: Keep order puts T1 first along a line even when the shortest moves would not, and Swap spots trades them', async (ctx) => {
+  const show = { ...draft, id: 'journey-order', props: [],
+    performers: [{ id: 'p1', section: 's1', number: 1 }, { id: 'p2', section: 's1', number: 2 }],
+    sets: [{ ...draft.sets[0], props: {}, pos: { p1: { x: 4, y: 30 }, p2: { x: -4, y: 30 } } }], // T2 on the left, T1 on the right
+  };
+  const page = await editorWith(ctx, show);
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('freeform:autosave')).sets[1]?.pos);
+  const until = async (ok, what) => { for (let k = 0; k < 40; k++) { const pos = await saved(); if (pos && ok(pos)) return; await page.waitForTimeout(150); } throw new Error(what); };
+  await page.getByRole('button', { name: 'Add your next set' }).click();
+  await page.keyboard.press('Control+a');
+  await page.getByRole('button', { name: 'Shape', exact: true }).click();
+  await page.getByRole('radio', { name: 'Line', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Who goes where' }).selectOption('order');
+  await page.getByRole('button', { name: 'Done (Esc)' }).click();
+  await until((pos) => pos.p1.x < pos.p2.x, 'Keep order did not put T1 at the start of the line');
+  await page.keyboard.press('Control+a');
+  await page.getByRole('button', { name: 'Swap spots' }).click();
+  await until((pos) => pos.p1.x > pos.p2.x, 'Swap spots did not trade T1 and T2');
+});
+
 await journey("Delete asks in FreeFORM's own dialog: Escape and Cancel keep everyone, the red button deletes, Undo brings them back", async (ctx) => {
   const show = { ...draft, id: 'journey-delete', props: [],
     performers: [{ id: 'p1', section: 's1', number: 1 }, { id: 'p2', section: 's1', number: 2 }],

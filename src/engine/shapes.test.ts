@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { distance, type Point } from './coords';
-import { addBezierSegment, addCurvePoint, assign, coilGap, dealShape, fitShape, isControl, moveHandle, placeInner, samplePath, slots, cleanText, GLYPHS, textStrokes, type Shape } from './shapes';
+import { addBezierSegment, addCurvePoint, assign, coilGap, dealShape, assignEven, fitShape, isControl, moveHandle, placeInner, samplePath, slots, cleanText, GLYPHS, textStrokes, type Shape } from './shapes';
 
 const near = (p: Point, x: number, y: number) => { expect(p.x).toBeCloseTo(x, 4); expect(p.y).toBeCloseTo(y, 4); };
 const S = (kind: Shape['kind'], handles: Point[], extra: Partial<Shape> = {}): Shape => ({ kind, handles, interval: null, cols: 3, ...extra });
@@ -229,7 +229,7 @@ describe('dealShape (Shape: Closest dot)', () => {
   const circle: Shape = { kind: 'circle', handles: [{ x: 0, y: 8 }, { x: 8, y: 8 }], interval: null, cols: 1 };
 
   it('gives each performer the dot nearest where they stand', () => {
-    const order = dealShape(circle, ids, show, 1, true), spots = slots(circle, 4);
+    const order = dealShape(circle, ids, show, 1, 'closest'), spots = slots(circle, 4);
     ids.forEach((id, k) => {
       const mine = spots[order.indexOf(id)], here = show.sets[1].pos[id];
       expect(Math.hypot(mine.x - here.x, mine.y - here.y)).toBeLessThan(1.5); // a step or so, not across the circle
@@ -238,10 +238,32 @@ describe('dealShape (Shape: Closest dot)', () => {
   });
 
   it('without it, deals by the shortest move from the set before', () => {
-    const order = dealShape(circle, ids, show, 1, false), spots = slots(circle, 4);
+    const order = dealShape(circle, ids, show, 1, 'travel'), spots = slots(circle, 4);
     for (const id of ids) {
       const mine = spots[order.indexOf(id)], before = show.sets[0].pos[id];
       expect(Math.hypot(mine.x - before.x, mine.y - before.y)).toBeLessThan(1.5);
     }
+  });
+});
+
+describe('dealing spots: even steps, keep order, swap', () => {
+  const perms = (n: number): number[][] => (n === 1 ? [[0]] : perms(n - 1).flatMap((p) => Array.from({ length: n }, (_, k) => [...p.slice(0, k), n - 1, ...p.slice(k)])));
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 40;
+  it('even steps: the smallest possible biggest move, then the least total travel; never a bigger worst step than least travel', () => {
+    for (let trial = 0; trial < 40; trial++) {
+      const from = Array.from({ length: 5 }, () => ({ x: rnd(), y: rnd() })), to = Array.from({ length: 5 }, () => ({ x: rnd(), y: rnd() }));
+      const cost = (a: number[]) => a.map((j, i) => Math.hypot(from[i].x - to[j].x, from[i].y - to[j].y));
+      const all = perms(5).map(cost), best = Math.min(...all.map((c) => Math.max(...c)));
+      const even = cost(assignEven(from, to)), travel = cost(assign(from, to));
+      expect(Math.max(...even)).toBeCloseTo(best, 9);
+      expect(Math.max(...even)).toBeLessThanOrEqual(Math.max(...travel) + 1e-9);
+      const fair = all.filter((c) => Math.max(...c) <= best + 1e-9).map((c) => c.reduce((s, v) => s + v, 0));
+      expect(even.reduce((s, v) => s + v, 0)).toBeCloseTo(Math.min(...fair), 9);
+    }
+  });
+  it('keep order: the ids go onto the spots in the order given', () => {
+    const line: Shape = { kind: 'line', handles: [{ x: 0, y: 0 }, { x: 8, y: 0 }], interval: null, cols: 1 };
+    expect(dealShape(line, ['t1', 't2', 't3'], { sets: [{ pos: {} }] }, 0, 'order')).toEqual(['t1', 't2', 't3']);
   });
 });

@@ -479,6 +479,19 @@ export function carriesInto(show: Show, i: number, ids: Iterable<string>): [numb
   return last > i ? [i + 1, last] : null;
 }
 
+/** Ids in rank order: section by section (the show's order), then by number: T1, T2, … T8, then F1… */
+export function inRankOrder(show: Show, ids: Iterable<string>): string[] {
+  const sec = new Map(show.sections.map((s, k) => [s.id, k])), byId = new Map(show.performers.map((p) => [p.id, p]));
+  return [...ids].filter((id) => byId.has(id)).sort((a, b) => {
+    const p = byId.get(a)!, q = byId.get(b)!;
+    return (sec.get(p.section) ?? 0) - (sec.get(q.section) ?? 0) || p.number - q.number;
+  });
+}
+
+/** Two performers trade spots in set i (carried forward through holds, like any move). */
+export const swapSpots = (show: Show, i: number, a: string, b: string): Show =>
+  show.sets[i]?.pos[a] && show.sets[i].pos[b] ? placeInSet(show, i, { [a]: show.sets[i].pos[b], [b]: show.sets[i].pos[a] }) : show;
+
 /** New set after `i`, starting as a copy of set i's positions. */
 export function addSetAfter(show: Show, i: number, counts = 16): Show {
   const src = show.sets[i];

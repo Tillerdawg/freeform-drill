@@ -267,9 +267,13 @@ function spiralSlots(pts: Point[], n: number, interval: number | null): Point[] 
  * Requires slots.length >= from.length. Minimizing total distance also means no two of these paths cross (performers left out of `from` aren't considered).
  */
 export function assign(from: Point[], to: Point[]): number[] {
-  const n = from.length, m = to.length;
+  return assignCost(from.length, to.length, (i, j) => distance(from[i], to[j]));
+}
+
+/** The Hungarian algorithm on any cost: for each of n performers, the one of m spots it takes (least total cost). */
+function assignCost(n: number, m: number, at: (i: number, j: number) => number): number[] {
   if (n > m) throw new RangeError('more performers than spots');
-  const cost = (i: number, j: number) => distance(from[i - 1], to[j - 1]);
+  const cost = (i: number, j: number) => at(i - 1, j - 1);
   const u = new Array(n + 1).fill(0), v = new Array(m + 1).fill(0), p = new Array(m + 1).fill(0), way = new Array(m + 1).fill(0);
   for (let i = 1; i <= n; i++) {
     p[0] = i;
@@ -298,16 +302,48 @@ export function assign(from: Point[], to: Point[]): number[] {
 }
 
 /**
- * Which performer takes each of a shape's spots in set i: least total travel, measured from the set before (the shortest
- * move, so these performers' paths never cross each other), or with `closest` from where they stand in set i now (least
- * travel from there, so a rough circle tidies up instead of performers crossing to the far side). `show` is the show before the shape.
- * Returns the ids in spot order.
+ * How a shape's spots are dealt (Jason, 2026-12-08): `travel`, least total travel from the set before (the shortest move,
+ * so these performers' paths never cross each other); `closest`, least travel from where they stand in set i now (a rough
+ * circle tidies up instead of performers crossing to the far side); `order`, the ids in the order given (rank order along
+ * the shape: the caller sorts them); `even`, no one takes a bigger step than they must (the smallest possible worst step
+ * from the set before), then the least total travel within that.
  */
-export function dealShape(shape: Shape, ids: string[], show: { sets: { pos: Record<string, Point> }[] }, i: number, closest: boolean): string[] {
-  const from = ids.map((id) => (closest ? show.sets[i].pos[id] : show.sets[Math.max(0, i - 1)].pos[id] ?? show.sets[i].pos[id]));
-  const slotOf = assign(from, slots(shape, ids.length)), order: string[] = [];
+export type AssignBy = 'travel' | 'closest' | 'order' | 'even';
+
+/** Which performer takes each of a shape's spots in set i. `show` is the show before the shape. Returns the ids in spot order. */
+export function dealShape(shape: Shape, ids: string[], show: { sets: { pos: Record<string, Point> }[] }, i: number, by: AssignBy): string[] {
+  if (by === 'order') return [...ids];
+  const from = ids.map((id) => (by === 'closest' ? show.sets[i].pos[id] : show.sets[Math.max(0, i - 1)].pos[id] ?? show.sets[i].pos[id]));
+  const to = slots(shape, ids.length), slotOf = by === 'even' ? assignEven(from, to) : assign(from, to), order: string[] = [];
   ids.forEach((id, k) => { order[slotOf[k]] = id; });
   return order;
+}
+
+/**
+ * The assignment whose longest move is as short as it can be (a bottleneck assignment), and among those, the least total
+ * travel. Least total travel alone can hand one performer a huge step so everyone else's can be short.
+ */
+export function assignEven(from: Point[], to: Point[]): number[] {
+  const n = from.length, d = from.map((f) => to.map((t) => distance(f, t)));
+  // Can everyone get a spot no farther than `lim`? Augmenting paths (Kuhn's matching).
+  const fits = (lim: number) => {
+    const owner = new Array(to.length).fill(-1);
+    const take = (i: number, seen: boolean[]): boolean => {
+      for (let j = 0; j < to.length; j++) {
+        if (seen[j] || d[i][j] > lim) continue;
+        seen[j] = true;
+        if (owner[j] < 0 || take(owner[j], seen)) { owner[j] = i; return true; }
+      }
+      return false;
+    };
+    for (let i = 0; i < n; i++) if (!take(i, new Array(to.length).fill(false))) return false;
+    return true;
+  };
+  const cuts = [...new Set(d.flat())].sort((a, b) => a - b);
+  let lo = 0, hi = cuts.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (fits(cuts[mid])) hi = mid; else lo = mid + 1; }
+  const lim = cuts[lo] + 1e-9, over = 1e6 * (1 + (cuts.at(-1) ?? 0)); // a spot past the limit costs more than any real move
+  return assignCost(n, to.length, (i, j) => (d[i][j] <= lim ? d[i][j] : over));
 }
 
 /** A starting shape fitted around the selected performers' current spots. */
