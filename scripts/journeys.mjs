@@ -582,10 +582,9 @@ await journey('Adjust spacing closes a hole: Spread keeps the ends, modes start 
   await panel.getByRole('button', { name: 'Spread' }).click();
   await until((pos) => JSON.stringify(pos) === JSON.stringify(spread), 'Spread after Slide did not start over from before');
   await panel.getByText(/^[TH]\d: [\d.]+ steps? toward /).first().waitFor(); // who moves
-  await panel.getByRole('button', { name: 'Done' }).click();
-  await panel.waitFor({ state: 'hidden' });
   await page.waitForTimeout(600);
-  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z'); // Undo with the panel open closes it (found on the iPad: a stale panel spaced from before the Undo)
+  await panel.waitFor({ state: 'hidden' });
   await until((pos) => xs.every((x, k) => pos['p' + (k + 1)].x === x), 'one Undo did not put every spot back');
   await page.getByRole('combobox', { name: 'Select a section' }).selectOption({ label: 'T · Trumpets' }); // 0, 2, 4, 6: evenly spaced
   await page.getByRole('button', { name: 'Adjust spacing' }).click();
