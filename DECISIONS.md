@@ -1163,3 +1163,10 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 ## 2026-12-08 11:20 EST: What the shape does to the move, while you shape
 - **Who:** Jason approved the plan order (item 3); Claude chose the details (*Jason can veto*).
 - **Decision:** Three live lines in the shape's options: the biggest step into this set among the shape's performers (colored, and "big" or "very big" in words), the closest pair passing under a step during the move (from the same check as the timeline's "too close", limited to the shape's performers), and the later sets the shape carries into. They're worked out from a deferred copy of the show, so dragging a handle stays smooth in a big show. Nothing for set 1 (there's no move into it). Other options: a pop-up preview with Apply (turned down, it slows every shape); the closest pass even when it's over a step (it's noise most of the time).
+
+## 2026-12-08 12:10 EST: The sets list
+- **Who:** Jason chose to build it, editing first and sorting second. Claude chose the details (*Jason can veto*).
+- **Context:** Laying out a movement from the score meant visiting each set on the timeline to type its counts and measures, and in a long show the hard moves were hard to find.
+- **Other options:** a separate page or print view; editing on the timeline itself; drag to reorder sets in the table.
+- **Decision:** **Sets list…** under **Ensemble notes** in the **Set** tab opens a table of every set: the count it lands on, **Counts**, **Measures**, **Tempo**, biggest step (colored, with **big** or **very big** in words), warnings (a count in words), and ensemble notes. Every box edits the show directly through the same functions as the **Set** tab, so Undo works the same. **Sort by** Show order, Biggest step, or Warnings; sorting only changes the view, never the show's order. No reordering of sets here: moving a set changes every count after it, and the timeline already does that by dragging. It isn't on the top bar, which is full and must not wrap.
+

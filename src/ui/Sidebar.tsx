@@ -31,6 +31,7 @@ interface Props {
   adding: boolean; // taps add to the selection (Add to selection, for touch screens)
   thisSetOnly: boolean; setThisSetOnly: (on: boolean) => void; // edits to a set don't carry into later holds
   onSwap: () => void; // two selected performers trade spots
+  onSetsList: () => void; // every set in one table
   lassoOn: boolean; setLassoOn: (on: boolean) => void; // dragging on open field draws a lasso (Option/Alt-drag without a keyboard)
   setAdding: (b: boolean) => void;
   show: Show;
@@ -267,6 +268,7 @@ export function Sidebar(p: Props) {
                 style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 2, font: 'inherit' }}
                 onChange={(e) => setShow((s) => setNote(s, cur, e.target.value))} />
             </label>
+            <button onClick={p.onSetsList} title="Every set in one table: counts, measures, tempo, biggest step, warnings, and notes" style={{ marginTop: 8 }}>Sets list…</button>
           </section>
           {/* Kept apart, at the bottom: not where an everyday button would be. */}
           {onSet >= 0 && show.sets.length > 1 && <div style={{ ...row, marginTop: 'auto', padding: '10px 0', borderTop: '1px solid var(--line)' }}>

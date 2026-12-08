@@ -60,7 +60,7 @@ From top to bottom:
   ![The sample show on a white field](img/white-field.png)
 - **The timeline** runs across the bottom. Each set has a numbered button, and each move between sets starts with the set it goes to (**To 3:**), then shows its counts, measures, and biggest step size, plus the new tempo where one starts (**tempo = 132**). Movement names show on the moves, drawn over the recording's waveform so it never hides them.
 - **The sidebar** on the right (or the left, under **View**) works like FileMaker's inspector. Its top two lines are always there: the set you're on (with its counts and measures) and what you've picked (**Nothing selected**, **G1 Jude Patel, Color Guard**, or **30 selected: F1–4, K1–4, and 22 more**). A group shows its rank codes, with performers in a row shortened to a range: **F1–4** is Flute 1 through 4, which also tells you what the small numbers over the picked dots are. When they don't all fit, the line ends with how many more performers there are. Hold the mouse over it to see the whole list. Under them are four tabs, each with its own picture, and they stay in place: nothing moves around when you pick something.
-  - **Set**: the set's name (click it to rename it, or to renumber every set), **Counts**, **Measures**, **Tempo**, which movement it's in, and **Ensemble notes**. **Delete set** sits at the bottom, away from the rest.
+  - **Set**: the set's name (click it to rename it, or to renumber every set), **Counts**, **Measures**, **Tempo**, which movement it's in, **Ensemble notes**, and **Sets list…** (every set in one table). **Delete set** sits at the bottom, away from the rest.
   - **Select**: **Lasso**, **Add to selection**, **Select all**, picking a section, **Copy spots** and **Paste spots**, and the name, section, notes, and spot of whoever you've picked.
   - **Show**: **Movements**, **Sections**, **Props**, **Picture to trace**, and **Roster**, the things that belong to the whole show.
   - **Review**: every problem in the show (see [Review the whole show](#review-the-whole-show)). The number on the tab says how many are left to check.
@@ -225,6 +225,10 @@ A set is one picture of the drill, and the move into it takes a number of counts
 - **Click a set's button** on the timeline to go to it, or click any count to see where everyone is on that count. With a keyboard, Tab to a set's button and press Enter or Space. To jump farther, use **Find set or performer… → Go to set** and type a set name or a measure, such as **m. 7**.
 
 - **Drag a set's button** to move it to a different count. The sets around it stay where they are.
+
+**The sets list.** **Sets list…**, under **Ensemble notes** in the sidebar's **Set** tab, opens every set in one table: the count it lands on, its **Counts**, **Measures**, **Tempo**, the biggest step anyone takes into it, how many warnings it has, and its ensemble notes. Type in any box to change it, the same as on the **Set** tab, and Undo takes it back. It's the quick way to lay out a movement from the score before you write any dots: type each set's **Counts** and **Measures**, and Tab takes you along the row and on to the next set. **Sort by** puts the sets with the **Biggest step** or the most **Warnings** on top, so the hard moves are easy to find in a long show. A big step says **big** or **very big** next to its color, and warnings say how many there are. Click a set's name to go to it.
+
+![The sets list](img/sets-list.png)
 
 ![Finding the set that includes measure 7](img/find.png)
 

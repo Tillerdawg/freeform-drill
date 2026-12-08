@@ -324,6 +324,28 @@ await journey('This set only: a nudge in set 2 leaves set 3, where the performer
   check(await page.getByText(/set 3 keeps its spots|carry into set 3/).count() === 0, 'the nudge carried into set 3 (it still holds the same spot)');
 });
 
+await journey('Sets list: type measures and counts straight down the table, sort by biggest step, and Undo', async (ctx) => {
+  const sets = [{ id: 'set1', name: '1', counts: 0, pos: { p1: { x: 0, y: 28 } } }, { id: 'set2', name: '2', counts: 8, pos: { p1: { x: -2, y: 28 } } },
+    { id: 'set3', name: '3', counts: 8, pos: { p1: { x: -30, y: 28 } } }];
+  const page = await editorWith(ctx, { ...withMusic, id: 'journey-sets-list', music: undefined, sets });
+  await page.getByRole('tab', { name: /^Set/ }).click();
+  await page.getByRole('button', { name: 'Sets list…' }).click();
+  const list = page.getByRole('dialog', { name: 'Sets list' });
+  await list.getByRole('textbox', { name: 'Measures for set 2' }).fill('5–6');
+  await page.waitForTimeout(600); // edits within half a second are one Undo step, like typing
+  const counts = list.getByRole('spinbutton', { name: 'Counts into set 3' }).or(list.getByRole('textbox', { name: 'Counts into set 3' }));
+  await counts.fill('16'); await counts.press('Tab');
+  await list.getByText('Lands on count').waitFor();
+  check(/\b24\b/.test(await list.locator('tbody tr').nth(2).innerText()), 'set 3 does not land on count 24 after 16 counts');
+  await list.getByRole('combobox', { name: 'Sort by' }).selectOption('step');
+  check((await list.locator('tbody tr').first().innerText()).startsWith('3'), 'sorting by biggest step did not put set 3 (the big move) first');
+  await list.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.getByRole('button', { name: 'Sets list…' }).click();
+  check(await list.getByRole('textbox', { name: 'Measures for set 2' }).inputValue() === '5–6', 'one Undo took back more than the last edit');
+  check(await list.getByRole('textbox', { name: 'Counts into set 3' }).or(list.getByRole('spinbutton', { name: 'Counts into set 3' })).inputValue() === '8', 'Undo did not take back the counts');
+});
+
 await journey('A new writer gets from the opening dots to the next set and Shape', async (ctx) => {
   const show = { ...draft, id: 'journey-first-move', props: [],
     performers: [{ id: 'p1', section: 's1', number: 1 }, { id: 'p2', section: 's1', number: 2 }],

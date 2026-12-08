@@ -98,7 +98,7 @@ Jason asked another AI agent to audit the docs, the code, and the live site. Cla
 - [x] **This set only** (Jason, 2026-12-08: a checkbox, since it's easy to find and works on an iPad): a checkbox in the Select tab keeps an edit in the set you're on, for performers and props, instead of carrying it into later holds. The line under it names the later sets an edit would carry into, and the sidebar strip says **this set only** while it's on. It starts off each time.
 - [ ] Printed and played measures side by side through repeats ("m. 13, printed m. 5, second time").
 - [ ] **Find** searches actions too, with drill words for them (page, gate turn, print charts).
-- [ ] A sets list (production sheet): sets, counts, measures, tempo, biggest step, warnings, and notes in one table, editable like a spreadsheet (plan a movement from the score before any dots; a keyboard and touch alternative to the timeline). Sorting (by biggest step or warnings) is a bonus.
+- [x] A sets list (production sheet): sets, counts, measures, tempo, biggest step, warnings, and notes in one table, editable like a spreadsheet (plan a movement from the score before any dots; a keyboard and touch alternative to the timeline). Sorting (by biggest step or warnings) is a bonus.
 - [ ] Type a set's start count, with a choice to shift later sets or not.
 - [ ] Named checkpoints, and compare before restoring an earlier version.
 - [ ] Pan the field without pinch or hover on an iPad (a hand tool or pan buttons).
