@@ -1230,3 +1230,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** switch Measures to printed bars plus a pass number (would break the numbering every set already uses, and MIDI from MuseScore counts heard bars); show it only in the music preview (the students never see that).
 - **Decision:** When a score is added, the show keeps each heard bar's printed number (`printedBars`, only when repeats move some bars, checked in `parseShow`). Wherever it differs, the Set tab says "In the printed music: m. 5–8, second time" under **Measures**, and dot sheets and drill chart headers add "printed m. 5–8, second time". A stretch that jumps back names both parts. A score with no repeats clears it. Measures the director types past the end of the score get nothing extra. The phone's set cards don't say it yet (they'd need the Spanish too); that's on the plan.
 
+## 2026-12-08 17:05 EST: What each version brings in
+- **Who:** Jason chose to do it; Claude chose the details (*Jason can veto*).
+- **Context:** From the 2026-12-07 review: a director deciding whether to switch needs to know at a glance whether their files will open and what comes with them.
+- **Other options:** a separate page on the site (another page to keep true); the import summary only (seen only after trying).
+- **Decision:** A table in the guide, right after the Pyware and OpenMarch paragraphs: one row each for Pyware 8 and older, Pyware 9, Pyware 10 (`.3dj` and `.3dz`), Pyware 11, and OpenMarch, saying whether it opens and what comes in (drill, sets, sections and names, music) and what's left behind, written from what the importers read (`pyware.ts`, `openmarch.ts`). Pyware 9 says "Not tested yet" rather than guessing, with a request for a file. On phones it shows as cards, like the guide's other wide table.
+
