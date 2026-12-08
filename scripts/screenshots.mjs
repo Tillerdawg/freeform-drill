@@ -444,6 +444,13 @@ shot('groups', async () => {
   await page.waitForTimeout(300);
   await save(page, 'groups', await around(page.getByRole('group', { name: 'Groups' }).locator('xpath=ancestor::section[1]')));
 });
+shot('sets-list', async () => {
+  const page = await editor();
+  await tab(page, 'Set');
+  await page.getByRole('button', { name: 'Sets list…' }).click();
+  const d = page.getByRole('dialog', { name: 'Sets list' });
+  await save(page, 'sets-list', await around(d.locator(':scope > div'), 0));
+});
 shot('roster', async () => {
   const page = await editor();
   await tab(page, 'Show');

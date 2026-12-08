@@ -46,6 +46,7 @@ A note on where the ideas came from: FreeFORM is modeled on Pyware and the Ultim
 - **Review**: one list, in its own sidebar tab, of the problems it checks for across the show (very big steps, performers too close, imported Pyware paths that went straight after an edit, missing spots, and counts not written yet). Warnings are grouped by move. Filter to one move, or focus on the performers in a warning and dim the rest of the paths.
 - Text, arrows, and freehand markup on each set, plus ensemble notes and per-performer notes.
 - **Find…** jumps to a set by name or measure, or selects and centers a performer by name or dot code.
+- **Sets list** shows every set in one table (counts, measures, tempo, biggest step, warnings, and notes), editable in place and sortable by biggest step or warnings.
 - Undo for every edit, and every keyboard shortcut on one page (press **?**).
 - A simple screen: the show's name is a menu for opening, saving, and **Show settings…**; one tool row that shows the tools for what you've picked; and a blank show that starts with **Enter section counts** (placed in rows to start from), **Import a roster**, or placing performers one at a time.
 - Your own section letters from the start, in **New show…** and **Enter section counts**, remembered for the next show. Each section has its own letter: FreeFORM won't let two share one.

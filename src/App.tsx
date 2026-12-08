@@ -3,6 +3,7 @@ import { openingTempo, tempoMap } from './engine/tempo';
 import { distance, insidePolygon, readout, type FieldSpec, type Point } from './engine/coords';
 import { bigStepTarget, newlyStraight, reviewShow, splitDismissed, type Issue } from './engine/review';
 import { ReviewPanel } from './ui/Review';
+import { SetsList } from './ui/SetsList';
 import { FindDrill, type FindMode } from './ui/FindDrill';
 import { emptyHistory, record, redo, undo } from './engine/history';
 import { addInk, hitMark, moveMark, type Mark } from './engine/marks';
@@ -153,6 +154,7 @@ export function App() {
   const [pointedAt, setPointedAt] = useState(''); // the performer under the mouse: its number shows
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [finding, setFinding] = useState<FindMode | null>(null);
+  const [setsList, setSetsList] = useState(false);
   const [reviewFocus, setReviewFocus] = useState<Set<string> | null>(null);
   // Rotate & Scale's Around: '' = the selection's center, or a selected performer the group turns around (a gate turn).
   // Kept here so the toolbar's buttons and the frame's knob and corners on the field use the same point.
@@ -1546,7 +1548,7 @@ export function App() {
         show={show} setShow={setShow} t={t} setT={(x) => { setPlaying(false); setT(x); }} onSet={onSet}
         selected={selected} setSelected={setSelected} tool={tool} setTool={setTool}
         section={section} setSection={setSection} snap={snap} setSnap={setSnap} starts={starts}
-        selectedMark={selectedMark} setSelectedMark={setSelectedMark} adding={adding} setAdding={setAdding} thisSetOnly={thisSetOnly} setThisSetOnly={setThisSetOnly} onSwap={swapTwo} lassoOn={lassoOn} setLassoOn={setLassoOn}
+        selectedMark={selectedMark} setSelectedMark={setSelectedMark} adding={adding} setAdding={setAdding} thisSetOnly={thisSetOnly} setThisSetOnly={setThisSetOnly} onSwap={swapTwo} onSetsList={() => setSetsList(true)} lassoOn={lassoOn} setLassoOn={setLassoOn}
         look={look} setLook={setLook}
         clip={clip ? Object.keys(clip).length : 0} onCopy={copySpots} onPaste={pasteSpots} selectedProp={selectedProp} setSelectedProp={setSelectedProp} onTrace={() => setTraceTick((n) => n + 1)} traceAsk={traceAsk}
         onUndo={() => step('undo')} onRedo={() => step('redo')} canUndo={!!hist.past.length} canRedo={!!hist.future.length}
@@ -1564,6 +1566,8 @@ export function App() {
       </div>
       {finding && <FindDrill show={show} mode={finding} setMode={setFinding} look={look} hasSpot={(id) => !!positions[id]}
         onSet={(i) => { focusIssue(null); setPlaying(false); setT(starts[i]); setTimelineOpen(true); }} onPerformer={findPerformer} onGroup={findGroup} onClose={() => setFinding(null)} />}
+      {setsList && <SetsList show={show} setShow={setShow} issues={issues} onClose={() => setSetsList(false)}
+        onGo={(i) => { focusIssue(null); setPlaying(false); setT(starts[i]); }} />}
       {sharing && <ShareDialog show={show} onClose={() => setSharing(false)} published={(p) => { setShow((s) => ({ ...s, revision: p.revision, revisionSig: p.revisionSig })); keepPublished(p); }} />}{/* the copy phones get, for Print's "only what changed" */}
       {roster && <RosterImport show={show} setShow={setShow} onClose={() => setRoster(false)} />}
       {newing && <NewShowDialog onStart={fresh} onClose={() => setNewing(false)} />}
