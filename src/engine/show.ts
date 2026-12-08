@@ -539,6 +539,19 @@ export function removeSet(show: Show, i: number): Show {
 export const setCounts = (show: Show, i: number, counts: number): Show =>
   mapSet(show, i, (s) => ({ ...s, counts: Math.max(1, Math.round(counts)) }));
 
+/**
+ * Set i lands on count `at` (as Lands on count shows it: the opening set is count 0), by changing the counts of the move into
+ * it. `shiftLater`: later sets move by the same amount; otherwise they stay where they land, and the move after set i takes the
+ * difference. Every move keeps at least 1 count, so `at` is held to what fits.
+ */
+export function landOn(show: Show, i: number, at: number, shiftLater: boolean): Show {
+  if (i < 1 || i >= show.sets.length) return show;
+  const starts = setStarts(show), keepNext = !shiftLater && i + 1 < show.sets.length;
+  const fit = Math.round(Math.min(Math.max(at, starts[i - 1] + 1), keepNext ? starts[i + 1] - 1 : Infinity));
+  const moved = setCounts(show, i, fit - starts[i - 1]);
+  return keepNext ? setCounts(moved, i + 1, starts[i + 1] - fit) : moved;
+}
+
 // ---- Timeline. Time is measured in counts from the start of the show (set 1 = count 0).
 
 /** starts[i] = the count at which set i is reached. */

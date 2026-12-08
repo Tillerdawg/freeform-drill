@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { wakeClick } from './click';
 import { peakBetween, timeAt } from '../engine/music';
 import { chrome, SET_COLORS, setColorShade, useTheme } from './palette';
-import { addSetHere, biggestStep, closeCallsMemo, locate, MAX_MOVEMENT, MAX_NAME, movementAt, movementOfSet, movementStarts, moveSetTo, newId, numberSetsInOrder, renameSet, MAX_SET_NAME, SET_COLOR_NAMES, setAt, setColor, setCounts, setMeasures, playPlan, setStarts, showLength, totalCounts, type SetColor, type Show } from '../engine/show';
+import { addSetHere, biggestStep, landOn, closeCallsMemo, locate, MAX_MOVEMENT, MAX_NAME, movementAt, movementOfSet, movementStarts, moveSetTo, newId, numberSetsInOrder, renameSet, MAX_SET_NAME, SET_COLOR_NAMES, setAt, setColor, setCounts, setMeasures, playPlan, setStarts, showLength, totalCounts, type SetColor, type Show } from '../engine/show';
 import { Menu } from './Toolbar';
 import { STEP_TEXT } from '../field/drawField';
 import { countShown, fmtStep } from './format';
@@ -382,6 +382,8 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
   const { to, count } = locate(show, t), cur = onSet >= 0 ? onSet : to;
   const mid = onSet < 0 && t < totalCounts(show); // between two sets: what's on the field is a preview, and edits go to a set
   const shown = countShown(count);
+  const [shiftLater, setShiftLater] = useState(true); // not remembered: moving the later sets along is what changing Counts does too
+  const starts = setStarts(show);
   return (
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
       {mid ? <button onClick={() => setT(setStarts(show)[cur])} title={`The field shows count ${shown} of the move into set ${show.sets[cur].name}. Performers are moved and added on a set: click to go to set ${show.sets[cur].name}.`}
@@ -394,6 +396,15 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
           value={cur === 0 ? '' : show.sets[cur].counts} style={{ width: big() ? 60 : 46 }}
           onValue={(n) => setShow((s) => setCounts(s, cur, n))} />
       </label>
+      {cur > 0 && <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', width: '100%' }}>
+        <label title={`The count set ${show.sets[cur].name} lands on, counting from the opening set (count 0), as in the Sets list`}>Lands on count{' '}
+          <NumberField min={starts[cur - 1] + 1} max={!shiftLater && cur + 1 < show.sets.length ? starts[cur + 1] - 1 : undefined} integer whenDone aria-label="Lands on count"
+            value={starts[cur]} style={{ width: big() ? 70 : 56 }} onValue={(n) => setShow((s) => landOn(s, cur, n, shiftLater))} />
+        </label>
+        <label title="On: the later sets move by the same number of counts. Off: they stay where they land, and the next move takes the difference.">
+          <input type="checkbox" checked={shiftLater} onChange={(e) => setShiftLater(e.target.checked)} /> Later sets move too
+        </label>
+      </span>}
       <label>Measures{' '}
         <input aria-label="Measures" placeholder={cur > 0 ? 'e.g. 9–12' : 'e.g. 1–4'} value={show.sets[cur].measures ?? ''} style={{ width: big() ? 84 : 64 }}
           onChange={(e) => setShow((s) => setMeasures(s, cur, e.target.value))} />

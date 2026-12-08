@@ -99,7 +99,7 @@ Jason asked another AI agent to audit the docs, the code, and the live site. Cla
 - [ ] Printed and played measures side by side through repeats ("m. 13, printed m. 5, second time").
 - [x] **Find** searches tools too (2026-12-08): **Find a tool**, by drill words (page, gate turn, print charts, close the hole). Each result says where the tool lives; Find opens the ones it can, and says what to select for the rest. The list is `src/engine/tools.ts`.
 - [x] A sets list (production sheet): sets, counts, measures, tempo, biggest step, warnings, and notes in one table, editable like a spreadsheet (plan a movement from the score before any dots; a keyboard and touch alternative to the timeline). Sorting (by biggest step or warnings) is a bonus.
-- [ ] Type a set's start count, with a choice to shift later sets or not.
+- [x] Type a set's start count, with a choice to shift later sets or not (2026-12-08): **Lands on count** in the Set tab, with **Later sets move too** (on by default).
 - [ ] Named checkpoints, and compare before restoring an earlier version.
 - [x] Pan the field without pinch or hover on an iPad (2026-12-08): **Pan** beside **Fit** in the zoom corner; while it's on, a plain drag (finger, Pencil, or mouse) moves the field.
 - [x] More to see while shaping (2026-12-08): live in the shape's options, the biggest step into the set (with big or very big in words), anyone passing closer than a step on the way (the pair, how close, the count), and the later sets carry-forward moves. No required Apply; Done, Esc, and Undo as before.

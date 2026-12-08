@@ -625,6 +625,22 @@ await journey('Find a tool: drill words find the tool and where it is, and Enter
   await page.getByRole('dialog', { name: 'Print', exact: true }).waitFor();
 });
 
+await journey('Lands on count: type where a set lands, moving the later sets or keeping them', async (ctx) => {
+  const at = { p1: { x: 0, y: 30 } };
+  const show = { ...draft, id: 'journey-lands', props: [], performers: [{ id: 'p1', section: 's1', number: 1 }],
+    sets: [{ ...draft.sets[0], props: {}, pos: at }, { ...draft.sets[1], props: {}, pos: at }, { id: 'set3', name: '3', counts: 8, pos: at }] }; // lands on 0, 8, 16
+  const page = await editorWith(ctx, show);
+  const counts = () => page.evaluate(() => JSON.parse(localStorage.getItem('freeform:autosave')).sets.map((s) => s.counts));
+  const until = async (want, what) => { for (let k = 0; k < 40; k++) { if (JSON.stringify(await counts()) === JSON.stringify(want)) return; await page.waitForTimeout(150); } throw new Error(`${what}: ${JSON.stringify(await counts())}`); };
+  await page.getByRole('button', { name: 'Go to set 2', exact: true }).click();
+  const lands = page.getByRole('spinbutton', { name: 'Lands on count' });
+  await lands.fill('12'); await lands.press('Enter');
+  await until([0, 12, 8], 'set 2 did not land on 12 with set 3 moving along');
+  await page.getByRole('checkbox', { name: 'Later sets move too' }).uncheck();
+  await lands.fill('10'); await lands.press('Enter');
+  await until([0, 10, 10], 'set 3 did not stay on count 20');
+});
+
 await browser.close();
 await new Promise((ok) => server.httpServer.close(ok));
 if (failed) { console.log(`${failed} journey(s) failed`); process.exit(1); }
