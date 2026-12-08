@@ -3,7 +3,7 @@ import { askConfirm } from './ConfirmDialog';
 import { IconAddPerformer, IconArc, IconArrow, IconBezier, IconBlock, IconCircle, IconCurve, IconDraw, IconLabels, IconLetters, IconLine, IconMirror, IconMove, IconPath, IconPolygon,
   IconRedo, IconRotate, IconSelect, IconShape, IconSidebar, IconSidebarLeft, IconSnap, IconSpiral, IconStar, IconText, IconTimeline, IconTimelineTop, IconTrash, IconUndo } from './icons';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { addBezierSegment, addCurvePoint, cleanText, coilGap, placeInner, type Shape, type ShapeKind } from '../engine/shapes';
+import { addBezierSegment, addCurvePoint, cleanText, coilGap, placeInner, type AssignBy, type Shape, type ShapeKind } from '../engine/shapes';
 import { distance } from '../engine/coords';
 import {
   addProp, addSetHere, newPropSpot, MAX_PROPS, removeProp, removeSet, setMarks, setStarts, chainOrder, clearFtl, closeCallsMemo, setFtlSmooth, newId, letterProblem, MAX_LETTER, counterMarch, flip, groupTurn, setFtlTurns, setTiming, setTurning, timingOf, label, mirrorSides, placeInSet, removePerformers, rotateScale, setFtl, setLabelSide, snapSelection,
@@ -39,8 +39,8 @@ export interface ToolbarProps {
   endShape: () => void;
   independentHandles: boolean;
   setIndependentHandles: (on: boolean) => void;
-  closestDot: boolean; // Shape: deal spots by where performers stand now, not by the shortest move from the set before
-  setClosestDot: (on: boolean) => void;
+  assignBy: AssignBy; // Shape: how spots are dealt (shortest moves, closest dot, keep order, even steps)
+  setAssignBy: (by: AssignBy) => void;
   openAdd?: number; // bumped by New: open the Add menu
   t: number;
   setT: (t: number) => void; // jump to a count (and stop playing)
@@ -305,8 +305,15 @@ export function Menu({ label, name, panelName, title, disabled, pressed, openNow
 }
 
 /** The shape being edited: switch shapes, its options, and Done. In the sidebar's Select tab, so it never covers the field. */
-export function ShapePanel({ shape, startShape, updateShape, endShape, independentHandles, setIndependentHandles, closestDot, setClosestDot, show, onSet }:
-  Pick<ToolbarProps, 'shape' | 'startShape' | 'updateShape' | 'endShape' | 'independentHandles' | 'setIndependentHandles' | 'closestDot' | 'setClosestDot' | 'show' | 'onSet'>) {
+const ASSIGN_HELP: Record<AssignBy, string> = {
+  travel: 'Spots go to whoever has the shortest move from the set before, so paths don\'t cross. Performers keep their spots as you move the handles.',
+  closest: 'Each performer takes the spot nearest where they stand in this set, even as you move the handles.',
+  order: 'Performers go along the shape in order, section by section and by number (T1, T2, T3…), starting at the first handle.',
+  even: 'Spots are dealt so the biggest step anyone takes is as small as it can be, even if the total walking is a little longer.',
+};
+
+export function ShapePanel({ shape, startShape, updateShape, endShape, independentHandles, setIndependentHandles, assignBy, setAssignBy, show, onSet }:
+  Pick<ToolbarProps, 'shape' | 'startShape' | 'updateShape' | 'endShape' | 'independentHandles' | 'setIndependentHandles' | 'assignBy' | 'setAssignBy' | 'show' | 'onSet'>) {
   return (
     <>
       <div className="inspector-shape-picker" role="radiogroup" aria-label="Shape">
@@ -359,8 +366,13 @@ export function ShapePanel({ shape, startShape, updateShape, endShape, independe
             </div>
           )}
           <div style={row}>
-            <label title={onSet > 0 ? `On: each performer takes the spot closest to where they stand now. Off: the spots go to whoever has the shortest move from set ${show.sets[onSet - 1].name}.` : 'On: each performer takes the spot closest to where they stand now. Off: the shortest move.'}>
-              <input type="checkbox" checked={closestDot} onChange={(e) => setClosestDot(e.target.checked)} /> Closest dot</label>
+            <label title="Who takes which spot. Change it any time: the shape deals again.">Who goes where{' '}
+              <select aria-label="Who goes where" value={assignBy} onChange={(e) => setAssignBy(e.target.value as AssignBy)}>
+                <option value="travel">{onSet > 0 ? `Shortest moves from set ${show.sets[onSet - 1].name}` : 'Shortest moves'}</option>
+                <option value="closest">Closest dot (from here)</option>
+                <option value="order">Keep order (1, 2, 3… along the shape)</option>
+                <option value="even">Even steps (no one gets a huge step)</option>
+              </select></label>
           </div>
           {(() => { const n = closeInSet(show, onSet).length; return n > 0 && <p role="status" style={{ ...help, color: 'var(--danger)', opacity: 1 }}>
             {n} {n === 1 ? 'pair stands' : 'pairs stand'} less than a step apart, ringed with dashes on the field. Move the shape or its handles until the rings go away.</p>; })()}
@@ -374,7 +386,7 @@ export function ShapePanel({ shape, startShape, updateShape, endShape, independe
             <button className="primary" onClick={endShape}>Done (Esc)</button>
           </div>
           <p style={help}>
-            Drag the blue handles on the field, or press Tab to step through them and move one with the arrow keys. {closestDot ? 'With Closest dot on, each performer takes the spot nearest where they stand in this set, even as you move the handles.' : 'Performers keep their order along the shape.'}
+            Drag the blue handles on the field, or press Tab to step through them and move one with the arrow keys. {ASSIGN_HELP[assignBy]} To trade two performers' spots afterward, select just those two and click Swap spots.
             {(shape.kind === 'polygon' || shape.kind === 'star') && ` ${shape.kind === 'star' ? 'The middle handle is the center. Drag the point handle to size and turn the star, and the inside-corner handle to make the points longer or shorter.' : 'The first handle is the center; drag the corner handle to size and turn it.'} Performers go evenly around the outline, starting at the ${shape.kind === 'star' ? 'point' : 'corner'} handle.`}
             {shape.kind === 'spiral' && ' The first handle is the center; the second is the outer end. Intervals are measured performer to performer.'}
             {shape.kind === 'text' && ` The letters fill the box between the two handles. Capitals, numbers, and hyphens. Each letter reads best with about 8 to 12 performers${cleanText(shape.text ?? '').replace(/ /g, '').length ? ` (about ${8 * cleanText(shape.text ?? '').replace(/ /g, '').length} or more for this)` : ''}.`}

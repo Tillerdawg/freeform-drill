@@ -6,10 +6,10 @@ import { ReviewPanel } from './ui/Review';
 import { FindDrill, type FindMode } from './ui/FindDrill';
 import { emptyHistory, record, redo, undo } from './engine/history';
 import { addInk, hitMark, moveMark, type Mark } from './engine/marks';
-import { dealShape, fitShape, fitText, handleName, isControl, moveHandle, samplePath, slots, type Shape, type ShapeKind } from './engine/shapes';
+import { dealShape, fitShape, type AssignBy, fitText, handleName, isControl, moveHandle, samplePath, slots, type Shape, type ShapeKind } from './engine/shapes';
 import { colorOf,
   addPerformer, closeCalls, closeCallsMemo, closeInSet, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
-  rotateScale, setAt, setStarts, onlyThisSet, withShowId, type Show, type Performer, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
+  rotateScale, setAt, setStarts, onlyThisSet, inRankOrder, swapSpots, withShowId, type Show, type Performer, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
   showLength,
   revisionLabel, withRevisionOf,
 } from './engine/show';
@@ -168,9 +168,9 @@ export function App() {
   // Shape being edited: performers in slot order (order[k] takes slot k), in the set it was started in.
   const [selectedMark, setSelectedMark] = useState<string | null>(null);
   const [selectedProp, setSelectedProp] = useState<string | null>(null); // a prop picked on the field or in the sidebar
-  const [shapeEdit, setShapeEdit] = useState<{ shape: Shape; order: string[]; set: number; base: Show; handleMode?: 'independent' | 'smooth'; closest?: boolean } | null>(null); // base: the show before this shape began
-  // Shape's Closest dot: deal the spots by where performers stand now, not by the shortest move from the set before. Kept for the visit.
-  const [closestDot, setClosestDot] = useState(false);
+  const [shapeEdit, setShapeEdit] = useState<{ shape: Shape; order: string[]; set: number; base: Show; handleMode?: 'independent' | 'smooth'; assignBy?: AssignBy } | null>(null); // base: the show before this shape began
+  // How a shape deals its spots (Shortest moves, Closest dot, Keep order, Even steps). Kept for the visit.
+  const [assignBy, setAssignBy] = useState<AssignBy>('travel');
   // The handle the keyboard is on (Tab steps through the open shape's handles, or the selected follow-the-leader group's
   // turns and a custom path's points), and what it was when it was picked, for Esc.
   const [keyHandle, setKeyHandle] = useState<number | null>(null);
@@ -638,14 +638,18 @@ export function App() {
     if (shapeEdit && (onSet !== shapeEdit.set || shapeEdit.order.some((id) => !show.performers.some((p) => p.id === id)))) setShapeEdit(null);
   }, [onSet, show, shapeEdit]);
 
-  /** Turn Closest dot on or off, dealing the open shape's spots again the new way. */
-  const setClosest = (on: boolean) => {
-    setClosestDot(on);
+  /** Ids dealt the way `by` says: Keep order needs them in rank order first. */
+  const dealt = (shape: Shape, ids: string[], base: Show, i: number, by: AssignBy) => dealShape(shape, by === 'order' ? inRankOrder(base, ids) : ids, base, i, by);
+  /** Pick how spots are dealt, dealing the open shape's spots again the new way. */
+  const setAssign = (by: AssignBy) => {
+    setAssignBy(by);
     if (!shapeEdit) return;
-    const order = dealShape(shapeEdit.shape, shapeEdit.order.filter(Boolean), shapeEdit.base, shapeEdit.set, on);
-    setShapeEdit({ ...shapeEdit, order, closest: on });
+    const order = dealt(shapeEdit.shape, shapeEdit.order.filter(Boolean), shapeEdit.base, shapeEdit.set, by);
+    setShapeEdit({ ...shapeEdit, order, assignBy: by });
     applyShape(shapeEdit.shape, order, shapeEdit.base);
   };
+  /** The two selected performers trade spots in this set (after a shape, a soloist into the center, say). */
+  const swapTwo = () => { const [a, b] = [...selected]; if (a && b && onSet >= 0) setShow((s) => swapSpots(s, onSet, a, b)); };
 
   /** Lay the shape's performers onto its spots in the current set. */
   const applyShape = (shape: Shape, order: string[], base: Show) => {
@@ -663,8 +667,8 @@ export function App() {
     const prev = shapeEdit && shapeEdit.shape.kind === kind ? shapeEdit.shape : null;
     const shape = prev ?? fitShape(kind, here);
     const base = shapeEdit?.set === onSet ? shapeEdit.base : show; // switching shapes keeps the show from before the first one
-    const order = dealShape(shape, ids, base, onSet, closestDot);
-    setShapeEdit({ shape, order, set: onSet, base, handleMode: prev ? shapeEdit?.handleMode : undefined, closest: closestDot });
+    const order = dealt(shape, ids, base, onSet, assignBy);
+    setShapeEdit({ shape, order, set: onSet, base, handleMode: prev ? shapeEdit?.handleMode : undefined, assignBy });
     applyShape(shape, order, base);
   };
 
@@ -673,7 +677,7 @@ export function App() {
     const shape = patch.text !== undefined ? fitText({ ...shapeEdit.shape, ...patch }) : { ...shapeEdit.shape, ...patch };
     let order = shapeEdit.order;
     // New letters (new spots), or Closest dot (every change: each performer keeps the spot nearest where they stood): deal again.
-    if (patch.text !== undefined || shapeEdit.closest) order = dealShape(shape, order.filter(Boolean), shapeEdit.base, shapeEdit.set, !!shapeEdit.closest);
+    if (patch.text !== undefined || shapeEdit.assignBy === 'closest') order = dealt(shape, order.filter(Boolean), shapeEdit.base, shapeEdit.set, shapeEdit.assignBy ?? 'travel');
     setShapeEdit({ ...shapeEdit, shape, order });
     applyShape(shape, order, shapeEdit.base);
   };
@@ -1408,7 +1412,7 @@ export function App() {
         sidebar={{ open: sideOpen, toggle: () => setSideChoice(!sideOpen), left: sideLeft }}
         timeline={{ open: timelineOpen, toggle: () => setTimelineOpen(!timelineOpen), top: timelineTop }}
         shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)}
-        independentHandles={shapeEdit?.handleMode === 'independent'} closestDot={closestDot} setClosestDot={setClosest}
+        independentHandles={shapeEdit?.handleMode === 'independent'} assignBy={assignBy} setAssignBy={setAssign}
         setIndependentHandles={setIndependent} />
       </header>
       <div className={`editor-workspace${sideLeft ? ' inspector-left' : ''}`}>
@@ -1514,14 +1518,14 @@ export function App() {
         show={show} setShow={setShow} t={t} setT={(x) => { setPlaying(false); setT(x); }} onSet={onSet}
         selected={selected} setSelected={setSelected} tool={tool} setTool={setTool}
         section={section} setSection={setSection} snap={snap} setSnap={setSnap} starts={starts}
-        selectedMark={selectedMark} setSelectedMark={setSelectedMark} adding={adding} setAdding={setAdding} thisSetOnly={thisSetOnly} setThisSetOnly={setThisSetOnly} lassoOn={lassoOn} setLassoOn={setLassoOn}
+        selectedMark={selectedMark} setSelectedMark={setSelectedMark} adding={adding} setAdding={setAdding} thisSetOnly={thisSetOnly} setThisSetOnly={setThisSetOnly} onSwap={swapTwo} lassoOn={lassoOn} setLassoOn={setLassoOn}
         look={look} setLook={setLook}
         clip={clip ? Object.keys(clip).length : 0} onCopy={copySpots} onPaste={pasteSpots} selectedProp={selectedProp} setSelectedProp={setSelectedProp} onTrace={() => setTraceTick((n) => n + 1)} traceAsk={traceAsk}
         onUndo={() => step('undo')} onRedo={() => step('redo')} canUndo={!!hist.past.length} canRedo={!!hist.future.length}
         onFit={fit} shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)}
         tab={sideTab} setTab={setSideTab} issueCount={issues.length}
         shapePanel={<ShapePanel shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)} show={show} onSet={onSet}
-          independentHandles={shapeEdit?.handleMode === 'independent'} closestDot={closestDot} setClosestDot={setClosest} setIndependentHandles={setIndependent} />}
+          independentHandles={shapeEdit?.handleMode === 'independent'} assignBy={assignBy} setAssignBy={setAssign} setIndependentHandles={setIndependent} />}
         review={<ReviewPanel key={show.id} show={checked} setShow={setShow} checking={!reviewed} issues={issues} all={allIssues} dismissed={dismissed}
           onGo={goToIssue} move={pathSet} focused={!!focused} onFocus={focusIssue} />}
       />

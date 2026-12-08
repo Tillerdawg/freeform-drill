@@ -36,3 +36,14 @@ describe('this set only', () => {
     expect(carriesInto(moved, 3, [a, b])).toBeNull(); // the last set
   });
 });
+
+describe('rank order and swapping', () => {
+  it('ranks section by section, then by number', async () => {
+    const { inRankOrder, swapSpots } = await import('./show');
+    const { show, a, b } = holding(); // a: a trumpet (first section), b: a flute (second section)
+    expect(inRankOrder(show, [b, a])).toEqual([a, b]);
+    const swapped = swapSpots(show, 1, a, b);
+    expect(swapped.sets[1].pos[a]).toEqual(show.sets[1].pos[b]);
+    expect(swapped.sets[3].pos[b]).toEqual(show.sets[1].pos[a]); // carried forward through the holds, like any move
+  });
+});
