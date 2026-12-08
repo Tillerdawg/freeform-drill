@@ -17,7 +17,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  # Three jobs side by side, each on its own machine: the deploy waits for all three, so it still never ships a broken build,
+  # but the slow browser checks no longer wait on each other (2026-12-08: about 4 minutes down to about 1.5).
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -29,26 +31,54 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm test
       - run: npm run build
-      # Smoke test: click through the real app in a browser (the screenshot script drives every screen in the guide).
-      # It catches what unit tests can't, like a screen that crashes or a button that's gone.
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  # Journeys: the production build in fresh browser profiles (offline use only works there). A draft survives My shows,
+  # a failed save stops a switch, Remove music then Undo keeps the recording, and a phone works with no signal.
+  journeys:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
       # Use the Chrome GitHub's runner already has. Downloading Playwright's own Chrome needs Ubuntu's package servers
       # for fonts, and when those can't be reached the deploy fails for nothing to do with the code (2026-11-11).
       - run: npm i --no-save playwright
       - run: |
           if command -v google-chrome >/dev/null; then echo "CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
           else npx playwright install --with-deps chromium; fi
-      # Journeys: the production build in fresh browser profiles (offline use only works there). A draft survives My shows,
-      # a failed save stops a switch, Remove music then Undo keeps the recording, and a phone works with no signal.
       - run: node scripts/journeys.mjs
-      - run: node scripts/screenshots.mjs
-      - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
+
+  # Smoke test: click through the real app in a browser (the screenshot script drives every screen in the guide).
+  # It catches what unit tests can't, like a screen that crashes or a button that's gone. Four shots at once: the pictures
+  # aren't kept here, and most of each shot is waiting.
+  screens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          path: dist
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm i --no-save playwright
+      - run: |
+          if command -v google-chrome >/dev/null; then echo "CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else npx playwright install --with-deps chromium; fi
+      - run: node scripts/screenshots.mjs
+        env:
+          SHOTS_AT_ONCE: 4
 
   deploy:
     if: github.ref == 'refs/heads/main'
-    needs: build
+    needs: [check, journeys, screens]
     runs-on: ubuntu-latest
     permissions:
       pages: write

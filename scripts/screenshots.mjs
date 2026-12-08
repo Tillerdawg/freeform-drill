@@ -1,8 +1,9 @@
 // Retakes every screenshot in the docs (docs/img/) from the sample show in src/engine/sample.ts (the warnings: its practice show).
-// Run after a UI change the screenshots show:  node scripts/screenshots.mjs [name...]
+// Run after a UI change the screenshots show:  node scripts/screenshots.mjs [name...]   (SHOTS_AT_ONCE=4 runs several side by side, as CI does)
 // Needs Playwright's Chromium once:  npm i --no-save playwright && npx playwright install chromium
 import { createServer } from 'vite';
 import { createRequire } from 'node:module';
+import { AsyncLocalStorage } from 'node:async_hooks';
 
 const { chromium, devices } = createRequire(import.meta.url)('playwright'); // require: also finds a global install
 
@@ -13,11 +14,12 @@ await server.listen();
 const URL_ = 'http://localhost:5199/app/'; // the editor; the front page is at /
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}); // CHROME: use an installed Chrome instead
 // Each shot opens its own contexts; they're closed when the shot is done. Left open, a full run piles up dozens of them
-// and the later shots (the print ones) time out.
-const contexts = [];
+// and the later shots (the print ones) time out. Shots can run side by side (SHOTS_AT_ONCE), so each one's contexts are
+// kept in its own list, found through AsyncLocalStorage.
+const mine = new AsyncLocalStorage();
 const newContext = browser.newContext.bind(browser);
 browser.newContext = async (opts) => {
-  const ctx = await newContext(opts); contexts.push(ctx);
+  const ctx = await newContext(opts); mine.getStore()?.push(ctx);
   // Shots put a show straight into the autosave and reload: forget the show this tab had, so the autosave's opens (in the
   // app, a reload reopens the tab's own show from the library, which a shot's freshly made show isn't in).
   await ctx.addInitScript(() => { try { sessionStorage.removeItem('freeform:tab-show'); } catch { /* storage blocked */ } });
@@ -732,11 +734,16 @@ shot('dot-sheet-page', () => printed('dots', 'dot-sheet-page', { single: true, s
 shot('dot-sheet-pictures', () => printed('dots', 'dot-sheet-pictures', { pics: true, section: 'Color Guard' }));
 shot('drill-chart-paths', () => printed('charts', 'drill-chart-paths', { paths: true, set: 2 })); // set 3: the guard's FTL and the platform's move
 
-for (const [name, f] of Object.entries(shots)) {
-  if (only.length && !only.includes(name)) continue;
-  await f();
-  await Promise.all(contexts.splice(0).map((ctx) => ctx.close()));
-  console.log('✓', name);
-}
+// One at a time by default (steady timings for pictures you'll keep). CI runs them a few at once, as a smoke test of every
+// screen in the guide: SHOTS_AT_ONCE=3 (the runner has 4 cores).
+const todo = Object.entries(shots).filter(([name]) => !only.length || only.includes(name));
+const atOnce = Math.max(1, Number(process.env.SHOTS_AT_ONCE) || 1);
+await Promise.all(Array.from({ length: atOnce }, async () => {
+  for (let next; (next = todo.shift());) {
+    const [name, f] = next, ctxs = [];
+    try { await mine.run(ctxs, f); } finally { await Promise.all(ctxs.map((ctx) => ctx.close())); }
+    console.log('✓', name);
+  }
+}));
 await browser.close();
 await server.close();
