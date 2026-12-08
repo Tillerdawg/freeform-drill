@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import md from '../../docs/HOW-TO.md?raw';
 import students from '../../docs/STUDENTS.md?raw';
 import estudiantes from '../../docs/STUDENTS.es.md?raw';
-import { guidePage, slug, studentPage } from './page';
+import it_ from '../../docs/IT.md?raw';
+import { guidePage, itPage, slug, studentPage } from './page';
 
 describe('the guide page', () => {
   const html = guidePage(md);
@@ -55,5 +56,14 @@ describe('the student quickstart pages', () => {
     const heads = (m: string) => [...m.matchAll(/^## /gm)].length, pics = (m: string) => [...m.matchAll(/\]\((img\/[^)]+)\)/g)].map((x) => x[1]);
     expect(heads(estudiantes)).toBe(heads(students));
     expect(pics(estudiantes)).toEqual(pics(students).map((p) => p.replace('.png', '-es.png')));
+  });
+});
+
+describe('the page for school technology departments', () => {
+  it('names every address FreeFORM connects to, with the logo linking home', () => {
+    const html = itPage(it_);
+    for (const host of ['freeformdrill.org', 'api.freeformdrill.org', 'challenges.cloudflare.com']) expect(html).toContain(`<code>${host}</code>`);
+    expect(html).toContain('<a class="logo" href="../">');
+    expect(html).toContain('<title>FreeFORM Drill for school technology departments');
   });
 });

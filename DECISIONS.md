@@ -1193,3 +1193,10 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** Undo with the panel still open left it showing the hole from before the Undo. Choosing **Spread** there spaced the form as if the deleted performer were still gone, onto that performer's spot, and the change merged into an undo step that had already been undone, so it couldn't be undone at all.
 - **Other options:** keep the panel open and read the form again after each Undo (harder to follow when the hole comes and goes).
 - **Decision:** Undo and Redo close **Adjust spacing**, as they already closed an open shape. And any change made with no undo steps left gets its own step instead of merging, so nothing can slip past Undo that way again.
+
+## 2026-12-08 15:05 EST: A page for school technology departments
+- **Who:** Jason chose to do it; Claude chose the details (*Jason can veto*).
+- **Context:** From the 2026-12-07 review: school web filters often block a new site, and a director needs something to send the technology department.
+- **Other options:** a PDF (harder to keep current); a section in the guide (directors would have to send the whole guide).
+- **Decision:** docs/IT.md, built into freeformdrill.org/it/ the way the privacy page is, English only for now. It lists the three addresses FreeFORM connects to (freeformdrill.org, api.freeformdrill.org, challenges.cloudflare.com) and what each is for, notes that a director's own hosted file adds that address, then browsers and devices, offline use, and where data goes, linking to the privacy page for the rest. The guide's "If the site won't open at school" note links to it, and a test checks the page names all three addresses. It isn't in the offline copy, since it's for people setting up the network, not using the app.
+
