@@ -158,7 +158,7 @@ If you already have your roster in a spreadsheet, use **Import a list…** in Ro
 
 New dots from an import wait in rows on the front sideline, centered on the 50. The whole import is one step, so a single Undo takes it all back.
 
-Names are saved with the show and print on dot sheets. Plain share links leave the roster's names out, since anyone with the link could read them. Notes go along as you wrote them, so a name typed in a note ("Sarah, watch your interval") goes too. Keep names out of notes in a show you send by plain link. Locked hosted links keep them (see [Send the show to your performers](#send-the-show-to-your-performers)).
+Names are saved with the show and print on dot sheets. Plain share links leave the roster's names out, since anyone with the link could read them. Notes go along as you wrote them, so a name typed in a note ("Sarah, watch your interval") goes too. Keep names out of notes in a show you send by plain link. **Share…** checks for you: if a roster name shows up in a note, a performer note, text on the field, a set name, or the title, **Send this version** names them in a warning above the link. Take the names out, or use **Keep phones up to date**, which locks the show. Locked hosted links keep them (see [Send the show to your performers](#send-the-show-to-your-performers)).
 
 ## Select and move performers
 
@@ -279,6 +279,8 @@ Your choice stays for the next shape, until you change it or close FreeFORM.
 **Pinning someone to a spot.** To put a performer on a certain spot of the shape (the soloist in the center, the drum major on the end), drag them onto that spot while the shape is open. They're pinned there, with a square around them, and everyone else is dealt around them the way **Who goes where** says. They stay on that spot as you drag the handles or change **Who goes where**. Tap a pinned performer to unpin them, or click **Unpin all** in the shape's options, which also list who's pinned. Tapping someone who isn't pinned pins them where they are.
 
 The performers on the ends of a line or an arc stand under its handles, so pressing them grabs the handle. To move one of them, turn on **Pin** in the shape's options first: while it's on, a press always goes to the performer, not the handle. Turn it off to drag the handles again. It turns off when you finish the shape.
+
+**Pinning without dragging.** With a keyboard, or if dragging is fiddly on a tablet, use the **Put** row in the shape's options: choose the performer (the list shows the spot each one is on now), type the spot number (1 is where the shape starts), and click **Pin there**. It pins them the same way a drag does.
 
 **Swap spots.** To trade two performers' spots outside a shape, select just those two and click **Swap spots** in the **Select** tab, under the line that says how far apart they are. Like any move, the swap carries forward through holds, or not, with **This set only**.
 
@@ -422,6 +424,7 @@ The warnings on the timeline cover one move at a time. The sidebar's **Review** 
 - **Straight now**: imported Pyware paths that are straight lines now (see below).
 - **No spot**: performers missing a spot in a set (this can happen with an imported show).
 - **Off the edge**: performers whose spot in a set is past a sideline or the back of an end zone (or, indoors, off the floor). A spot on the line counts as on. If they're entering or leaving on purpose, dismiss the warning (below).
+- **Off mid-move**: performers whose two spots are on the field, but whose route swings off it partway through the move and back. Only curved routes can do this: a turning group (especially the long way around), follow the leader, and custom or imported paths. The warning gives the first count they're off.
 - **Not written**: counts in your **Movements** that don't have sets yet.
 - **Same letter**: two sections that share a letter (only in a show from an older file, since FreeFORM won't let you make them), so their labels clash.
 

@@ -6,7 +6,7 @@ import { NumberField } from './NumberField';
 
 const KIND: Record<IssueKind, [string, string]> = {
   steps: ['Very big steps', 'var(--danger)'], close: ['Too close', 'var(--danger)'], straight: ['Straight now', 'var(--warn)'],
-  missing: ['No spot', 'var(--warn)'], off: ['Off the edge', 'var(--warn)'], unwritten: ['Not written', 'var(--text)'], letters: ['Same letter', 'var(--warn)'],
+  missing: ['No spot', 'var(--warn)'], off: ['Off the edge', 'var(--warn)'], offway: ['Off mid-move', 'var(--warn)'], unwritten: ['Not written', 'var(--text)'], letters: ['Same letter', 'var(--warn)'],
 };
 
 /**
@@ -139,7 +139,7 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
 
 /** Nothing to fix: each check Review makes, with a check mark, so you can see what was looked at (Jason). */
 function AllClear({ limit, surface }: { limit: number; surface: string }) {
-  const checks = [`No steps bigger than a ${limit}-to-5`, 'Nobody too close', 'Every imported path still fits', 'Every performer has a spot in every set', `Everyone on the ${surface}`,
+  const checks = [`No steps bigger than a ${limit}-to-5`, 'Nobody too close', 'Every imported path still fits', 'Every performer has a spot in every set', `Everyone on the ${surface}, the whole way`,
     'Every count is written', 'Every section has its own letter'];
   return <>
     <strong style={{ display: 'block', marginBottom: 4 }}>Nothing to fix</strong>

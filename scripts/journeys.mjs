@@ -443,6 +443,24 @@ await journey('Pin during a shape: drag a performer onto a spot, and with Pin on
   await drag(spots.l, spots.m); // T1, under the left handle, onto the middle
   await until((pos) => pos.p1.x === 0, 'with Pin on, T1 (under a handle) did not pin to the middle spot');
   await page.getByText('Pinned: T2, T1').waitFor();
+  // Without dragging: choose T3 and a spot number, then Pin there (keyboard and touch).
+  await page.getByRole('combobox', { name: 'Performer to pin' }).selectOption('p3');
+  const spot = page.getByRole('spinbutton', { name: 'Spot to pin them on' });
+  await spot.fill('1'); await spot.press('Tab');
+  await page.getByRole('button', { name: 'Pin there' }).click();
+  await until((pos) => pos.p3.x === -8, 'Pin there did not put T3 on spot 1');
+  await page.getByText(/^Pinned: .*T3/).waitFor();
+});
+
+await journey('Share: a roster name typed into a note gets a warning before the plain link', async (ctx) => {
+  const performers = [{ id: 'p1', section: 's1', number: 1, name: 'Maria Lopez' }];
+  const sets = [{ id: 'set1', name: '1', counts: 0, pos: { p1: { x: 0, y: 28 } } }, { id: 'set2', name: '2', counts: 8, pos: { p1: { x: -8, y: 28 } }, note: 'Maria leads the arc' }];
+  const page = await editorWith(ctx, { ...withMusic, id: 'journey-names', music: undefined, performers, sets });
+  await page.getByRole('button', { name: 'Share…', exact: true }).click();
+  const share = page.getByRole('dialog', { name: 'Share with performers' });
+  await share.getByRole('button', { name: 'Send this version' }).click();
+  await share.getByRole('alert').getByText(/Names in the notes:/).waitFor();
+  check((await share.getByRole('alert').innerText()).includes('Maria Lopez'), 'the warning does not name Maria Lopez');
 });
 
 await journey("Delete asks in FreeFORM's own dialog: Escape and Cancel keep everyone, the red button deletes, Undo brings them back", async (ctx) => {
