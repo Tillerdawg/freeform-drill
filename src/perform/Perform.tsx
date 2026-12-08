@@ -521,9 +521,9 @@ export function Perform() {
     <span className="dot-coord">{r.side}</span><span className="sr-only">. </span>
     <span className="dot-coord">{r.front}</span><span className="sr-only">. </span>
     {/* The move in plain words, with the step size in parentheses: "smaller step size than normal (10.4-to-5), moving forward". */}
-    {r.steps && <span className="dot-small">{r.steps.tier !== 'ok' && '⚠ '}{tr('Step')}: <span style={{ color: STEP_TEXT[r.steps.tier] }}>{fmtStep(r.steps.per5, lang)}</span>{r.way ? `, ${r.way}` : ''}<span className="sr-only">. </span></span>}
+    {r.steps && <span className="dot-small">{r.steps.tier !== 'ok' && '⚠ '}{r.steps.half ? tr('Half time') : tr('Step')}: <span style={{ color: STEP_TEXT[r.steps.tier] }}>{fmtStep(r.steps.per5, lang)}</span>{r.way ? `, ${r.way}` : ''}<span className="sr-only">. </span></span>}
     {/* The same move marched half time (a step every other count), for students too (Jason, 2026-11-21). */}
-    {r.steps && (() => { const h = halfTime(r.steps.per5, show.stepLimit ?? STEP_LIMIT); return h && <span className="dot-small">{h.tier !== 'ok' && '⚠ '}{tr('Half time')}: <span style={{ color: STEP_TEXT[h.tier] }}>{fmtStep(h.per5, lang)}</span><span className="sr-only">. </span></span>; })()}
+    {r.steps && !r.steps.half && (() => { const h = halfTime(r.steps.per5, show.stepLimit ?? STEP_LIMIT); return h && <span className="dot-small">{h.tier !== 'ok' && '⚠ '}{tr('Half time')}: <span style={{ color: STEP_TEXT[h.tier] }}>{fmtStep(h.per5, lang)}</span><span className="sr-only">. </span></span>; })()}
     {r.held && <span className="dot-small">{tr('Hold (same spot as set {name})', { name: show.sets[r.index - 1].name })}<span className="sr-only">. </span></span>}
     {r.hold && <span className="dot-small">{tr('hold {w}, move {m}', { w: r.hold.wait, m: r.hold.move })}{r.hold.after ? `, ${tr('hold {w}', { w: r.hold.after })}` : ''}<span className="sr-only">. </span></span>}
     {r.cue && <span className="dot-small"><span className="perform-k">{tr('My notes')}<span className="sr-only">: </span></span>{r.cue}<span className="sr-only">. </span></span>}

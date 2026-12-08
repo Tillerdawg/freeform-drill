@@ -35,7 +35,7 @@
 - [x] **Closest dot** in **Shape**: each performer takes the spot nearest where they stand.
 - [x] Set notes on the phone's Field screen, not only on My dots.
 - [x] Ask: which Pyware version Shubreet uses, and a show file to test import (asked 2026-11-21). Pyware 10; she sent two shows (2026-11-22), and they open now (see the Pyware item below).
-- [ ] Maybe: a "half time" mark per move, so the writer says which moves are half time and phones and the warnings use that step.
+- [x] A "half time" mark per move (2026-12-08): **Half time** in the **Move** menu, for the selected performers; the step size, warnings, and phones use the half-time step.
 - [ ] Maybe: set colors on phones and printed chart headers.
 
 ## From Dale Hallerberg's feedback (2026-11-28, through the feedback form)
@@ -104,7 +104,7 @@ Jason asked another AI agent to audit the docs, the code, and the live site. Cla
 - [ ] Pan the field without pinch or hover on an iPad (a hand tool or pan buttons).
 - [x] More to see while shaping (2026-12-08): live in the shape's options, the biggest step into the set (with big or very big in words), anyone passing closer than a step on the way (the pair, how close, the count), and the later sets carry-forward moves. No required Apply; Done, Esc, and Undo as before.
 - [x] Shape assignment options (Jason, 2026-12-08): **Who goes where** in the shape's options: **Shortest moves** (as before), **Closest dot** (was a checkbox), **Keep order** (rank order along the shape, section by section and by number), and **Even steps** (the smallest possible biggest step, then the least travel). **Swap spots** in the Select tab trades two performers, which also covers pinning a soloist to a spot after the shape. ✅ Pinning while the shape is open (Jason, 2026-12-08: more natural for a drill writer than swapping afterward): drag a performer onto a spot to pin them there, a square marks them, and the rest are dealt around them; **Pin** reaches performers under a handle. Follow-up: a keyboard way to pin (today, **Swap spots** after the shape).
-- [ ] In the **Move** menu (not a new editor): turn the long way around, a countermarch, and half time as a real movement, not just a readout.
+- [x] In the **Move** menu (not a new editor, 2026-12-08): **Long way around** for a turning group, **Half time** for the selected performers, and a pointer to **Counter-march** (it was already in **Path**, built on follow the leader).
 - [ ] A published table of what each Pyware and OpenMarch version brings in.
 - [ ] A one-page sheet for school IT: the web addresses FreeFORM uses, offline use, and what data goes where.
 - [ ] Keyboard-only field editing (a focusable field and a performer list) and a step-by-step text version of a curved route. Big jobs for a small group; after the pilots.

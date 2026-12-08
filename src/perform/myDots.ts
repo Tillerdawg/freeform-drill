@@ -10,7 +10,7 @@ export interface DotRow {
   measures: string;
   side: string;
   front: string;
-  steps: { per5: number; tier: StepTier } | null; // step size into this set (none for set 1, or a hold)
+  steps: { per5: number; tier: StepTier; half?: true } | null; // step size into this set (none for set 1, or a hold)
   way: string; // which way the move goes, in words (and whether the route bends); '' when there's no move to describe
   bends: boolean; // the route into this set isn't a straight line (a path, a follow-the-leader, a turn): the card offers Watch
   held: boolean; // no travel into this set: the same spot as the set before (mark time, visuals, and the rest are in the notes)

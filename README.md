@@ -36,7 +36,7 @@ A note on where the ideas came from: FreeFORM is modeled on Pyware and the Ultim
 - Shapes: line, arc, curve, Bézier, circle, polygon, star, spiral, block, and letters (spell a word). Edit Bézier handles independently with touch or Apple Pencil. A picture under the field to trace. **Who goes where** deals the spots by the shortest moves (the selected performers' paths don't cross each other), the closest dot, rank order, or even steps (no one gets a huge step), drag a performer onto a spot to pin them there while you shape, and **Swap spots** trades two performers.
 - Rotate and stretch a group by dragging handles on the field or with typed numbers, around its center or one performer (a gate turn). Flip across the 50 or front to back, or flip either way in place, or copy one side to the other (step-offs, turns, and follow-the-leader come along).
 - Paths: straight, follow the leader (with turns or a smooth curve, and counter-marches), or a custom path for one performer.
-- Delayed step-offs (hold 4, move 12) and turning moves, where a rotating group marches arcs instead of straight lines.
+- Delayed step-offs (hold 4, move 12), half time, and turning moves, where a rotating group marches arcs instead of straight lines (the short way or the long way around).
 - Props (platforms, backdrops, ramps) that sit in a different spot each set and move between sets: rectangles, ovals, or triangles made from any three side lengths, sized in steps or inches.
 - Dim or hide sections while you write the others.
 - Named groups that select their performers in one click, overlap, and can be dimmed or hidden like a section. New shows start with Woodwinds, Brass, Battery, and Color Guard.

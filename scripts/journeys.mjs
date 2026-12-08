@@ -346,6 +346,31 @@ await journey('Sets list: type measures and counts straight down the table, sort
   check(await list.getByRole('textbox', { name: 'Counts into set 3' }).or(list.getByRole('spinbutton', { name: 'Counts into set 3' })).inputValue() === '8', 'Undo did not take back the counts');
 });
 
+await journey('Move menu: a gate turn goes the long way around, and half time changes the step readout', async (ctx) => {
+  const performers = [0, 1, 2].map((k) => ({ id: `g${k}`, section: 's1', number: k + 1 }));
+  const sets = [{ id: 'set1', name: '1', counts: 0, pos: { g0: { x: 0, y: 28 }, g1: { x: 4, y: 28 }, g2: { x: 8, y: 28 } } },
+    { id: 'set2', name: '2', counts: 16, pos: { g0: { x: 0, y: 28 }, g1: { x: 0, y: 32 }, g2: { x: 0, y: 36 } } }];
+  const page = await editorWith(ctx, { ...withMusic, id: 'journey-long-way', music: undefined, performers, sets });
+  await page.getByRole('button', { name: 'Go to set 2', exact: true }).click();
+  await page.keyboard.press('Control+a');
+  await page.getByRole('button', { name: /^Move$/ }).click();
+  await page.getByRole('button', { name: 'Turn as a group' }).click();
+  await page.getByText(/^Turning 90° counterclockwise/).waitFor();
+  await page.getByRole('button', { name: 'Long way around' }).click();
+  await page.getByText(/^Turning 270° clockwise/).waitFor();
+  await page.getByRole('button', { name: 'Short way around' }).waitFor();
+  const half = page.getByRole('checkbox', { name: /^Half time/ });
+  await half.check();
+  check(await half.isChecked(), 'Half time did not stay checked');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Find set or performer…' }).or(page.getByRole('button', { name: 'Find…' })).first().click();
+  await page.getByRole('button', { name: 'Find performer' }).click();
+  await page.getByRole('searchbox').fill('T3');
+  await page.keyboard.press('Enter');
+  await page.getByRole('tab', { name: /^Select/ }).click();
+  await page.getByText(/^Move into set 2, half time: /).waitFor();
+});
+
 await journey('A new writer gets from the opening dots to the next set and Shape', async (ctx) => {
   const show = { ...draft, id: 'journey-first-move', props: [],
     performers: [{ id: 'p1', section: 's1', number: 1 }, { id: 'p2', section: 's1', number: 2 }],

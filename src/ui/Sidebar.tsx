@@ -714,10 +714,10 @@ function StepLine({ show, i, id }: { show: Show; i: number; id: string }) {
   if (st.per5 === Infinity) return <p style={{ margin: '0 0 4px' }}>Move into set {name}: hold (same spot as set {prev})</p>;
   const tm = timingOf(set, id), counts = tm.move < set.counts ? `${tm.move} of ${set.counts} counts` : `${set.counts} counts`;
   const warn = (tier: string) => (tier === 'red' ? ', a very big step' : tier === 'yellow' ? ', a big step' : '');
-  const half = halfTime(st.per5, show.stepLimit ?? STEP_LIMIT);
+  const half = st.half ? null : halfTime(st.per5, show.stepLimit ?? STEP_LIMIT); // marked half time: that's already the step
   return (
     <p style={{ margin: '0 0 4px' }} title="The step size this performer marches into this set (8-to-5 is a normal step; a bigger number is a smaller step). Half time is a step every other count, twice as long.">
-      Move into set {name}: <strong style={{ color: STEP_TEXT[st.tier] }}>{fmtStep(st.per5)}{warn(st.tier)}</strong>, {counts}
+      Move into set {name}{st.half ? ', half time' : ''}: <strong style={{ color: STEP_TEXT[st.tier] }}>{fmtStep(st.per5)}{warn(st.tier)}</strong>, {counts}
       {half && <><br />Half time: <span style={{ color: STEP_TEXT[half.tier] }}>{fmtStep(half.per5)}{warn(half.tier)}</span></>}
     </p>
   );

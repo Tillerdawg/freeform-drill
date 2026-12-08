@@ -64,6 +64,10 @@ export interface DrillSet {
   timing?: Record<string, { wait: number; move: number }>;
   /** Groups whose move into this set turns (a gate turn, a pivot): each member marches an arc around the one turn that best carries the group from its old spots to its new ones. */
   turning?: string[][];
+  /** Performers whose turning group goes the long way around (the other direction, past half a turn). Only means something for a whole turning group. */
+  longWay?: string[];
+  /** Performers who march the move into this set half time: a step every other count, so half as many steps, each twice as long. */
+  halfTime?: string[];
   /** Where each prop is in this set (every prop has a spot in every set, like performers). */
   props?: Record<string, PropSpot>;
   /** A new tempo (bpm) for the move into this set, until a later set changes it (see tempo.ts); ignored on set 1. Missing = no change. */
@@ -421,6 +425,8 @@ export function removePerformers(show: Show, ids: Set<string>): Show {
       labels: s.labels && Object.fromEntries(Object.entries(s.labels).filter(([k]) => !ids.has(k))),
       timing: s.timing && Object.fromEntries(Object.entries(s.timing).filter(([k]) => !ids.has(k))),
       turning: s.turning?.map((g) => g.filter((id) => !ids.has(id))).filter((g) => g.length > 1),
+      longWay: s.longWay?.filter((id) => !ids.has(id)),
+      halfTime: s.halfTime?.filter((id) => !ids.has(id)),
     })),
   };
 }
@@ -778,9 +784,20 @@ export function setTurning(show: Show, i: number, ids: string[], on: boolean): S
     if (on && ids.length > 1) groups.push([...ids]);
     const paths = { ...s.paths };
     for (const id of ids) delete paths[id];
-    return { ...s, turning: groups.length ? groups : undefined, paths: Object.keys(paths).length ? paths : undefined };
+    const longWay = on ? s.longWay : s.longWay?.filter((id) => !ids.includes(id)); // straight again: no direction to remember
+    return { ...s, turning: groups.length ? groups : undefined, paths: Object.keys(paths).length ? paths : undefined, longWay: longWay?.length ? longWay : undefined };
   });
 }
+
+/** Add `ids` to (on) or take them out of a per-performer list on set i, such as longWay or halfTime. */
+const markIn = (show: Show, i: number, key: 'longWay' | 'halfTime', ids: string[], on: boolean): Show => i < 1 ? show : mapSet(show, i, (s) => {
+  const list = [...new Set([...(s[key] ?? []).filter((id) => !ids.includes(id)), ...(on ? ids : [])])];
+  return { ...s, [key]: list.length ? list : undefined };
+});
+/** A turning group marches the long way around (on), or the short way again. */
+export const setLongWay = (show: Show, i: number, ids: string[], on: boolean): Show => markIn(show, i, 'longWay', ids, on);
+/** These performers march the move into set i half time (on), or full time again. */
+export const setHalfTime = (show: Show, i: number, ids: string[], on: boolean): Show => markIn(show, i, 'halfTime', ids, on);
 
 /**
  * The one turn that best carries `from` onto `to` (least squares, as a rigid turn): the point it turns around and the
@@ -806,8 +823,10 @@ export function fitTurn(from: Point[], to: Point[]): { center: Point; angle: num
 
 /** The turn of a turning group in the move into set i (members missing a spot are left out). */
 export function groupTurn(show: Show, i: number, ids: string[]) {
-  const a = show.sets[i - 1].pos, b = show.sets[i].pos, here = ids.filter((id) => b[id]);
-  return fitTurn(here.map((id) => a[id] ?? b[id]), here.map((id) => b[id]));
+  const a = show.sets[i - 1].pos, b = show.sets[i].pos, here = ids.filter((id) => b[id]), long = show.sets[i].longWay;
+  const fit = fitTurn(here.map((id) => a[id] ?? b[id]), here.map((id) => b[id]));
+  // The long way around: the same end spots, swung the other direction (90° clockwise becomes 270° counterclockwise).
+  return fit && long && here.every((id) => long.includes(id)) ? { ...fit, angle: fit.angle - Math.sign(fit.angle) * 2 * Math.PI } : fit;
 }
 
 /**
@@ -1141,10 +1160,10 @@ export function chainOrder(show: Show, i: number, leader: string, ids: string[])
 
 // Step sizes per move, kept until the move's two sets or the step limit change: the timeline asks for every move's
 // biggest step on each render (each step of a drag, each frame of playback), and Review asks again.
-const stepMemo = new WeakMap<DrillSet, { prev: DrillSet; limit?: number; steps: Record<string, { per5: number; tier: StepTier }> }>();
+const stepMemo = new WeakMap<DrillSet, { prev: DrillSet; limit?: number; steps: Record<string, { per5: number; tier: StepTier; half?: true }> }>();
 
 /** Step size per performer for the move into set i (i >= 1): the arc for a turn, the leader's route for follow-the-leader. */
-export function moveSteps(show: Show, i: number): Record<string, { per5: number; tier: StepTier }> {
+export function moveSteps(show: Show, i: number): Record<string, { per5: number; tier: StepTier; half?: true }> {
   const set = show.sets[i], prev = show.sets[i - 1], hit = stepMemo.get(set);
   if (hit && hit.prev === prev && hit.limit === show.stepLimit) return hit.steps;
   const steps = stepsOf(show, i);
@@ -1152,7 +1171,7 @@ export function moveSteps(show: Show, i: number): Record<string, { per5: number;
   return steps;
 }
 
-function stepsOf(show: Show, i: number): Record<string, { per5: number; tier: StepTier }> {
+function stepsOf(show: Show, i: number): Record<string, { per5: number; tier: StepTier; half?: true }> {
   const set = show.sets[i], a = show.sets[i - 1].pos, b = set.pos;
   const dist: Record<string, number> = Object.fromEntries(Object.keys(b).map((id) => [id, distance(a[id] ?? b[id], b[id])]));
   const counts: Record<string, number> = Object.fromEntries(Object.keys(b).map((id) => [id, timingOf(set, id).move])); // a delayed step-off covers it in fewer counts
@@ -1167,7 +1186,12 @@ function stepsOf(show: Show, i: number): Record<string, { per5: number; tier: St
   const n = set.counts;
   for (const [id, path] of Object.entries(set.paths ?? {}))
     if (pathFits(path, a[id] ?? b[id], b[id], n)) { dist[id] = n * Math.max(...path.slice(1).map((p, k) => distance(path[k], p))); counts[id] = n; }
-  return Object.fromEntries(Object.entries(dist).map(([id, d]) => [id, stepSize(d, counts[id], show.stepLimit ?? STEP_LIMIT)]));
+  // Half time: a step every other count, so half as many steps for the same distance.
+  const half = new Set(set.halfTime ?? []);
+  return Object.fromEntries(Object.entries(dist).map(([id, d]) => {
+    const st = stepSize(d, half.has(id) ? counts[id] / 2 : counts[id], show.stepLimit ?? STEP_LIMIT);
+    return [id, half.has(id) ? { ...st, half: true as const } : st];
+  }));
 }
 
 /** Performers whose step in the move into set i is bigger than the show's step limit (red). */
