@@ -1553,7 +1553,7 @@ export function App() {
         onFit={fit} shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)}
         tab={sideTab} setTab={setSideTab} issueCount={issues.length}
         shapePanel={<ShapePanel shape={shapeEdit?.shape ?? null} startShape={startShape} updateShape={updateShape} endShape={() => setShapeEdit(null)} show={show} onSet={onSet}
-          pinMode={pinMode} setPinMode={setPinMode}
+          pinMode={pinMode} setPinMode={setPinMode} shapeIds={shapeEdit?.order.filter(Boolean)}
           pinned={Object.keys(shapeEdit?.pins ?? {}).flatMap((id) => { const p = show.performers.find((x) => x.id === id); return p ? [label(show, p)] : []; })}
           unpinAll={() => { if (!shapeEdit) return; const order = dealt(shapeEdit.shape, shapeEdit.order.filter(Boolean), shapeEdit.base, shapeEdit.set, shapeEdit.assignBy ?? 'travel'); setShapeEdit({ ...shapeEdit, order, pins: undefined }); applyShape(shapeEdit.shape, order, shapeEdit.base); }}
           independentHandles={shapeEdit?.handleMode === 'independent'} assignBy={assignBy} setAssignBy={setAssign} setIndependentHandles={setIndependent} />}

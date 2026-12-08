@@ -352,6 +352,8 @@ await journey('Who goes where: Keep order puts T1 first along a line even when t
   await page.getByRole('button', { name: 'Shape', exact: true }).click();
   await page.getByRole('radio', { name: 'Line', exact: true }).click();
   await page.getByRole('combobox', { name: 'Who goes where' }).selectOption('order');
+  await page.getByText(/^Biggest step into set 2: /).waitFor(); // what the shape does to the move, live in its options
+  await page.getByText(/^(Too close on the way|No one passes closer than a step)/).waitFor();
   await page.getByRole('button', { name: 'Done (Esc)' }).click();
   await until((pos) => pos.p1.x < pos.p2.x, 'Keep order did not put T1 at the start of the line');
   await page.keyboard.press('Control+a');
