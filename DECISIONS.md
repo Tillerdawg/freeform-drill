@@ -1212,3 +1212,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** a full command palette that runs every action (many need a selection and options, so most would only open a menu anyway); search the guide (slower, and it leaves the editor).
 - **Decision:** A third mode in **Find**, **Find a tool**. The tools and their drill words are one list in `src/engine/tools.ts` (28 tools), matched the way Find matches names (every word typed, by its start), the tool's own name first. Each result says where the tool lives. Picking one opens it when that needs nothing selected (Print, Video, Share, Sets list, Review, a new set, the shortcuts, the guide, and the Show or Select tab for props, the tracing picture, and groups), or **Adjust spacing** when 3 or more are selected. For the rest, a note over the field says where the tool is. The top bar's **Find** label stays as it is, so the top bar doesn't grow.
 
+## 2026-12-08 16:00 EST: Lands on count
+- **Who:** Jason chose to do it; Claude chose the details (*Jason can veto*).
+- **Context:** From the 2026-12-07 review: writers often know the count a set hits from the score, not how long the move is.
+- **Other options:** a dialog with the choice each time (slower for the common case); typing in the Sets list only (it already shows the count, but read-only).
+- **Decision:** **Lands on count** under **Counts** in the Set tab, numbered as the Sets list numbers it (the opening set is count 0). It changes the counts of the move into the set. **Later sets move too** (on by default, and not remembered, since that's what changing Counts already does) shifts every later set; off, the later sets stay put and the next move takes the difference. Every move keeps at least 1 count, so the number is held to what fits (`landOn` in show.ts, with tests).
+
