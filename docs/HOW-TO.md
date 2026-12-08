@@ -370,7 +370,13 @@ The **Move** menu (in the toolbar) is about the move into the set you're on.
 
 **Turning moves.** When you rotate a group, its move into the set is a straight line for each performer by default, so a block turning 90° shrinks through its middle on the way. To march it as a real turn, select the group, open **Move**, and click **Turn as a group**. FreeFORM finds the turn that takes the group from its old spots to its new ones, and each performer marches an arc around it, at one step size. A gate turn on the end of a line keeps the end performer standing still. **Straight instead** goes back to straight lines. Rotate the group first (with **Rotate and scale** or the knob on the field); a group that only slides has no turn to march.
 
+**The long way around.** A turning group turns the short way by default, the direction that fits its old and new spots best. Once it's turning, **Long way around** swings it the other direction to the same end spots: a 90° turn counterclockwise becomes 270° clockwise. The arcs are longer, so check the step size. **Short way around** turns it back.
+
 A delayed step-off and a turning move work together: hold 4, then turn in 12, for example.
+
+**Half time.** Select the performers who march the move half time and check **Half time** in the **Move** menu. They take a step every other count, so half as many steps, each twice as long. The dots still glide evenly on the field. The step size in the sidebar says **half time** (for example, "Move into set 3, half time: 4-to-5"), and the warnings and the students' phones use the half-time step. If only some of the selected performers are half time, the box is half filled and says how many. Uncheck it to go back to full time.
+
+**Counter-march** is in **Path**, since it's built on follow the leader (see [Paths](#paths-straight-follow-the-leader-and-custom)). The **Move** menu has a reminder of where it is.
 
 ## Props
 

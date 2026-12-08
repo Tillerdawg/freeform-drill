@@ -168,6 +168,8 @@ function checkShow(s: any): Show { // eslint-disable-line @typescript-eslint/no-
     }))) bad('set timing');
     if (set.turning !== undefined && (!Array.isArray(set.turning) || set.turning.length > 1000 || !set.turning.every((g: unknown) =>
       Array.isArray(g) && g.length >= 2 && g.every((id) => str(id) && own(set.pos, id))))) bad('set turning');
+    for (const key of ['longWay', 'halfTime'] as const)
+      if (set[key] !== undefined && (!Array.isArray(set[key]) || set[key].length > 10000 || !set[key].every((id: unknown) => str(id) && own(set.pos, id)))) bad(`set ${key}`);
     oldFacingToCues(set);
     if (set.props !== undefined && (typeof set.props !== 'object' || !set.props || !Object.entries(set.props).every(([id, q]) => {
       const x = q as PropSpot;

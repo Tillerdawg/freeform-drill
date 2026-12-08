@@ -5,7 +5,7 @@ import {
   nextRevision, revisionLabel, setColor, withRevisionOf,
   addPerformer, placeSectionCounts, addSetAfter, advance, biggestStep, chainOrder, clearFtl, ftlTrail, moveSteps, normalizeFtl, flip, mirrorSides, moveSetTo, remapHash, rotateScale, setFtl, newShowId, parseShowFile, snapSelection, playRange, playPlan, label, locate, newShow, parseShow, placeInSet, positionsAt,
   removePerformers, renumberSets, scoreOrder, DEFAULT_SECTIONS, removeSet, setAt, setCounts, setStarts, totalCounts, xFrom, yFrom, insertSetAt, showLength, movementAt, movementOfSet, setFtlTurns,
-  addSetHere, setCue, newPropSpot, setFtlSmooth, routeTurns, leaderDistance, setTiming, timingOf, fitTurn, setTurning, turnRoute, groupTurn, counterMarch, closeCalls, addProp, placeProp, propsAt, hitProp, removeProp, updateProp, propShape, shapePatch, triangleCorners, triangleSides, triangleFromSides, triangleWidth, fieldOf, moveSegments, withShowId, withField, validField, isBlankShow,
+  addSetHere, setCue, newPropSpot, setFtlSmooth, routeTurns, leaderDistance, setTiming, timingOf, fitTurn, setTurning, setLongWay, setHalfTime, turnRoute, groupTurn, counterMarch, closeCalls, addProp, placeProp, propsAt, hitProp, removeProp, updateProp, propShape, shapePatch, triangleCorners, triangleSides, triangleFromSides, triangleWidth, fieldOf, moveSegments, withShowId, withField, validField, isBlankShow,
 } from './show';
 
 function twoSetShow() {
@@ -761,6 +761,37 @@ describe('delayed step-offs, turning moves, counter-march, close calls', () => {
     const steps = r.slice(1).map((p, k) => Math.hypot(p.x - r[k].x, p.y - r[k].y));
     expect(Math.max(...steps) - Math.min(...steps)).toBeLessThan(1e-6);
     expect(setTurning(show, 1, ids, false).sets[1].turning).toBeUndefined();
+  });
+
+  it('turns the long way around: the same end spots, three quarters of a circle, one step size', () => {
+    let { show, ids } = line(3, (k) => ({ x: k * 4, y: 40 }));
+    show = setTurning(rotateScale(show, 1, ids, 90, 1, 1, show.sets[1].pos[ids[0]]), 1, ids, true);
+    show = setLongWay(show, 1, ids, true);
+    expect(groupTurn(show, 1, ids)!.angle).toBeCloseTo(-1.5 * Math.PI); // 90° counterclockwise becomes 270° clockwise
+    const mid = positionsAt(show, 8)[ids[2]]; // halfway: 135° clockwise from Side 2, behind the pivot
+    expect(Math.hypot(mid.x, mid.y - 40)).toBeCloseTo(8, 1);
+    expect(mid.y).toBeLessThan(40);
+    expect(show.sets[1].pos[ids[2]]).toEqual({ x: 0, y: 48 }); // the end spots don't change
+    expect(moveSteps(show, 1)[ids[2]].per5).toBeCloseTo((8 * 16) / (12 * Math.PI), 1); // three quarter circles of radius 8
+    // Every count the same step: sample the arc a sixteenth of the move at a time.
+    const at = Array.from({ length: 17 }, (_, c) => positionsAt(show, c)[ids[2]]);
+    const steps = at.slice(1).map((p, k) => Math.hypot(p.x - at[k].x, p.y - at[k].y));
+    expect(Math.max(...steps) - Math.min(...steps)).toBeLessThan(0.05);
+    expect(setLongWay(show, 1, ids, false).sets[1].longWay).toBeUndefined();
+    expect(setTurning(show, 1, ids, false).sets[1].longWay).toBeUndefined(); // straight again forgets the direction
+    expect(parseShow(JSON.stringify(show)).sets[1].longWay).toEqual(ids);
+  });
+
+  it('marks a move half time: half as many steps, so the step size readout doubles in length', () => {
+    let { show, ids } = line(2, (k) => ({ x: k * 4, y: 40 }));
+    show = placeInSet(show, 1, { [ids[0]]: { x: 0, y: 48 }, [ids[1]]: { x: 4, y: 48 } }); // 8 steps in 16 counts: 16-to-5
+    show = setHalfTime(show, 1, [ids[0]], true);
+    expect(moveSteps(show, 1)[ids[0]]).toEqual({ per5: 8, tier: 'ok', half: true }); // 8 steps in 8 half-time steps: 8-to-5
+    expect(moveSteps(show, 1)[ids[1]].per5).toBeCloseTo(16);
+    expect(positionsAt(show, 8)[ids[0]]).toEqual({ x: 0, y: 44 }); // the dot still glides evenly: halfway on count 8
+    expect(parseShow(JSON.stringify(show)).sets[1].halfTime).toEqual([ids[0]]);
+    expect(() => parseShow(JSON.stringify({ ...show, sets: [show.sets[0], { ...show.sets[1], halfTime: ['nobody'] }] }))).toThrow();
+    expect(setHalfTime(show, 1, [ids[0]], false).sets[1].halfTime).toBeUndefined();
   });
 
   it('catches a close call in the middle of a turn, between the counts it samples', () => {

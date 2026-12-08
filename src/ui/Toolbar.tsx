@@ -6,7 +6,7 @@ import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type Re
 import { addBezierSegment, addCurvePoint, cleanText, coilGap, placeInner, type AssignBy, type Shape, type ShapeKind } from '../engine/shapes';
 import { distance } from '../engine/coords';
 import {
-  addProp, addSetHere, newPropSpot, MAX_PROPS, removeProp, removeSet, setMarks, setStarts, chainOrder, clearFtl, closeCallsMemo, setFtlSmooth, newId, letterProblem, MAX_LETTER, counterMarch, flip, groupTurn, setFtlTurns, setTiming, setTurning, timingOf, label, mirrorSides, placeInSet, removePerformers, rotateScale, setFtl, setLabelSide, snapSelection,
+  addProp, addSetHere, newPropSpot, MAX_PROPS, removeProp, removeSet, setMarks, setStarts, chainOrder, clearFtl, closeCallsMemo, setFtlSmooth, newId, letterProblem, MAX_LETTER, counterMarch, flip, groupTurn, setFtlTurns, setTiming, setTurning, setLongWay, setHalfTime, timingOf, label, mirrorSides, placeInSet, removePerformers, rotateScale, setFtl, setLabelSide, snapSelection,
   closeInSet, moveSteps, carriesInto, type LabelSide, type Show,
 } from '../engine/show';
 import { fmtStep } from './format';
@@ -530,6 +530,8 @@ function MovePanel({ show, setShow, onSet, ids, setSelected }: ToolbarProps & { 
   const group = set.turning?.find((g) => g.length === ids.length && g.every((id) => ids.includes(id)));
   const fit = ids.length > 1 ? groupTurn(show, onSet, ids) : null;
   const [turnNote, setTurnNote] = useState('');
+  const long = !!group && group.every((id) => set.longWay?.includes(id));
+  const half = ids.filter((id) => set.halfTime?.includes(id)).length;
   const checked = useSettled(show); // the close-call check waits for the end of a drag
   const here = new Set(show.performers.map((x) => x.id));
   const calls = (onSet > 0 && checked.sets[onSet] ? closeCallsMemo(checked, onSet) : []).filter((c) => here.has(c.a) && here.has(c.b));
@@ -551,11 +553,18 @@ function MovePanel({ show, setShow, onSet, ids, setSelected }: ToolbarProps & { 
         {!(same && timings[0].move === n) && <div style={{ ...row, marginTop: 0 }}>
           <button onClick={() => { setShow((s) => setTiming(s, onSet, ids, 0, n)); setWait(0); setMove(n); }}>Move all counts</button>
         </div>}
+        <label style={{ ...row, marginTop: 6 }} title="A step every other count: half as many steps, each twice as long. The step size, warnings, and phones use the half-time step.">
+          <input type="checkbox" checked={half === ids.length} ref={(el) => { if (el) el.indeterminate = half > 0 && half < ids.length; }}
+            onChange={(e) => setShow((s) => setHalfTime(s, onSet, ids, e.target.checked))} />
+          Half time{half > 0 && half < ids.length ? ` (${half} of ${ids.length} now)` : ''}
+        </label>
         {ids.length > 1 && <>
           <strong style={{ fontSize: 12, opacity: 0.8, marginTop: 6 }}>Route</strong>
           {inFtl ? <p style={{ ...help, marginTop: 0 }}>Some of these are on a follow-the-leader or custom path (see Path), which keeps its own route.</p>
             : group ? <div style={{ ...row, marginTop: 0 }}>
               <span>Turning {fit ? `${Math.round(Math.abs(fit.angle) * 180 / Math.PI)}° ${fit.angle > 0 ? 'counterclockwise' : 'clockwise'}` : '(they no longer turn)'}</span>
+              {fit && <button onClick={() => setShow((s) => setLongWay(s, onSet, ids, !long))}
+                title={long ? 'Turn the short way, the direction that fits their old and new spots best' : 'The same end spots, swung the other direction, past half a turn'}>{long ? 'Short way around' : 'Long way around'}</button>}
               <button onClick={() => setShow((s) => setTurning(s, onSet, ids, false))}>Straight instead</button>
             </div>
             : <div style={{ ...row, marginTop: 0 }}>
@@ -564,6 +573,7 @@ function MovePanel({ show, setShow, onSet, ids, setSelected }: ToolbarProps & { 
               {fit && <span style={{ fontSize: 12, opacity: 0.75 }}>{Math.round(Math.abs(fit.angle) * 180 / Math.PI)}° {fit.angle > 0 ? 'counterclockwise' : 'clockwise'}</span>}
             </div>}
           {turnNote && <p role="alert" style={{ ...help, color: 'var(--danger)', opacity: 1 }}>{turnNote}</p>}
+          {!inFtl && <p style={help}>To counter-march a file, open <strong>Path</strong>, click <strong>Follow the leader</strong>, then <strong>Turn left</strong> or <strong>Turn right</strong>.</p>}
         </>}
       </>}
       <strong style={{ fontSize: 12, opacity: 0.8, marginTop: 6 }}>Too close</strong>

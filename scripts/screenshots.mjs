@@ -348,7 +348,8 @@ shot('move', async () => {
   await page.getByRole('spinbutton', { name: 'Counts to move' }).press('Tab');
   await page.getByRole('button', { name: 'Apply', exact: true }).last().click();
   await page.waitForTimeout(200);
-  await save(page, 'move', { x: 120, y: 60, width: 1000, height: 560 });
+  const panel = await page.locator('.tb-menu-panel').boundingBox(); // the field on the left, the whole Move panel on the right
+  await save(page, 'move', { x: 120, y: 60, width: panel.x + panel.width + 12 - 120, height: Math.max(560, panel.y + panel.height + 12 - 60) });
 });
 shot('props', async () => {
   // The platform picked on the field in set 3, with the Props list open in the sidebar.
