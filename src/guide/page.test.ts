@@ -33,7 +33,7 @@ describe('the guide page', () => {
     expect(page).toContain('<table class="cards">');
     expect(page).toContain('<tr><td>one</td><td><span class="label">B: </span>2</td>');
     expect(page).toContain('<span class="label"><strong>E</strong>: </span>5</td></tr>');
-    expect(html.match(/<table class="cards">/g)).toHaveLength(1); // "Send the show to your performers"
+    expect(html.match(/<table class="cards">/g)).toHaveLength(2); // "Send the show to your performers", and what each Pyware and OpenMarch version brings in
   });
   it('makes anchors the way GitHub does', () => {
     expect(slug('Shapes: lines, arcs, and letters')).toBe('shapes-lines-arcs-and-letters');

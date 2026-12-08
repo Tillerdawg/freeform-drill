@@ -753,6 +753,19 @@ When something isn't saved somewhere it could be, the words turn yellow with a d
   If a file looks locked or encrypted, FreeFORM says so plainly instead of calling it damaged. Drill writers can lock a show they sell, and FreeFORM never unlocks or decrypts drill, so for a locked show, ask the drill writer for an unlocked copy. If a show of your own won't open, please tell me with **Send feedback**, and say which version of Pyware saved it.
 - **OpenMarch files (`.dots`)**: **Import…** opens these too. You get the pages as sets, with OpenMarch's names (0, 1, 1A, 2, and so on, kept as they are when you add or delete sets), their counts, measures, and notes; a section for each of OpenMarch's sections, with each marcher's drill number (T12 stays T12) and name; and the field, a football field with the nearest of FreeFORM's hashes, or a floor the same size. A curved path comes in count by count, with even steps. If the show file has its music in it, the recording comes along, timed to OpenMarch's beats, so playback follows the music right away. Midsets, shapes, tags, colors, and the field picture don't come over. If a show doesn't come in right, please tell me with **Send feedback**.
 
+  **What each version brings in.** A quick reference; the paragraphs above have the details.
+
+  | File | Opens? | Drill | Sets | Sections and names | Music | Left behind |
+  |---|---|---|---|---|---|---|
+  | Pyware 8 and older (`.3dj`) | Yes, tested | Every count, so curved, follow-the-leader, and delayed moves come through | Counts, names, notes, label positions | Sections from Pyware's 3D figures; roster names | Not in the file (add it under **Music**) | Props, markup, 3D figures |
+  | Pyware 9 (`.3dj`) | Not tested yet | | | | | |
+  | Pyware 10 (`.3dj`) | Yes, tested | Every count | Counts, names, notes, measures from set titles, colors, tempos | Sections named from your section list or FreeFORM's letters (check them) | Not in the `.3dj` (open the `.3dz` instead) | Props, markup, 3D figures |
+  | Pyware 10 package (`.3dz`) | Yes, tested | Every count | Same as the `.3dj` | Same as the `.3dj` | The recording, timed the way it was synced in Pyware | Props, markup, 3D figures |
+  | Pyware 11 (`.3dj`) | No | The dot positions are encrypted, and FreeFORM doesn't decrypt drill | | | | |
+  | OpenMarch (`.dots`) | Yes, tested with the format as of late 2026 | Spots on each page, and curved paths count by count | Counts, names (0, 1, 1A), measures, notes | OpenMarch's sections, drill numbers, and names; the field or floor | The recording, when the file carries it | Midsets, shapes, tags, colors, the field picture |
+
+  If you have a Pyware 9 show (or one that doesn't open), please send it with **Send feedback** so it can be tested.
+
   **After a Pyware or OpenMarch import**, a summary says what came in: performers and sections, sets and counts, measure numbers (or that there aren't any), curved and follow-the-leader routes, and the recording. Under **Check before you teach it**, it lists anything FreeFORM had to work out or leave behind (a follow-the-leader rebuilt from straight lines, a marcher with no spot in the first set, midsets that didn't come over) and what **Review** finds, like moves with very big steps. **Go to the first problem** jumps there, and **Open Review** opens the whole list.
 
   ![The summary after opening an OpenMarch show](img/import-summary.png)
