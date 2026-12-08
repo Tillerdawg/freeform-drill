@@ -284,6 +284,15 @@ The performers on the ends of a line or an arc stand under its handles, so press
 
 **Swap spots.** To trade two performers' spots outside a shape, select just those two and click **Swap spots** in the **Select** tab, under the line that says how far apart they are. Like any move, the swap carries forward through holds, or not, with **This set only**.
 
+**Adjust spacing.** When a student quits midseason, **Delete** their dot and the band marches the hole: everyone else keeps their spots. If there's time before your next performance and you want to close the hole, do it form by form. Go to the set, select everyone left in that line, curve, or circle (not the whole band), and click **Adjust spacing** in the **Select** tab. FreeFORM finds the hole and offers two ways to close it:
+
+- **Slide** (one button for each end, named by the performer on that end, like **Slide T1's end**): everyone from the hole to that end moves up one spot. The spacing doesn't change, and the form gets one spot shorter at that end. Good for a hole near an end.
+- **Spread**: the two end performers stay put, and everyone between them is spaced evenly along the same line or curve. Good for a hole in the middle. A circle or other closed form only spreads: everyone evens out around it.
+
+FreeFORM starts with the one it suggests, and you can switch back and forth. Each choice starts over from where everyone stood before, and it all comes back with one **Undo**. The options show the biggest step into the set and out of it, anyone passing too close, and the later sets the change carries into (where they hold, unless **This set only** is on). **Who moves** lists each performer who moves and how far ("T3: 1.5 steps toward Side 1, sets 8–11"), to read out at rehearsal; **Copy** puts the list on the clipboard for a message or a set note. Click **Done** (or press Esc) when it looks right. Holes in a block, with performers on every side, are best fixed by hand: drag the dots, or use **Swap spots**.
+
+![Adjust spacing closing the hole T5 left in an arc of trumpets, with Spread chosen and the who-moves list in the Select tab](img/adjust-spacing.png)
+
 Curves can take extra points (**+ Curve point**) and Béziers extra segments (**+ Segment**). Blocks also take a number of **Columns**.
 
 **Bézier handles.** In the shape's options (the **Select** tab), turn on **Independent handles** to drag one handle at a time with a finger, Apple Pencil, or mouse. Turn it off and drag a round handle at a joint to make that joint smooth again. The switch itself leaves the curve in place. You can also hold Option (Alt on Windows) while dragging to move a single handle.
