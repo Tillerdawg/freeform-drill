@@ -2,7 +2,7 @@ import { chrome, FIELD as F, LIGHT, PALETTE } from '../ui/palette';
 import { placeLabels, turned } from './labels';
 import { drawDotLetters } from './dotLetters';
 import { propShape, triangleCorners, type LabelSide } from '../engine/show';
-import { COURTS, FEET, FIELD_WIDTH, GOAL_LINE_X, HASHES, STEP_IN, type FieldSpec, type Floor, type Point } from '../engine/coords';
+import { COURTS, END_LINE_X, FEET, FIELD_WIDTH, GOAL_LINE_X, HASHES, STEP_IN, type FieldSpec, type Floor, type Point } from '../engine/coords';
 import { TEXT_STEPS, type Mark } from '../engine/marks';
 
 /** Screen transform: px per step, plus screen position of world origin (50 yd line, front sideline). */
@@ -11,7 +11,7 @@ export interface View { scale: number; ox: number; oy: number }
 const YARD = 1.6; // steps per yard
 const LINE = 4 / STEP_IN; // painted line width: 4 in
 const HASH_LEN = 24 / STEP_IN; // hash mark length: 24 in
-const END_X = GOAL_LINE_X + 10 * YARD; // back of end zone
+const END_X = END_LINE_X; // back of end zone
 
 // Front sideline at the bottom of the screen (director's view), Side 1 on the left.
 export const toScreen = (v: View, p: Point) => ({ x: v.ox + p.x * v.scale, y: v.oy - p.y * v.scale });

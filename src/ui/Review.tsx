@@ -1,12 +1,12 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { STEP_LIMIT } from '../engine/coords';
 import { dismissIssues, issueKey, restoreIssues, type Issue, type IssueKind } from '../engine/review';
-import { MAX_STEP_LIMIT, MIN_STEP_LIMIT, type Show } from '../engine/show';
+import { MAX_STEP_LIMIT, MIN_STEP_LIMIT, fieldOf, type Show } from '../engine/show';
 import { NumberField } from './NumberField';
 
 const KIND: Record<IssueKind, [string, string]> = {
   steps: ['Very big steps', 'var(--danger)'], close: ['Too close', 'var(--danger)'], straight: ['Straight now', 'var(--warn)'],
-  missing: ['No spot', 'var(--warn)'], unwritten: ['Not written', 'var(--text)'], letters: ['Same letter', 'var(--warn)'],
+  missing: ['No spot', 'var(--warn)'], off: ['Off the edge', 'var(--warn)'], unwritten: ['Not written', 'var(--text)'], letters: ['Same letter', 'var(--warn)'],
 };
 
 /**
@@ -46,7 +46,7 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
   };
   const moveName = (i: number) => `Move ${show.sets[i - 1].name} → ${show.sets[i].name}`;
   const where = (x: Issue) => x.kind === 'letters' ? 'Sections' : x.kind === 'unwritten' ? `After set ${show.sets[x.set].name}`
-    : x.set && x.kind !== 'missing' ? moveName(x.set) : `Set ${show.sets[x.set].name}`;
+    : x.set && x.kind !== 'missing' && x.kind !== 'off' ? moveName(x.set) : `Set ${show.sets[x.set].name}`;
   const here = at ? keys.indexOf(at) : -1;
   useEffect(() => { if (here < 0 && focused) onFocus(null); }, [here, focused, onFocus]);
   const go = (k: number) => { setAt(keys[k]); onGo(list[k]); };
@@ -65,7 +65,7 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
   return (
     <section aria-label="Review" style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, fontSize: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderBottom: '1px solid var(--line)' }}>
-        <strong style={{ flex: 1 }}>{issues.length ? `${issues.length} to check` : 'All clear'}</strong>
+        <strong style={{ flex: 1 }}>{issues.length ? `${issues.length} to check` : 'No warnings'}</strong>
       </div>
       {here >= 0 ? (
         <div style={{ padding: '6px 10px', display: 'grid', gap: 6 }}>
@@ -131,15 +131,15 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
             </Fragment>
           ))}
         </ul>
-      ) : <p style={{ margin: 0, padding: 10 }}>{checking ? 'Checking the show…' : filteredMove > 0 ? 'No warnings in this move.' : dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : <AllClear limit={show.stepLimit ?? STEP_LIMIT} />}</p>}
+      ) : <p style={{ margin: 0, padding: 10 }}>{checking ? 'Checking the show…' : filteredMove > 0 ? 'No warnings in this move.' : dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : <AllClear limit={show.stepLimit ?? STEP_LIMIT} surface={typeof fieldOf(show) === 'string' ? 'field' : 'floor'} />}</p>}
       </>}
     </section>
   );
 }
 
 /** Nothing to fix: each check Review makes, with a check mark, so you can see what was looked at (Jason). */
-function AllClear({ limit }: { limit: number }) {
-  const checks = [`No steps bigger than a ${limit}-to-5`, 'Nobody too close', 'Every imported path still fits', 'Every performer has a spot in every set',
+function AllClear({ limit, surface }: { limit: number; surface: string }) {
+  const checks = [`No steps bigger than a ${limit}-to-5`, 'Nobody too close', 'Every imported path still fits', 'Every performer has a spot in every set', `Everyone on the ${surface}`,
     'Every count is written', 'Every section has its own letter'];
   return <>
     <strong style={{ display: 'block', marginBottom: 4 }}>Nothing to fix</strong>

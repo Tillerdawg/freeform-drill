@@ -167,3 +167,27 @@ describe('sections sharing a letter (older files)', () => {
     expect(reviewShow(newShow()).some((i) => i.kind === 'letters')).toBe(false);
   });
 });
+
+describe('off the field', () => {
+  it('flags spots past the sidelines or end lines (on the line is in), once per set, and stays dismissed', () => {
+    const { show, a, b } = show2();
+    const at = (pa: { x: number; y: number }, pb: { x: number; y: number }) => placeInSet(show, 1, { [a]: pa, [b]: pb });
+    const off = (s: Show) => reviewShow(s).filter((x) => x.kind === 'off');
+    expect(off(at({ x: 96, y: 0 }, { x: -96, y: 84 }))).toEqual([]); // the back of the end zone and the back sideline
+    const out = off(at({ x: 97, y: 28 }, { x: 0, y: -2 }));
+    expect(out).toHaveLength(1);
+    expect(out[0].set).toBe(1);
+    expect(out[0].ids.sort()).toEqual([a, b].sort());
+    expect(out[0].text).toMatch(/^2 performers off the field/);
+    const entrance = at({ x: 97, y: 28 }, { x: 0, y: -2 });
+    const dismissed = dismissIssues(entrance, reviewShow(entrance), out.map((x) => issueKey(entrance, x)));
+    expect(splitDismissed(dismissed, reviewShow(dismissed)).open.filter((x) => x.kind === 'off')).toEqual([]);
+  });
+  it('uses the floor\'s own edges indoors', () => {
+    const { show, a } = show2();
+    const floor = { ...show, surface: { kind: 'floor' as const, w: 40, d: 30 } };
+    expect(reviewShow(placeInSet(floor, 1, { [a]: { x: 20, y: 30 } })).some((x) => x.kind === 'off')).toBe(false);
+    const out = reviewShow(placeInSet(floor, 1, { [a]: { x: 21, y: 10 } })).find((x) => x.kind === 'off');
+    expect(out?.text).toMatch(/off the floor/);
+  });
+});

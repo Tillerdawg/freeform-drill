@@ -1,8 +1,8 @@
 // Review: every problem in the whole show, in show order, each pointing at a count and the performers to select.
-import { brokenPaths, closeCalls, closeCallsMemo, duplicateLetters, label, moveSteps, overLimit, setStarts, showLength, totalCounts, type Show } from './show';
-import { STEP_LIMIT, YELLOW_PER5 } from './coords';
+import { brokenPaths, closeCalls, closeCallsMemo, duplicateLetters, fieldOf, label, moveSteps, overLimit, setStarts, showLength, totalCounts, type Show } from './show';
+import { STEP_LIMIT, YELLOW_PER5, surfaceBounds } from './coords';
 
-export type IssueKind = 'steps' | 'close' | 'straight' | 'missing' | 'unwritten' | 'letters';
+export type IssueKind = 'steps' | 'close' | 'straight' | 'missing' | 'off' | 'unwritten' | 'letters';
 /**
  * `set`: the set it's in (for a move, the set the move goes into). `t`: the count to go to. `ids`: the performers to select.
  * `m`: how bad it is, where smaller is worse (the biggest step as N-to-5, the closest distance in steps), so a dismissed
@@ -27,9 +27,14 @@ export function reviewShow(show: Show): Issue[] {
     out.push({ kind: 'letters', set: 0, t: 0, ids: show.performers.filter((p) => ids.has(p.section)).map((p) => p.id),
       text: `${list} share the letter ${k}, so their labels clash. Give one its own letter under Sections.` });
   }
+  const edge = surfaceBounds(fieldOf(show)), surface = typeof fieldOf(show) === 'string' ? 'field' : 'floor';
+  const outside = (q: { x: number; y: number }) => Math.abs(q.x) > edge.x + 0.01 || q.y < -0.01 || q.y > edge.d + 0.01; // on the line is in
   show.sets.forEach((set, i) => {
     const missing = show.performers.filter((p) => !set.pos[p.id]).map((p) => p.id);
     if (missing.length) out.push({ kind: 'missing', set: i, t: starts[i], ids: missing, text: `${people(missing.length)} with no spot: ${names(missing)}` });
+    // Off the field (past the sidelines or end lines) or floor: often a mistake; an entrance or exit is dismissed once.
+    const off = show.performers.filter((p) => set.pos[p.id] && outside(set.pos[p.id])).map((p) => p.id);
+    if (off.length) out.push({ kind: 'off', set: i, t: starts[i], ids: off, text: `${people(off.length)} off the ${surface}: ${names(off)}. An entrance or exit? Dismiss it.` });
     for (const c of i ? closeCallsMemo(show, i) : closeCalls(show, 0))
       out.push({ kind: 'close', set: i, t: (i ? starts[i - 1] : 0) + c.count, ids: [c.a, c.b], m: Math.round(c.d * 10) / 10, text: `${names([c.a, c.b]).replace(', ', ' and ')} ${Math.round(c.d * 10) / 10} ${Math.round(c.d * 10) === 10 ? 'step' : 'steps'} apart${i ? ` on count ${c.count}` : ''}` });
     if (!i) return;

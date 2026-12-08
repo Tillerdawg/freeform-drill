@@ -1123,3 +1123,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** Named groups started empty, so every writer would make the same few by hand.
 - **Other options:** no groups until the writer makes one; only in the sample show.
 - **Decision:** Every new show starts with **Woodwinds** (F, K, A, X), **Brass** (P, H, N, E, T), **Battery** (S, Q, B, C), and **Color Guard** (G), matched to the show's sections by letter, so a writer's own section list keeps whatever fits and drops a group with none of its letters. They're the starting groups until the writer saves or deletes one, after which this browser keeps the writer's own list (the same as starting sections). Shows already saved don't get them added. The sample show has the four, plus Winds to show overlap.
+
+## 2026-12-07 17:20 EST: Review flags performers off the field
+- **Who:** Jason asked for it (item 7 of the Hermes review); Claude chose the details (*Jason can veto*).
+- **Context:** Review didn't notice a performer standing past a sideline or end line, which is usually a slip of the mouse or an import problem. Entrances and exits are real, though.
+- **Other options:** a setting for a playable area inside the field; a per-performer "entering" flag; checking every count of every move, not just the sets.
+- **Decision:** A new warning, **Off the edge**, for each set where someone's spot is past a sideline, past the back of an end zone (the end zones are fine), or off an indoor floor. On the line counts as on. On purpose? Dismiss it, as with any warning: it comes back if someone else joins it. Only set spots are checked (a path that swings out and back isn't). Review's heading says "No warnings" rather than "All clear," since it only knows its own checks, and **Nothing to fix** lists this one. The end of the end zone moved from the field drawing into `coords.ts` (`END_LINE_X`), so the drawing and the check share it.

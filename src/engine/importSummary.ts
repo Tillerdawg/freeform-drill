@@ -19,6 +19,7 @@ const KIND_WORDS: Record<IssueKind, [string, string]> = {
   close: ['place where performers come too close', 'places where performers come too close'],
   straight: ['set where imported paths went straight', 'sets where imported paths went straight'],
   missing: ['set with performers missing a spot', 'sets with performers missing a spot'],
+  off: ['set with performers off the field or floor', 'sets with performers off the field or floor'],
   unwritten: ['stretch of counts with no sets yet', 'stretches of counts with no sets yet'],
   letters: ['letter two sections share', 'letters two sections share'],
 };
