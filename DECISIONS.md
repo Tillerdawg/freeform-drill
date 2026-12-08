@@ -1206,3 +1206,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** arrow buttons around the field (more clutter, and slow for big moves); a long press that pans (easy to trigger by accident while selecting).
 - **Decision:** A **Pan** toggle in the zoom corner, after **Fit**, shown pressed while it's on. While it's on, any plain drag (one finger, the Apple Pencil, or the mouse) moves the field the same way a right-drag does; nothing on the field can be selected or moved until it's turned off. It isn't remembered, so a fresh visit always starts in selecting.
 
+## 2026-12-08 15:40 EST: Find a tool
+- **Who:** Jason chose to do it; Claude chose the details (*Jason can veto*).
+- **Context:** From the 2026-12-07 review: a writer coming from Pyware knows what they want ("gate turn", "page") but not where FreeFORM keeps it.
+- **Other options:** a full command palette that runs every action (many need a selection and options, so most would only open a menu anyway); search the guide (slower, and it leaves the editor).
+- **Decision:** A third mode in **Find**, **Find a tool**. The tools and their drill words are one list in `src/engine/tools.ts` (28 tools), matched the way Find matches names (every word typed, by its start), the tool's own name first. Each result says where the tool lives. Picking one opens it when that needs nothing selected (Print, Video, Share, Sets list, Review, a new set, the shortcuts, the guide, and the Show or Select tab for props, the tracing picture, and groups), or **Adjust spacing** when 3 or more are selected. For the rest, a note over the field says where the tool is. The top bar's **Find** label stays as it is, so the top bar doesn't grow.
+

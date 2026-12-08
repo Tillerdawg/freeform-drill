@@ -7,11 +7,12 @@ import { SetsList } from './ui/SetsList';
 import { FindDrill, type FindMode } from './ui/FindDrill';
 import { emptyHistory, record, redo, undo } from './engine/history';
 import { addInk, hitMark, moveMark, type Mark } from './engine/marks';
+import { TOOLS } from './engine/tools';
 import { readForm, spacingStep, suggestMode, type SpacingMode, type SpacingSession } from './engine/spacing';
 import { dealShape, fitShape, type AssignBy, fitText, handleName, isControl, moveHandle, samplePath, slots, type Shape, type ShapeKind } from './engine/shapes';
 import { colorOf,
   addPerformer, closeCalls, closeCallsMemo, closeInSet, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
-  rotateScale, setAt, setStarts, onlyThisSet, inRankOrder, swapSpots, withShowId, type Show, type Performer, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
+  rotateScale, setAt, setStarts, onlyThisSet, inRankOrder, swapSpots, addSetHere, withShowId, type Show, type Performer, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
   showLength,
   revisionLabel, withRevisionOf,
 } from './engine/show';
@@ -1267,6 +1268,18 @@ export function App() {
 
   const [imported, setImported] = useState<{ from: 'Pyware' | 'OpenMarch'; summary: ImportSummary } | null>(null); // the summary after an import
   const [showKeys, setShowKeys] = useState(false); // the keyboard cheat sheet (?)
+  /** Find a tool: open the ones Find can open; for the rest (most need a selection first), say where it is. */
+  const runTool = (id: string) => {
+    const tool = TOOLS.find((x) => x.id === id);
+    const open: Record<string, () => void> = {
+      'add-set': () => { const r = addSetHere(show, t, null); setShow(() => r.show); setT(r.t); },
+      'sets-list': () => setSetsList(true), review: () => setReviewing(true), print: () => setPrinting(true), video: () => setVideo(true),
+      share: () => setSharing(true), shortcuts: () => setShowKeys(true), guide: () => window.open(GUIDE, '_blank', 'noopener'),
+      'adjust-spacing': () => (onSet >= 0 && selected.size >= 3 ? startSpacing() : say()), props: () => openTab('show'), trace: () => openTab('show'), groups: () => openTab('select'),
+    };
+    function say() { if (tool) setNotice({ t, text: `${tool.name}: ${tool.where}.` }); }
+    (open[id] ?? say)();
+  };
   const [newing, setNewing] = useState(false); // the New show dialog: title and field first
   const fresh = async (title: string, field: FieldSpec, sections: SectionList) => {
     setNewing(false);
@@ -1422,7 +1435,7 @@ export function App() {
             </div>
           )}</Menu>
         </span>
-        <button style={{ flex: 'none' }} onClick={() => setFinding('set')} title="Go to a set or measure, or find a performer">Find<span className="find-long"> set or performer</span>…</button>
+        <button style={{ flex: 'none' }} onClick={() => setFinding('set')} title="Go to a set or measure, find a performer, or find a tool by what you want to do">Find<span className="find-long"> set or performer</span>…</button>
         <span style={{ flex: 'none' }}>
           <Menu label={<><IconHelp />Help</>} name="Help" title="The how-to guide, step-by-step checklists, getting a show back, and the sample and practice shows">{(close) => (
             <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 280 }}>
@@ -1595,7 +1608,7 @@ export function App() {
       </div>
       </div>
       {finding && <FindDrill show={show} mode={finding} setMode={setFinding} look={look} hasSpot={(id) => !!positions[id]}
-        onSet={(i) => { focusIssue(null); setPlaying(false); setT(starts[i]); setTimelineOpen(true); }} onPerformer={findPerformer} onGroup={findGroup} onClose={() => setFinding(null)} />}
+        onSet={(i) => { focusIssue(null); setPlaying(false); setT(starts[i]); setTimelineOpen(true); }} onPerformer={findPerformer} onGroup={findGroup} onTool={runTool} onClose={() => setFinding(null)} />}
       {setsList && <SetsList show={show} setShow={setShow} issues={issues} onClose={() => setSetsList(false)}
         onGo={(i) => { focusIssue(null); setPlaying(false); setT(starts[i]); }} />}
       {sharing && <ShareDialog show={show} onClose={() => setSharing(false)} published={(p) => { setShow((s) => ({ ...s, revision: p.revision, revisionSig: p.revisionSig })); keepPublished(p); }} />}{/* the copy phones get, for Print's "only what changed" */}
