@@ -609,7 +609,6 @@ await journey('Pan: with Pan on, a one-finger or mouse drag moves the field inst
   check(await pan.getAttribute('aria-pressed') === 'false', 'Pan did not turn off');
 });
 
-<<<<<<< HEAD
 await journey('Find a tool: drill words find the tool and where it is, and Enter opens it', async (ctx) => {
   const at = { p1: { x: 0, y: 30 } };
   const show = { ...draft, id: 'journey-tools', props: [], performers: [{ id: 'p1', section: 's1', number: 1 }], sets: [{ ...draft.sets[0], props: {}, pos: at }, { ...draft.sets[1], props: {}, pos: at }] };
@@ -677,7 +676,8 @@ await journey('Printed measures: through a repeat, the Set tab says which printe
   const page = await editorWith(ctx, show);
   await page.getByRole('button', { name: 'Go to set 2', exact: true }).click();
   await page.getByText('In the printed music: m. 1–4, second time').waitFor();
-=======
+});
+
 await journey('Support FreeFORM sits beside the sun/moon button, opens Ko-fi in a new tab, and keeps its name when it shrinks to the mug', async (ctx) => {
   const page = await editorWith(ctx, { ...draft, id: 'journey-support' });
   await page.evaluate(() => { window.open = (url, target) => { window.__opened = [url, target]; return null; }; }); // no real trip to Ko-fi
@@ -691,7 +691,6 @@ await journey('Support FreeFORM sits beside the sun/moon button, opens Ko-fi in 
   await page.setViewportSize({ width: 860, height: 700 }); await page.waitForTimeout(300);
   check(await support.isVisible(), 'Support left the top bar in a narrow window');
   check((await support.innerText()).trim() === '', 'Support still shows words in a narrow window, not just the mug');
->>>>>>> af03618 (Support FreeFORM in plain sight: a green coffee-mug button)
 });
 
 await browser.close();
