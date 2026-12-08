@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { colorOf, fieldOf, mark, type Show } from '../engine/show';
 import { drawField, drawMarks, drawPerformers, drawProps, fitView } from '../field/drawField';
+import { compareShows, movedSince } from '../engine/compare';
 
-export function VersionPreview({ show, when, busy, onBack, onRestore }: {
+export function VersionPreview({ show, now, name: checkpoint, when, busy, onBack, onRestore }: {
   show: Show;
+  now: Show; // the show as it is now, to compare with
+  name?: string; // a named checkpoint's name
   when: string;
   busy: boolean;
   onBack: () => void;
@@ -13,6 +16,8 @@ export function VersionPreview({ show, when, busy, onBack, onRestore }: {
   const canvas = useRef<HTMLCanvasElement>(null);
   const set = show.sets[index];
   const name = `Set ${set.name}`;
+  const moved = movedSince(show, now, set.id); // gold rings: who stands somewhere else now
+  const differences = compareShows(show, now);
   useEffect(() => {
     const c = canvas.current;
     const ctx = c?.getContext('2d');
@@ -32,18 +37,20 @@ export function VersionPreview({ show, when, busy, onBack, onRestore }: {
       drawField(ctx, view, field);
       drawProps(ctx, view, show.props ?? [], set.props ?? {}, null, 'screen', 12 * dpr);
       drawMarks(ctx, view, set.marks ?? []);
-      drawPerformers(ctx, view, dots, new Set(), [], undefined, dpr);
+      drawPerformers(ctx, view, dots, moved, [], undefined, dpr);
     };
     draw();
     const observer = new ResizeObserver(draw);
     observer.observe(c);
     return () => observer.disconnect();
-  }, [show, set]);
+  }, [show, set, now]); // eslint-disable-line react-hooks/exhaustive-deps -- moved follows from these
 
   return (
     <>
       <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>Preview earlier version</h2>
-      <p style={{ margin: '0 0 12px', fontSize: 13, overflowWrap: 'anywhere' }}><strong>{show.title || 'Untitled show'}</strong> · Saved {when}</p>
+      <p style={{ margin: '0 0 12px', fontSize: 13, overflowWrap: 'anywhere' }}><strong>{checkpoint ?? (show.title || 'Untitled show')}</strong> · {checkpoint ? 'Checkpoint saved' : 'Saved'} {when}</p>
+      <div role="status" style={{ fontSize: 13, margin: '0 0 10px' }}><strong>Compared with now:</strong>
+        <ul style={{ margin: '2px 0 0', paddingLeft: 18 }}>{differences.map((d) => <li key={d}>{d}</li>)}</ul></div>
       <canvas ref={canvas} role="img" aria-label={`Field preview of ${name}`}
         style={{ width: '100%', height: 'clamp(150px, 44dvh, 390px)', display: 'block', border: '1px solid var(--line)', boxSizing: 'border-box' }} />
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 10 }}>
@@ -54,7 +61,7 @@ export function VersionPreview({ show, when, busy, onBack, onRestore }: {
           </select>
         </label>
         <button disabled={busy || index === show.sets.length - 1} onClick={() => setIndex(index + 1)}>Next set</button>
-        <span role="status" style={{ fontSize: 13 }}>{index + 1} of {show.sets.length}{index > 0 && ` · ${set.counts} counts`}{set.measures && ` · m. ${set.measures}`}</span>
+        <span role="status" style={{ fontSize: 13 }}>{index + 1} of {show.sets.length}{index > 0 && ` · ${set.counts} counts`}{set.measures && ` · m. ${set.measures}`}{moved.size ? ` · gold rings: ${moved.size} ${moved.size === 1 ? 'performer stands' : 'performers stand'} somewhere else now` : ''}</span>
       </div>
       {set.note && <p style={{ fontSize: 13, margin: '8px 0 0', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{set.note}</p>}
       <div style={{ display: 'flex', gap: 8, marginTop: 16, justifyContent: 'space-between', flexWrap: 'wrap' }}>

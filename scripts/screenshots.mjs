@@ -256,6 +256,32 @@ shot('recover', async () => {
   await page.getByRole('button', { name: 'Get a show back' }).click(); await page.waitForTimeout(300);
   await save(page, 'recover', await around(page.locator('[role=dialog] > div').first()));
 });
+shot('checkpoint', async () => {
+  // A checkpoint saved before a change, previewed: Compared with now, with gold rings on who stands somewhere else.
+  const page = await editor();
+  const versions = async () => {
+    await page.getByRole('button', { name: /^Show: / }).click();
+    await page.getByRole('button', { name: 'My shows…' }).click();
+    await page.getByRole('button', { name: /^Versions of / }).click();
+  };
+  await versions();
+  await page.getByRole('button', { name: 'Save a checkpoint…' }).click();
+  await page.getByRole('textbox', { name: 'Checkpoint name' }).fill('Before the rewrite');
+  await page.getByRole('button', { name: 'Save checkpoint' }).click();
+  await page.getByText('Before the rewrite').waitFor();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await goSet(page, 2);
+  await box(page, { x: -26, y: 47 }, { x: 0, y: 24 }); // the left half of the arc
+  await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp');
+  const counts = page.getByRole('spinbutton', { name: 'Counts' });
+  await counts.fill('12'); await counts.press('Enter');
+  await page.waitForTimeout(1200); // the autosave reaches the library
+  await versions();
+  await page.getByRole('button', { name: 'Preview checkpoint Before the rewrite' }).click();
+  await page.getByRole('combobox', { name: 'Preview set' }).selectOption({ label: '2' });
+  await page.waitForTimeout(300);
+  await save(page, 'checkpoint', await around(page.locator('[role=dialog] > div').first()));
+});
 shot('shortcuts', async () => {
   // The ? cheat sheet: every keyboard shortcut on one page.
   const page = await editor();

@@ -35,7 +35,7 @@ export function readAutosave(store: Pick<Storage, 'getItem'> = localStorage): { 
 }
 
 /** A kept show or version: the show as text, and enough to list it without reading it. */
-export interface Entry { json: string; title: string; at: number; performers: number; sets: number }
+export interface Entry { json: string; title: string; at: number; performers: number; sets: number; name?: string } // name: a checkpoint the director named, kept until deleted
 export type Listed = Omit<Entry, 'json'> & { id: string };
 
 const entry = (show: Show, at: number, json = JSON.stringify(show)): Entry => ({ json, title: show.title, at, performers: show.performers.length, sets: show.sets.length });
@@ -43,7 +43,8 @@ const range = (id: string) => IDBKeyRange.bound([id, 0], [id, Infinity]);
 const versionTimes = (id: string) => run<IDBValidKey[]>('versions', 'readonly', (s) => s.getAllKeys(range(id))).then((ks) => ks.map((k) => (k as [string, number])[1]));
 
 async function pruneVersions(id: string, times: number[], now: number) {
-  for (const t of versionsToDrop(times, now)) await run('versions', 'readwrite', (s) => s.delete([id, t]));
+  const named = new Set((await listVersions(id)).filter((v) => v.name).map((v) => v.at)); // checkpoints stay
+  for (const t of versionsToDrop(times, now, named)) await run('versions', 'readwrite', (s) => s.delete([id, t]));
 }
 
 /**
@@ -75,6 +76,20 @@ export async function addVersion(show: Show, now = Date.now()): Promise<boolean>
     await pruneVersions(id, await versionTimes(id), now);
     return true;
   } catch { return false; }
+}
+
+/** Keep the show as it is now as a named checkpoint, which no automatic cleanup deletes. */
+export async function addCheckpoint(show: Show, name: string, now = Date.now()): Promise<boolean> {
+  try {
+    await run('versions', 'readwrite', (s) => s.put({ ...entry(show, now), name: name.trim().slice(0, MAX_CHECKPOINT) }, [show.id!, now]));
+    return true;
+  } catch { return false; }
+}
+export const MAX_CHECKPOINT = 60;
+
+/** Delete one earlier version (a checkpoint the director no longer wants). */
+export async function deleteVersion(id: string, at: number): Promise<boolean> {
+  try { await run('versions', 'readwrite', (s) => s.delete([id, at])); return true; } catch { return false; }
 }
 
 /** The library, most recently changed first. */
