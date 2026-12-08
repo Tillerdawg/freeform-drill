@@ -1148,35 +1148,35 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** keep the **Closest dot** checkbox and add more checkboxes; pin a performer to a spot while the shape is open (clicking a performer finishes the shape today, so pinning would need a new way to pick a spot).
 - **Decision:** One menu, **Who goes where**, replaces the checkbox: **Shortest moves** (default), **Closest dot**, **Keep order** (section order, then number, from the first handle), and **Even steps** (the bottleneck assignment: the smallest possible largest move from the set before, then the least total travel among those; worked out with a matching test and the Hungarian method with an over-the-limit penalty). The choice lasts for the visit, like **Closest dot** did. Pinning is done with **Swap spots** (two performers selected, in the Select tab) after the shape: it trades their spots in the set and carries forward like any move (or not, with **This set only**). Swap inside an open shape was left out, since selecting two performers finishes the shape.
 
-## 2026-12-08 11:15 EST: Pin a performer while the shape is open
+## 2026-12-08 10:25 EST: Pin a performer while the shape is open
 - **Who:** Jason asked for a true pin during shaping (more natural for a drill writer than **Swap spots** afterward). Claude chose how (*Jason can veto*).
 - **Context:** Clicking a performer used to finish the shape, so the first version of pinning was a swap after it.
 - **Other options:** a pin dialog listing spots by number; a long press; pin only through **Swap spots**.
 - **Decision:** With a shape open, dragging one of its performers drops them on the nearest spot of the shape and pins them there; everyone else is dealt around the pins by **Who goes where**, and pins hold through handle drags and menu changes (and switching shape kinds in the same set). A tap pins a performer where they stand, or unpins a pinned one. Pinned performers get a square (a shape no ring uses) on a dark casing. The shape's options list who's pinned, with **Unpin all**. Performers under a handle (the ends of a line or arc) need **Pin** on, since a press there grabs the handle; **Pin** turns off when the shape ends. Tapping a performer in the shape no longer finishes it (tapping the open field still does). A keyboard way to pin is a follow-up; **Swap spots** works from the keyboard meanwhile.
 
-## 2026-12-08 11:00 EST: Faster checks before a deploy, with the same checks
+## 2026-12-08 10:40 EST: Faster checks before a deploy, with the same checks
 - **Who:** Jason asked whether tests could be combined or sped up without risking what they catch. Claude chose how (*Jason can veto*).
 - **Context:** A deploy took about 4 minutes: unit tests 8 s, browser journeys 51 s, and the screenshot smoke test 156 s, one after another. Most of a screenshot shot is waiting (for the page, the music, the print layout), not computing.
 - **Other options:** drop the screenshot smoke test from CI (it's the only check that every screen in the guide still opens); skip the checks on main after a PR passed (the merge can still differ from what was tested, if main moved); merge test files (saves almost nothing: the unit tests are 8 s).
 - **Decision:** Nothing is checked less. The workflow runs three jobs side by side (unit tests and build; journeys; screenshots), and the deploy waits for all three. The screenshot script can run several shots at once (`SHOTS_AT_ONCE`, 4 in CI), each closing only its own browser contexts; run locally it still does one at a time, so kept pictures have steady timing. On a 2-core machine the full screenshot run went from 3:00 to 1:29.
 
-## 2026-12-08 11:20 EST: What the shape does to the move, while you shape
+## 2026-12-08 10:55 EST: What the shape does to the move, while you shape
 - **Who:** Jason approved the plan order (item 3); Claude chose the details (*Jason can veto*).
 - **Decision:** Three live lines in the shape's options: the biggest step into this set among the shape's performers (colored, and "big" or "very big" in words), the closest pair passing under a step during the move (from the same check as the timeline's "too close", limited to the shape's performers), and the later sets the shape carries into. They're worked out from a deferred copy of the show, so dragging a handle stays smooth in a big show. Nothing for set 1 (there's no move into it). Other options: a pop-up preview with Apply (turned down, it slows every shape); the closest pass even when it's over a step (it's noise most of the time).
 
-## 2026-12-08 12:10 EST: The sets list
+## 2026-12-08 11:10 EST: The sets list
 - **Who:** Jason chose to build it, editing first and sorting second. Claude chose the details (*Jason can veto*).
 - **Context:** Laying out a movement from the score meant visiting each set on the timeline to type its counts and measures, and in a long show the hard moves were hard to find.
 - **Other options:** a separate page or print view; editing on the timeline itself; drag to reorder sets in the table.
 - **Decision:** **Sets list…** under **Ensemble notes** in the **Set** tab opens a table of every set: the count it lands on, **Counts**, **Measures**, **Tempo**, biggest step (colored, with **big** or **very big** in words), warnings (a count in words), and ensemble notes. Every box edits the show directly through the same functions as the **Set** tab, so Undo works the same. **Sort by** Show order, Biggest step, or Warnings; sorting only changes the view, never the show's order. No reordering of sets here: moving a set changes every count after it, and the timeline already does that by dragging. It isn't on the top bar, which is full and must not wrap.
 
-## 2026-12-08 13:00 EST: Long way around, half time, and counter-march in the Move menu
+## 2026-12-08 11:20 EST: Long way around, half time, and counter-march in the Move menu
 - **Who:** Jason chose the three items, in the **Move** menu and not a new editor. Claude chose the details (*Jason can veto*).
 - **Context:** A turning group always took the short way; half time was only a readout under the step size; counter-march already existed, but in **Path**.
 - **Other options:** a direction picker with degrees; half time for the whole move instead of per performer; moving counter-march into the **Move** menu.
 - **Decision:** **Long way around** on a turning group keeps its end spots and swings the other direction (the angle minus a full turn), stored as `longWay` (the group's members) on the set, so every place that draws or times the arc (paths, playback, step size, too-close) gets it from `groupTurn`. Every step stays the same size; a test checks 16 counts of a 270° gate. Taking the group back to straight forgets the direction. **Half time** is per performer (the battery can march half time while the winds don't), stored as `halfTime` on the set; the step size uses half the counts, so the warnings, Review, the sets list, and phones all use the half-time step, and the sidebar and phones say **half time** instead of showing it as the alternative. The dots still glide evenly. Counter-march stays in **Path** (it needs a follow-the-leader order), and the **Move** menu says where it is. Both new fields are checked in `parseShow`.
 
-## 2026-12-08 14:00 EST: Three smaller items from the review
+## 2026-12-08 11:30 EST: Three smaller items from the review
 - **Who:** Jason chose to do them after the **Move** menu. Claude chose the details (*Jason can veto*).
 - **Names in notes.** **Send this version** shows a warning, with the names, when a roster name appears in a set note, a performer note, text on the field, a set name, or the title. A name matches as a whole word, in full or by any part of 3 letters or more, ignoring case ("Maria" finds Maria Lopez; "graceful" doesn't find Grace). It's a warning, not a block, so a name that's also a common word costs one glance. *Other options:* strip names from notes automatically (would change what the director wrote); block the link.
 - **Keyboard pin.** A **Put** [performer] **on spot** [N] **Pin there** row in the shape's options, using the same pin as a drag. Spot 1 is where the shape starts. *Other options:* Tab through spots on the field with a key to pin (harder to discover, no touch equivalent).
