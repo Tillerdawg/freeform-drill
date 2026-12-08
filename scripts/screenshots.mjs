@@ -132,6 +132,28 @@ shot('shape-arc', async () => {
   await page.waitForTimeout(200);
   await save(page, 'shape-arc', { x: 240, y: 84, width: W - 240, height: 520 }); // the arc, and its options in the Select tab
 });
+shot('adjust-spacing', async () => {
+  // An arc of nine trumpets with T5 deleted: Adjust spacing spreads the other eight back out along the arc.
+  const page = await editor();
+  const arc = [1, 2, 3, 4, 6, 7, 8, 9].map((n) => { const a = (Math.PI * (n - 1)) / 8; return [n, { x: Math.round(-16 * Math.cos(a) * 4) / 4, y: Math.round((40 - 12 * Math.sin(a)) * 4) / 4 }]; });
+  await page.evaluate((arc) => {
+    const pos = Object.fromEntries(arc.map(([n, p]) => ['t' + n, p]));
+    const show = { format: 'freeform-show', version: 1, id: 'shot-spacing', title: 'Fall show', hash: 'highSchool',
+      sections: [{ id: 's1', name: 'Trumpets', letter: 'T' }], performers: arc.map(([n]) => ({ id: 't' + n, section: 's1', number: n })),
+      sets: [{ id: 'a', name: '1', counts: 0, pos }, { id: 'b', name: '2', counts: 16, pos }] };
+    localStorage.setItem('freeform:autosave', JSON.stringify(show));
+  }, arc);
+  await page.reload();
+  await page.waitForSelector('canvas');
+  await page.waitForTimeout(500);
+  await goSet(page, 2);
+  await page.keyboard.press('Control+a');
+  await page.getByRole('tab', { name: 'Select', exact: true }).click();
+  await page.getByRole('button', { name: 'Adjust spacing', exact: true }).click();
+  await page.getByRole('region', { name: 'Adjust spacing' }).getByRole('button', { name: 'Spread' }).click();
+  await page.waitForTimeout(300);
+  await save(page, 'adjust-spacing', { x: 240, y: 84, width: W - 240, height: 600 }); // the arc, and the options in the Select tab
+});
 shot('shape-bezier', async () => {
   const page = await editor({ ...devices['iPad Pro 11 landscape'] });
   await box(page, { x: -42, y: 50 }, { x: -10, y: 28 });

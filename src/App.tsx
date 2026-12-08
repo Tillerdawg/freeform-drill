@@ -7,6 +7,7 @@ import { SetsList } from './ui/SetsList';
 import { FindDrill, type FindMode } from './ui/FindDrill';
 import { emptyHistory, record, redo, undo } from './engine/history';
 import { addInk, hitMark, moveMark, type Mark } from './engine/marks';
+import { readForm, spacingStep, suggestMode, type SpacingMode, type SpacingSession } from './engine/spacing';
 import { dealShape, fitShape, type AssignBy, fitText, handleName, isControl, moveHandle, samplePath, slots, type Shape, type ShapeKind } from './engine/shapes';
 import { colorOf,
   addPerformer, closeCalls, closeCallsMemo, closeInSet, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
@@ -217,6 +218,8 @@ export function App() {
   const [hist, setHist] = useState(emptyHistory<Show>);
   const lastShow = useRef(show);
   const boundary = useRef(true); // a click/tap or shortcut happened since the last change
+  const holdNext = useRef(false); // the next change merges into the last undo step (switching Adjust spacing's mode)
+  const [spacing, setSpacing] = useState<SpacingSession | null>(null);
   const fromHistory = useRef(false);
   const dpr = window.devicePixelRatio || 1;
 
@@ -357,8 +360,9 @@ export function App() {
   // Every show change becomes (or merges into) an undo step, except undo/redo themselves.
   useEffect(() => {
     if (show === lastShow.current) return;
-    const prev = lastShow.current, at = performance.now(), b = boundary.current; // read now: the updater runs later
-    const holding = !!drag.current && drag.current.kind !== 'pan' && drag.current.kind !== 'box' && drag.current.kind !== 'lasso';
+    const hold = holdNext.current; holdNext.current = false;
+    const prev = lastShow.current, at = performance.now(), b = !hold && boundary.current; // read now: the updater runs later
+    const holding = hold || (!!drag.current && drag.current.kind !== 'pan' && drag.current.kind !== 'box' && drag.current.kind !== 'lasso');
     // Imported count-by-count paths fall back to straight lines when an edit moves an end or changes the counts: say so.
     const straight = newlyStraight(prev, show);
     if (straight.length) {
@@ -644,6 +648,28 @@ export function App() {
     if (shapeEdit && (onSet !== shapeEdit.set || shapeEdit.order.some((id) => !show.performers.some((p) => p.id === id)))) setShapeEdit(null);
   }, [onSet, show, shapeEdit]);
 
+  // Adjust spacing ends when the set or the selection changes (deleting a performer changes the selection too).
+  useEffect(() => {
+    if (spacing && (onSet !== spacing.set || selected.size !== spacing.ids.length || spacing.ids.some((id) => !selected.has(id)))) setSpacing(null);
+  }, [onSet, selected, spacing]);
+  /** Close the hole in the selected form (Adjust spacing): starts with FreeFORM's suggestion. */
+  const startSpacing = () => {
+    if (onSet < 0 || selected.size < 3) return;
+    setShapeEdit(null);
+    openTab('select');
+    const ids = [...selected], form = readForm(show.sets[onSet].pos, ids), mode = suggestMode(form);
+    const s: SpacingSession = { set: onSet, ids, base: show, mode, form };
+    setSpacing(s);
+    if (form.hole !== null) setShow(spacingStep(show, s, mode, onlyRef.current !== null)); // a finished show: setShow leaves This set only to it
+  };
+  /** Another mode, from the show before Adjust spacing began, in the same undo step. */
+  const spacingMode = (mode: SpacingMode) => {
+    if (!spacing || spacing.form.hole === null) return;
+    setSpacing({ ...spacing, mode });
+    holdNext.current = true;
+    setShow(spacingStep(show, spacing, mode, onlyRef.current !== null));
+  };
+
   /** Ids dealt the way `by` says: Keep order needs them in rank order first. */
   const dealt = (shape: Shape, ids: string[], base: Show, i: number, by: AssignBy, pins?: Record<string, number>) =>
     dealShape(shape, by === 'order' ? inRankOrder(base, ids) : ids, base, i, by, pins);
@@ -678,6 +704,7 @@ export function App() {
     if (onSet < 0 || selected.size < 2) return;
     if (onSet === 1 && show.sets.length === 2 && showTip('shape')) dismissTip('shape');
     openTab('select'); // the shape's options are in the Select tab
+    setSpacing(null);
     const ids = [...selected];
     const here = ids.map((id) => show.sets[onSet].pos[id]);
     const prev = shapeEdit && shapeEdit.shape.kind === kind ? shapeEdit.shape : null;
@@ -876,7 +903,7 @@ export function App() {
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected.size) {
         const ids = [...selected];
         void confirmDelete(show, ids).then((yes) => { if (yes) { setShow((s) => removePerformers(s, new Set(ids))); setSelected(new Set()); } });
-      } else if (e.key === 'Escape') { if (tool !== 'select') setTool('select'); /* any other tool (Add, Text, Arrow, Draw, turns): back to Select */ else if (shapeEdit) setShapeEdit(null); else { setSelected(new Set()); setSelectedMark(null); setSelectedProp(null); } }
+      } else if (e.key === 'Escape') { if (tool !== 'select') setTool('select'); /* any other tool (Add, Text, Arrow, Draw, turns): back to Select */ else if (shapeEdit) setShapeEdit(null); else if (spacing) setSpacing(null); else { setSelected(new Set()); setSelectedMark(null); setSelectedProp(null); } }
       else if (e.key === 'v' || e.key === 'V') setTool('select');
       else if (e.key === 'a' || e.key === 'A') setTool('add');
       else if (e.key === 't' || e.key === 'T') setTool('text');
@@ -888,7 +915,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selected, total, hist, show, shapeEdit, keyHandle, t, printing, selectedMark, selectedProp, onSet, tool, playing, view, clip, faded, clickOn]);
+  }, [selected, total, hist, show, shapeEdit, spacing, keyHandle, t, printing, selectedMark, selectedProp, onSet, tool, playing, view, clip, faded, clickOn]);
 
   const world = (e: React.PointerEvent) => toWorld(view!, e.nativeEvent.offsetX * dpr, e.nativeEvent.offsetY * dpr);
 
@@ -1548,7 +1575,7 @@ export function App() {
         show={show} setShow={setShow} t={t} setT={(x) => { setPlaying(false); setT(x); }} onSet={onSet}
         selected={selected} setSelected={setSelected} tool={tool} setTool={setTool}
         section={section} setSection={setSection} snap={snap} setSnap={setSnap} starts={starts}
-        selectedMark={selectedMark} setSelectedMark={setSelectedMark} adding={adding} setAdding={setAdding} thisSetOnly={thisSetOnly} setThisSetOnly={setThisSetOnly} onSwap={swapTwo} onSetsList={() => setSetsList(true)} lassoOn={lassoOn} setLassoOn={setLassoOn}
+        selectedMark={selectedMark} setSelectedMark={setSelectedMark} adding={adding} setAdding={setAdding} thisSetOnly={thisSetOnly} setThisSetOnly={setThisSetOnly} onSwap={swapTwo} spacing={spacing} onSpacing={startSpacing} spacingMode={spacingMode} endSpacing={() => setSpacing(null)} onSetsList={() => setSetsList(true)} lassoOn={lassoOn} setLassoOn={setLassoOn}
         look={look} setLook={setLook}
         clip={clip ? Object.keys(clip).length : 0} onCopy={copySpots} onPaste={pasteSpots} selectedProp={selectedProp} setSelectedProp={setSelectedProp} onTrace={() => setTraceTick((n) => n + 1)} traceAsk={traceAsk}
         onUndo={() => step('undo')} onRedo={() => step('redo')} canUndo={!!hist.past.length} canRedo={!!hist.future.length}
