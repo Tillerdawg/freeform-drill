@@ -1,7 +1,7 @@
 // Adjust spacing (Jason, 2026-12-08): close the hole a deleted performer leaves in a line, curve, or closed form.
 // The director selects the form; this reads it in order along its path, finds the hole, and slides or spreads.
 import { distance, type Point } from './coords';
-import { inRankOrder, label, type Show } from './show';
+import { carriesInto, inRankOrder, label, onlyThisSet, placeInSet, type Show } from './show';
 
 export type SpacingMode = 'spread' | 'slide-start' | 'slide-end'; // start/end: the side holding order[0] / order.at(-1)
 /** hole k: the gap between order[k] and order[k + 1] (a closed form is turned so its hole is the last gap, back to order[0]). */
@@ -25,9 +25,14 @@ export function readForm(pos: Record<string, Point>, ids: string[]): SpacingForm
   }
   const n = order.length, gap = (k: number) => distance(pos[order[k]], pos[order[(k + 1) % n]]);
   const open = Array.from({ length: n - 1 }, (_, k) => gap(k));
-  // Closed when the chain's two ends are within 3 usual spaces of each other: a ring missing up to two spots. A line of 4 or
-  // more with a hole is longer than that end to end.
-  const closed = gap(n - 1) < 3 * median(open) - 1e-6;
+  // Closed (a ring missing up to two spots) when there are 6 or more, the chain's ends are within 3 usual spaces of each
+  // other, and it turns most of the way around (more than 200°): a short line or a half circle turns less.
+  const turnAt = (k: number) => {
+    const a = pos[order[k - 1]], b = pos[order[k]], c = pos[order[k + 1]];
+    return Math.atan2((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x), (b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y));
+  };
+  const turning = Math.abs(Array.from({ length: n - 2 }, (_, k) => turnAt(k + 1)).reduce((x, y) => x + y, 0));
+  const closed = n >= 6 && gap(n - 1) < 3 * median(open) - 1e-6 && turning > (200 * Math.PI) / 180;
   const gaps = closed ? [...open, gap(n - 1)] : open;
   const k = gaps.reduce((a, _, j) => (gaps[j] > gaps[a] ? j : a), 0);
   const usual = median(gaps.filter((_, j) => j !== k));
@@ -116,17 +121,35 @@ export function spacedSpots(pos: Record<string, Point>, f: SpacingForm, mode: Sp
 
 const quarter = (v: number) => Math.round(Math.abs(v) * 4) / 4;
 
-/** One line per performer who moves, in rank order, to read at rehearsal: "B5: 1.5 steps toward Side 1, sets 8–11". */
-export function whoMoves(show: Show, _set: number, before: Record<string, Point>, after: Record<string, Point>, sets: string): string[] {
-  return inRankOrder(show, Object.keys(after)).flatMap((id) => {
-    const a = before[id], b = after[id];
+/**
+ * One line per performer whose spot in `set` differs from `before`, in rank order, to read at rehearsal: "B5: 1.5 steps toward
+ * Side 1, sets 8–11", each with the sets they hold the new spot through. Read from the show itself, so anyone moved along
+ * with the form (a follow-the-leader follower) is listed too, and nothing that didn't happen is.
+ */
+export function whoMoves(show: Show, set: number, before: Record<string, Point>): string[] {
+  const now = show.sets[set]?.pos ?? {}, name = (k: number) => show.sets[k].name;
+  return inRankOrder(show, Object.keys(before)).flatMap((id) => {
+    const a = before[id], b = now[id];
     if (!a || !b) return [];
     const parts = [
       { n: quarter(b.y - a.y), dir: b.y > a.y ? 'toward the back' : 'toward the front' },
       { n: quarter(b.x - a.x), dir: b.x < a.x ? 'toward Side 1' : 'toward Side 2' },
     ].filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
     if (!parts.length) return [];
-    const [big, small] = parts, p = show.performers.find((x) => x.id === id)!;
+    const [big, small] = parts, p = show.performers.find((x) => x.id === id)!, into = carriesInto(show, set, [id]);
+    const sets = into ? `sets ${name(set)}–${name(into[1])}` : `set ${name(set)}`;
     return [`${label(show, p)}: ${big.n} step${big.n === 1 ? '' : 's'} ${big.dir}${small ? ` and ${small.n} ${small.dir}` : ''}, ${sets}`];
   });
+}
+
+/**
+ * The show with Adjust spacing's `mode` applied: from `cur`, so other edits made while it was open stay, with the form's
+ * performers placed fresh from where they stood before it began (holds judged from then too). With This set only, later sets
+ * go back to how they were before it began, not to an earlier mode's spots.
+ */
+export function spacingStep(cur: Show, s: SpacingSession, mode: SpacingMode, onlyThis: boolean): Show {
+  const was = s.base.sets[s.set].pos;
+  const moves = { ...Object.fromEntries(s.form.order.map((id) => [id, was[id]])), ...spacedSpots(was, s.form, mode) };
+  const next = placeInSet(cur, s.set, moves, s.base);
+  return onlyThis ? onlyThisSet(s.base, next, s.set) : next;
 }

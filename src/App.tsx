@@ -7,7 +7,7 @@ import { SetsList } from './ui/SetsList';
 import { FindDrill, type FindMode } from './ui/FindDrill';
 import { emptyHistory, record, redo, undo } from './engine/history';
 import { addInk, hitMark, moveMark, type Mark } from './engine/marks';
-import { readForm, spacedSpots, suggestMode, type SpacingMode, type SpacingSession } from './engine/spacing';
+import { readForm, spacingStep, suggestMode, type SpacingMode, type SpacingSession } from './engine/spacing';
 import { dealShape, fitShape, type AssignBy, fitText, handleName, isControl, moveHandle, samplePath, slots, type Shape, type ShapeKind } from './engine/shapes';
 import { colorOf,
   addPerformer, closeCalls, closeCallsMemo, closeInSet, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
@@ -660,14 +660,14 @@ export function App() {
     const ids = [...selected], form = readForm(show.sets[onSet].pos, ids), mode = suggestMode(form);
     const s: SpacingSession = { set: onSet, ids, base: show, mode, form };
     setSpacing(s);
-    if (form.hole !== null) setShow((cur) => placeInSet(cur, s.set, spacedSpots(s.base.sets[s.set].pos, form, mode), s.base));
+    if (form.hole !== null) setShow(spacingStep(show, s, mode, onlyRef.current !== null)); // a finished show: setShow leaves This set only to it
   };
   /** Another mode, from the show before Adjust spacing began, in the same undo step. */
   const spacingMode = (mode: SpacingMode) => {
     if (!spacing || spacing.form.hole === null) return;
     setSpacing({ ...spacing, mode });
     holdNext.current = true;
-    setShow(() => placeInSet(spacing.base, spacing.set, spacedSpots(spacing.base.sets[spacing.set].pos, spacing.form, mode), spacing.base));
+    setShow(spacingStep(show, spacing, mode, onlyRef.current !== null));
   };
 
   /** Ids dealt the way `by` says: Keep order needs them in rank order first. */
