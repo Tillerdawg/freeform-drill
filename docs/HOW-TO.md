@@ -202,6 +202,8 @@ Coordinates read side to side first, then front to back, from the nearest yard l
 
 **Moves carry forward through holds.** When you move someone in a set, every later set where they were still standing on their old spot (holding) moves with them, up to the first set where you'd already put them somewhere else. So if you add performers, then place them in set 2, they stay there in sets 3, 4 and on until you move them again, and drill you've already written for later sets is never changed. This works the same for dragging, shapes, flips, rotating and stretching, snapping, and **Place exactly**.
 
+**This set only.** Sometimes you want a change to stay in one set: a push forward for a 4-count hit that settles back into the next set's arc, say. Check **This set only** in the sidebar's **Select** tab. While it's on, anything you move in this set (performers or props) stays put in the later sets where they were holding, so they march out to the new spot and back. The line under the box tells you which later sets that is, like "Changes here carry into sets 8–9, where they hold." The strip at the top of the sidebar says **this set only** while it's on, so you don't forget it. Uncheck it to go back to carrying forward. It starts off every time you open FreeFORM.
+
 **Find set or performer… → Find performer** searches by name, dot code, section, or group. Pick a result to select and center the performer on the field where you are, or pick a group to select everyone in it. A dimmed or hidden section is shown when you pick one of its performers.
 
 **Reset to set** in the toolbar puts the selected performers back where they were in the set before, so you can start their move over.

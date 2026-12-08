@@ -307,6 +307,23 @@ await journey('Review flags a performer off the field, and a dismissed entrance 
   check(await review.getByText(/off the field/).count() === 0, 'the dismissed off-the-field warning is still in the list');
 });
 
+await journey('This set only: a nudge in set 2 leaves set 3, where the performer held, where it was', async (ctx) => {
+  const sets = [{ id: 'set1', name: '1', counts: 0, pos: { p1: { x: 0, y: 28 } } }, { id: 'set2', name: '2', counts: 8, pos: { p1: { x: -8, y: 28 } } },
+    { id: 'set3', name: '3', counts: 8, pos: { p1: { x: -8, y: 28 } } }];
+  const page = await editorWith(ctx, { ...withMusic, id: 'journey-only', music: undefined, sets });
+  await page.getByRole('button', { name: 'Go to set 2', exact: true }).click();
+  await page.keyboard.press('Control+a');
+  await page.getByRole('tab', { name: /^Select/ }).click();
+  await page.getByText('Changes here carry into set 3, where they hold.').waitFor();
+  await page.getByRole('checkbox', { name: 'This set only' }).check();
+  await page.getByText('Changes stay in set 2; set 3 keeps its spots.').waitFor();
+  check((await page.locator('.editor-inspector').innerText()).includes('this set only'), 'the inspector strip does not say This set only is on');
+  await page.evaluate(() => document.activeElement?.blur?.());
+  await page.keyboard.press('ArrowUp'); // one step toward the back, in set 2 only
+  await page.waitForTimeout(200);
+  check(await page.getByText(/set 3 keeps its spots|carry into set 3/).count() === 0, 'the nudge carried into set 3 (it still holds the same spot)');
+});
+
 await journey('A new writer gets from the opening dots to the next set and Shape', async (ctx) => {
   const show = { ...draft, id: 'journey-first-move', props: [],
     performers: [{ id: 'p1', section: 's1', number: 1 }, { id: 'p2', section: 's1', number: 2 }],

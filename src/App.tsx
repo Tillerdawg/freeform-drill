@@ -9,7 +9,7 @@ import { addInk, hitMark, moveMark, type Mark } from './engine/marks';
 import { dealShape, fitShape, fitText, handleName, isControl, moveHandle, samplePath, slots, type Shape, type ShapeKind } from './engine/shapes';
 import { colorOf,
   addPerformer, closeCalls, closeCallsMemo, closeInSet, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
-  rotateScale, setAt, setStarts, withShowId, type Show, type Performer, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
+  rotateScale, setAt, setStarts, onlyThisSet, withShowId, type Show, type Performer, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
   showLength,
   revisionLabel, withRevisionOf,
 } from './engine/show';
@@ -139,8 +139,12 @@ export function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [show, setShowRaw] = useState<Show>(loadAutosave);
-  // Every edit goes through here so follow-the-leader followers always match their leader.
-  const setShow = useCallback((f: Show | ((s: Show) => Show)) => setShowRaw((s) => normalizeFtl(typeof f === 'function' ? f(s) : f)), []);
+  // With This set only on, the set being edited (else null): an edit's carry-forward into later holds is taken back.
+  const onlyRef = useRef<number | null>(null);
+  // Every edit goes through here so follow-the-leader followers always match their leader. A whole show passed in (a
+  // restored version, another tab's show) is taken as it is; only edits (functions) get This set only.
+  const setShow = useCallback((f: Show | ((s: Show) => Show)) => setShowRaw((s) => normalizeFtl(typeof f === 'function'
+    ? (onlyRef.current === null ? f(s) : onlyThisSet(s, f(s), onlyRef.current)) : f)), []);
   const [t, setT] = useState(0);
   const [view, setView] = useState<View | null>(null);
   const theme = useTheme();
@@ -214,6 +218,8 @@ export function App() {
   const starts = useMemo(() => setStarts(show), [show]);
   const total = showLength(show); // through any part not written yet (count-first)
   const onSet = setAt(show, t);
+  const [thisSetOnly, setThisSetOnly] = useState(false); // not remembered: a fresh start always carries forward as usual
+  onlyRef.current = thisSetOnly && onSet >= 0 ? onSet : null;
   const positions = useMemo(() => positionsAt(show, t), [show, t]);
 
   // Keep t valid when sets or counts change.
@@ -1508,7 +1514,7 @@ export function App() {
         show={show} setShow={setShow} t={t} setT={(x) => { setPlaying(false); setT(x); }} onSet={onSet}
         selected={selected} setSelected={setSelected} tool={tool} setTool={setTool}
         section={section} setSection={setSection} snap={snap} setSnap={setSnap} starts={starts}
-        selectedMark={selectedMark} setSelectedMark={setSelectedMark} adding={adding} setAdding={setAdding} lassoOn={lassoOn} setLassoOn={setLassoOn}
+        selectedMark={selectedMark} setSelectedMark={setSelectedMark} adding={adding} setAdding={setAdding} thisSetOnly={thisSetOnly} setThisSetOnly={setThisSetOnly} lassoOn={lassoOn} setLassoOn={setLassoOn}
         look={look} setLook={setLook}
         clip={clip ? Object.keys(clip).length : 0} onCopy={copySpots} onPaste={pasteSpots} selectedProp={selectedProp} setSelectedProp={setSelectedProp} onTrace={() => setTraceTick((n) => n + 1)} traceAsk={traceAsk}
         onUndo={() => step('undo')} onRedo={() => step('redo')} canUndo={!!hist.past.length} canRedo={!!hist.future.length}

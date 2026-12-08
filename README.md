@@ -40,6 +40,7 @@ A note on where the ideas came from: FreeFORM is modeled on Pyware and the Ultim
 - Props (platforms, backdrops, ramps) that sit in a different spot each set and move between sets: rectangles, ovals, or triangles made from any three side lengths, sized in steps or inches.
 - Dim or hide sections while you write the others.
 - Named groups that select their performers in one click, overlap, and can be dimmed or hidden like a section. New shows start with Woodwinds, Brass, Battery, and Color Guard.
+- Moves carry forward through holds, or stay in one set with **This set only**.
 - Lasso selection (Option-drag, or the **Lasso** button on a touch screen). Select everyone or a whole section, copy spots from one set and paste them into another, and see how far apart two performers are.
 - Step-size warnings (yellow past a 6-to-5, red for very big steps, past a 4-to-5 unless you change it), each with its own sign and words as well as its color, with a red ring on everyone taking a very big step, and a warning when two performers come within a step of each other at any point in a move. Click a warning to jump to who it's about.
 - **Review**: one list, in its own sidebar tab, of the problems it checks for across the show (very big steps, performers too close, imported Pyware paths that went straight after an edit, missing spots, and counts not written yet). Warnings are grouped by move. Filter to one move, or focus on the performers in a warning and dim the rest of the paths.
