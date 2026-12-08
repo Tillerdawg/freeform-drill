@@ -1200,3 +1200,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** a PDF (harder to keep current); a section in the guide (directors would have to send the whole guide).
 - **Decision:** docs/IT.md, built into freeformdrill.org/it/ the way the privacy page is, English only for now. It lists the three addresses FreeFORM connects to (freeformdrill.org, api.freeformdrill.org, challenges.cloudflare.com) and what each is for, notes that a director's own hosted file adds that address, then browsers and devices, offline use, and where data goes, linking to the privacy page for the rest. The guide's "If the site won't open at school" note links to it, and a test checks the page names all three addresses. It isn't in the offline copy, since it's for people setting up the network, not using the app.
 
+## 2026-12-08 15:20 EST: Pan, beside Fit
+- **Who:** Jason chose to do it; Claude chose the details (*Jason can veto*).
+- **Context:** From the 2026-12-07 review: on an iPad the field pans only with two fingers, and a trackpad has no right button or wheel button.
+- **Other options:** arrow buttons around the field (more clutter, and slow for big moves); a long press that pans (easy to trigger by accident while selecting).
+- **Decision:** A **Pan** toggle in the zoom corner, after **Fit**, shown pressed while it's on. While it's on, any plain drag (one finger, the Apple Pencil, or the mouse) moves the field the same way a right-drag does; nothing on the field can be selected or moved until it's turned off. It isn't remembered, so a fresh visit always starts in selecting.
+
