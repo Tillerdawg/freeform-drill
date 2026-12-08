@@ -218,6 +218,7 @@ export function App() {
   const [hist, setHist] = useState(emptyHistory<Show>);
   const lastShow = useRef(show);
   const boundary = useRef(true); // a click/tap or shortcut happened since the last change
+  const [handPan, setHandPan] = useState(false); // Pan: a one-finger or mouse drag moves the field (an iPad has no right button, and pinch isn't for everyone)
   const holdNext = useRef(false); // the next change merges into the last undo step (switching Adjust spacing's mode)
   const [spacing, setSpacing] = useState<SpacingSession | null>(null);
   const fromHistory = useRef(false);
@@ -970,7 +971,7 @@ export function App() {
     if (pinch.current) return;
     atDown.current = { show, selected, mark: selectedMark, shape: shapeEdit };
     const add = e.shiftKey || adding;
-    if (e.button === 1 || e.button === 2) { drag.current = { kind: 'pan', x: e.clientX, y: e.clientY }; return; }
+    if (e.button === 1 || e.button === 2 || handPan) { drag.current = { kind: 'pan', x: e.clientX, y: e.clientY }; return; }
     const p = world(e);
     const grab = Math.max(HANDLE_PX * 1.5, touch ? 22 : 0) * dpr; // a handle's reach: 44px across for a finger
     if (shapeEdit) {
@@ -1545,6 +1546,7 @@ export function App() {
           <span className="zoom-pct" aria-live="polite" title="Zoom: 100% shows the whole field">{zoomPct}%</span>
           <button className="icon" onClick={() => zoomBy(1.25)} title="Zoom in (⌘+ / Ctrl+= with the mouse over the field)" aria-label="Zoom in"><IconZoomIn /></button>
           <button onClick={fit} title="Fit: zoom out to the whole field (F)" aria-label="Fit field"><IconFit /> Fit</button>
+          <button aria-pressed={handPan} onClick={() => setHandPan(!handPan)} title="While on, dragging moves the field instead of selecting (or drag with two fingers, the right mouse button, or the wheel button)">Pan</button>
         </div>}
         {!reviewing && (sbSteps
           ? <GettingStarted steps={sbSteps} onHide={() => writeSb(null)} title="Send it to your band"

@@ -591,6 +591,24 @@ await journey('Adjust spacing closes a hole: Spread keeps the ends, modes start 
   await panel.getByText('No hole found in this form.').waitFor();
 });
 
+await journey('Pan: with Pan on, a one-finger or mouse drag moves the field instead of selecting', async (ctx) => {
+  const at = { p1: { x: 0, y: 30 } };
+  const show = { ...draft, id: 'journey-pan', props: [], performers: [{ id: 'p1', section: 's1', number: 1 }], sets: [{ ...draft.sets[0], props: {}, pos: at }, { ...draft.sets[1], props: {}, pos: at }] };
+  const page = await editorWith(ctx, show);
+  const box = await page.locator('canvas').first().boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  const pointer = async () => { await page.mouse.move(cx, cy); await page.mouse.move(cx + 1, cy); return page.getByText(/^Pointer: /).innerText(); };
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  const before = await pointer();
+  const pan = page.getByRole('button', { name: 'Pan', exact: true });
+  await pan.click();
+  check(await pan.getAttribute('aria-pressed') === 'true', 'Pan did not turn on');
+  await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx - 200, cy, { steps: 8 }); await page.mouse.up();
+  check(await pointer() !== before, 'the field did not move');
+  check(await page.getByText('Nothing selected').count() > 0, 'the drag selected something');
+  await pan.click();
+  check(await pan.getAttribute('aria-pressed') === 'false', 'Pan did not turn off');
+});
+
 await browser.close();
 await new Promise((ok) => server.httpServer.close(ok));
 if (failed) { console.log(`${failed} journey(s) failed`); process.exit(1); }
