@@ -3,7 +3,7 @@ import { askConfirm, askText } from './ConfirmDialog';
 import { normalizeFtl, parseShow, type Show } from '../engine/show';
 import { DAILY_DAYS, RECENT, VERSION_EVERY } from '../engine/versions';
 import { useDialog } from './useDialog';
-import { listShows, listVersions, type Entry, type Listed } from './showStore';
+import { addCheckpoint, deleteVersion, listShows, listVersions, MAX_CHECKPOINT, type Entry, type Listed } from './showStore';
 import { VersionPreview } from './VersionPreview';
 import { backupDue, readTime, unexportedKey } from './backupReminder';
 
@@ -27,7 +27,7 @@ const rowStyle: React.CSSProperties = { display: 'flex', gap: 8, alignItems: 'ce
 export function ShowsDialog({ show, act, onClose, linkFirst = false, versionsFirst = false }: { show: Show; act: ShowActions; onClose: () => void; linkFirst?: boolean; versionsFirst?: boolean }) {
   const [shows, setShows] = useState<Listed[] | null>(null);
   const [versions, setVersions] = useState<Entry[] | null>(null); // the versions view, when open
-  const [preview, setPreview] = useState<{ show: Show; at: number } | null>(null);
+  const [preview, setPreview] = useState<{ show: Show; at: number; name?: string } | null>(null);
   const [restoring, setRestoring] = useState(false);
   const returnTo = useRef<number | null>(null);
   const [error, setError] = useState('');
@@ -64,7 +64,7 @@ export function ShowsDialog({ show, act, onClose, linkFirst = false, versionsFir
     <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={preview ? 'Preview earlier version' : versions ? 'Earlier versions' : 'My shows'} style={{ position: 'fixed', inset: 0, background: 'var(--backdrop)', display: 'grid', placeItems: 'center', zIndex: 30 }}>
       <div style={{ background: 'var(--bg)', border: '1px solid var(--muted)', padding: 20, width: preview ? 820 : 640, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--lift)', maxHeight: 'calc(100dvh - 32px)', boxSizing: preview ? 'border-box' : undefined, overflow: 'auto' }}>
         {preview ? <>
-          <VersionPreview show={preview.show} when={when(preview.at)} busy={restoring} onBack={backToVersions} onRestore={() => {
+          <VersionPreview show={preview.show} now={show} name={preview.name} when={when(preview.at)} busy={restoring} onBack={backToVersions} onRestore={() => {
             setError('');
             setRestoring(true);
             act.restore(preview.show).then(onClose, (e) => {
@@ -119,18 +119,30 @@ export function ShowsDialog({ show, act, onClose, linkFirst = false, versionsFir
           <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>Earlier versions of "{show.title || 'Untitled show'}"</h2>
           <p style={{ margin: '0 0 8px', fontSize: 13 }}>
             While you work, FreeFORM keeps a copy of the show at most every {VERSION_EVERY / 60_000} minutes: the last {RECENT}, plus the last one of each day
-            for {DAILY_DAYS} days. Choose <strong>Preview</strong> to look through its sets. If you restore it, you can use <strong>Undo</strong> or find the copy kept here before the restore.
+            for {DAILY_DAYS} days. A checkpoint you save and name stays until you delete it. Choose <strong>Preview</strong> to look through its sets and see what's different from now. If you restore it, you can use <strong>Undo</strong> or find the copy kept here before the restore.
           </p>
+          <div style={{ display: 'flex', marginBottom: 8 }}>
+            <button onClick={async () => {
+              const name = await askText({ title: 'Save a checkpoint', text: 'The show as it is now, kept under this name until you delete it: before a rewrite, or the version from the first competition.', label: 'Checkpoint name', value: '', ok: 'Save checkpoint' });
+              if (!name) return;
+              if (await act.flush().then(() => addCheckpoint(show, name.slice(0, MAX_CHECKPOINT)))) showVersions();
+              else setError("This browser couldn't save the checkpoint. Save the show to a file instead.");
+            }} title="Keep the show as it is now under a name, until you delete it">Save a checkpoint…</button>
+          </div>
           {versions.length === 0 && <p style={{ opacity: 0.75 }}>No earlier versions yet. The first one is kept once you've worked on the show for a while.</p>}
           {versions.map((v) => (
             <div key={v.at} style={rowStyle}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div>{when(v.at)}</div>
+                <div>{v.name ? <><strong>{v.name}</strong> · checkpoint, {when(v.at)}</> : when(v.at)}</div>
                 <div style={{ fontSize: 12, opacity: 0.75, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.title || 'Untitled show'} · {size(v)}</div>
               </div>
-              <button data-version={v.at} aria-label={`Preview version saved ${when(v.at)}`} onClick={() => {
+              {v.name && <button onClick={async () => {
+                if (!await askConfirm({ title: `Delete the checkpoint "${v.name}"?`, text: "The show itself doesn't change. This can't be undone.", ok: 'Delete checkpoint', danger: true })) return;
+                if (await deleteVersion(show.id!, v.at)) showVersions(); else setError("This browser couldn't delete the checkpoint.");
+              }}>Delete…</button>}
+              <button data-version={v.at} aria-label={v.name ? `Preview checkpoint ${v.name}` : `Preview version saved ${when(v.at)}`} onClick={() => {
                 setError('');
-                try { setPreview({ show: normalizeFtl(parseShow(v.json)), at: v.at }); }
+                try { setPreview({ show: normalizeFtl(parseShow(v.json)), at: v.at, name: v.name }); }
                 catch { setError("This earlier version couldn't be read. Try another version."); }
               }}>Preview</button>
             </div>

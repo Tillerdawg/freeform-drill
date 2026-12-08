@@ -9,9 +9,12 @@ export const versionDue = (storedAt: number, lastVersionAt: number | undefined) 
 
 const day = (t: number) => new Date(t).toDateString(); // the director's own calendar day
 
-/** The version times to delete: everything except the newest RECENT, and the newest of each day in the last DAILY_DAYS. */
-export function versionsToDrop(times: number[], now: number): number[] {
-  const newest = [...times].sort((a, b) => b - a);
+/**
+ * The version times to delete: everything except the newest RECENT, and the newest of each day in the last DAILY_DAYS.
+ * Named checkpoints (`named`) are never deleted, and don't count toward either.
+ */
+export function versionsToDrop(times: number[], now: number, named: Set<number> = new Set()): number[] {
+  const newest = times.filter((t) => !named.has(t)).sort((a, b) => b - a);
   const keep = new Set(newest.slice(0, RECENT)), days = new Set<string>();
   for (const t of newest) {
     if (now - t > DAILY_DAYS * 86_400_000 || days.has(day(t))) continue;

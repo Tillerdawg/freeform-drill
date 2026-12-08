@@ -1218,3 +1218,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** a dialog with the choice each time (slower for the common case); typing in the Sets list only (it already shows the count, but read-only).
 - **Decision:** **Lands on count** under **Counts** in the Set tab, numbered as the Sets list numbers it (the opening set is count 0). It changes the counts of the move into the set. **Later sets move too** (on by default, and not remembered, since that's what changing Counts already does) shifts every later set; off, the later sets stay put and the next move takes the difference. Every move keeps at least 1 count, so the number is held to what fits (`landOn` in show.ts, with tests).
 
+## 2026-12-08 16:25 EST: Checkpoints, and comparing before a restore
+- **Who:** Jason chose to do it; Claude chose the details (*Jason can veto*).
+- **Context:** From the 2026-12-07 review: automatic versions roll off after 20 (and 60 days), so a director can't count on the version from before a rewrite or from a competition. And a preview showed an earlier copy without saying how it differs from now.
+- **Other options:** naming any automatic version after the fact (it may already be gone); a side-by-side field (too small on an iPad).
+- **Decision:** **Save a checkpoint…** at the top of the versions list keeps the show as it is now under a name (60 characters at most) until the director deletes it. Checkpoints are versions with a name, so they restore the same way, and the automatic cleanup skips them and doesn't count them. The preview says **Compared with now**: performers and sets added or gone (matched by their ids, so renaming doesn't count), sets whose counts changed, sets where spots differ, and a changed title. On the field, anyone standing somewhere else now gets the selection's gold ring, and the line under it says how many in words.
+

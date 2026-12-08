@@ -641,6 +641,34 @@ await journey('Lands on count: type where a set lands, moving the later sets or 
   await until([0, 10, 10], 'set 3 did not stay on count 20');
 });
 
+await journey('Checkpoints: name one, change the show, then compare and restore it', async (ctx) => {
+  const at = { p1: { x: 0, y: 30 } };
+  const show = { ...draft, id: 'journey-checkpoint', props: [], performers: [{ id: 'p1', section: 's1', number: 1 }], sets: [{ ...draft.sets[0], props: {}, pos: at }, { ...draft.sets[1], props: {}, pos: at }] };
+  const page = await editorWith(ctx, show);
+  const counts = () => page.evaluate(() => JSON.parse(localStorage.getItem('freeform:autosave')).sets[1].counts);
+  const versions = async () => {
+    await page.getByRole('button', { name: /^Show: / }).click();
+    await page.getByRole('button', { name: 'My shows…' }).click();
+    await page.getByRole('button', { name: /^Versions of / }).click();
+  };
+  await versions();
+  await page.getByRole('button', { name: 'Save a checkpoint…' }).click();
+  await page.getByRole('textbox', { name: 'Checkpoint name' }).fill('Before the rewrite');
+  await page.getByRole('button', { name: 'Save checkpoint' }).click();
+  await page.getByText('Before the rewrite').waitFor();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Go to set 2', exact: true }).click();
+  const box = page.getByRole('spinbutton', { name: 'Counts' });
+  await box.fill('12'); await box.press('Enter');
+  for (let k = 0; k < 40 && (await counts()) !== 12; k++) await page.waitForTimeout(150);
+  await versions();
+  await page.getByRole('button', { name: 'Preview checkpoint Before the rewrite' }).click();
+  await page.getByText('Counts changed in set 2.').waitFor();
+  await page.getByRole('button', { name: 'Restore this version' }).click();
+  for (let k = 0; k < 40 && (await counts()) !== 8; k++) await page.waitForTimeout(150);
+  check(await counts() === 8, 'restoring the checkpoint did not bring back 8 counts');
+});
+
 await browser.close();
 await new Promise((ok) => server.httpServer.close(ok));
 if (failed) { console.log(`${failed} journey(s) failed`); process.exit(1); }
