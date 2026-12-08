@@ -151,6 +151,7 @@ shot('shape-spiral', async () => {
 });
 shot('shape-star', async () => {
   const page = await editor();
+  await goSet(page, 4); // a set with a move into it, so the options show what the shape does to the move
   await box(page, { x: -13, y: 51 }, { x: 13, y: 29 });
   await page.keyboard.press('x'); // the Star shortcut
   await page.waitForTimeout(200);

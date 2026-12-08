@@ -2,13 +2,15 @@ import { createPortal } from 'react-dom';
 import { askConfirm } from './ConfirmDialog';
 import { IconAddPerformer, IconArc, IconArrow, IconBezier, IconBlock, IconCircle, IconCurve, IconDraw, IconLabels, IconLetters, IconLine, IconMirror, IconMove, IconPath, IconPolygon,
   IconRedo, IconRotate, IconSelect, IconShape, IconSidebar, IconSidebarLeft, IconSnap, IconSpiral, IconStar, IconText, IconTimeline, IconTimelineTop, IconTrash, IconUndo } from './icons';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { addBezierSegment, addCurvePoint, cleanText, coilGap, placeInner, type AssignBy, type Shape, type ShapeKind } from '../engine/shapes';
 import { distance } from '../engine/coords';
 import {
   addProp, addSetHere, newPropSpot, MAX_PROPS, removeProp, removeSet, setMarks, setStarts, chainOrder, clearFtl, closeCallsMemo, setFtlSmooth, newId, letterProblem, MAX_LETTER, counterMarch, flip, groupTurn, setFtlTurns, setTiming, setTurning, timingOf, label, mirrorSides, placeInSet, removePerformers, rotateScale, setFtl, setLabelSide, snapSelection,
-  closeInSet, type LabelSide, type Show,
+  closeInSet, moveSteps, carriesInto, type LabelSide, type Show,
 } from '../engine/show';
+import { fmtStep } from './format';
+import { STEP_TEXT } from '../field/drawField';
 import { curveSides } from '../field/labels';
 import { LabelCompass } from './LabelCompass';
 import type { Snap, Tool } from './Sidebar';
@@ -305,6 +307,31 @@ export function Menu({ label, name, panelName, title, disabled, pressed, openNow
 }
 
 /** The shape being edited: switch shapes, its options, and Done. In the sidebar's Select tab, so it never covers the field. */
+/**
+ * What the open shape does to the move into this set, live as the handles move (Jason, 2026-12-08): the biggest step, anyone
+ * passing closer than a step on the way (the dashed rings only check where they end up), and the later sets it carries into.
+ */
+function ShapeInfo({ show: live, onSet, ids }: { show: Show; onSet: number; ids: string[] }) {
+  const show = useDeferredValue(live); // the close-pass check runs every count of the move: let a handle drag stay smooth
+  if (onSet < 1 || !show.sets[onSet] || !ids.length) return null;
+  const mine = new Set(ids), name = (id: string) => { const p = show.performers.find((x) => x.id === id); return p ? label(show, p) : '?'; };
+  const steps = moveSteps(show, onSet), moving = ids.filter((id) => steps[id] && steps[id].per5 !== Infinity);
+  const worst = moving.length ? moving.reduce((a, b) => (steps[b].per5 < steps[a].per5 ? b : a)) : null;
+  const close = closeCallsMemo(show, onSet).filter((c) => mine.has(c.a) || mine.has(c.b)).sort((a, b) => a.d - b.d);
+  const into = carriesInto(show, onSet, ids), set = (k: number) => show.sets[k].name;
+  const words = { ok: '', yellow: ', big', red: ', very big' } as const;
+  return (
+    <div role="status" style={{ fontSize: 12, lineHeight: 1.4, marginTop: 6 }}>
+      <div>Biggest step into set {set(onSet)}: {worst ? <span style={{ color: STEP_TEXT[steps[worst].tier], fontWeight: steps[worst].tier === 'ok' ? 400 : 700 }}>
+        {fmtStep(steps[worst].per5)} ({name(worst)}){words[steps[worst].tier]}</span> : 'everyone holds'}</div>
+      <div>{close.length ? <span style={{ color: 'var(--danger)', fontWeight: 700 }}>
+        Too close on the way: {name(close[0].a)} and {name(close[0].b)}, {Math.round(close[0].d * 10) / 10} steps apart on count {close[0].count}{close.length > 1 ? ` (and ${close.length - 1} more ${close.length === 2 ? 'pair' : 'pairs'})` : ''}</span>
+        : 'No one passes closer than a step on the way.'}</div>
+      {into && <div>Also moves them in {into[0] === into[1] ? `set ${set(into[0])}` : `sets ${set(into[0])}–${set(into[1])}`}, where they hold.</div>}
+    </div>
+  );
+}
+
 const ASSIGN_HELP: Record<AssignBy, string> = {
   travel: 'Spots go to whoever has the shortest move from the set before, so paths don\'t cross. Performers keep their spots as you move the handles.',
   closest: 'Each performer takes the spot nearest where they stand in this set, even as you move the handles.',
@@ -312,8 +339,8 @@ const ASSIGN_HELP: Record<AssignBy, string> = {
   even: 'Spots are dealt so the biggest step anyone takes is as small as it can be, even if the total walking is a little longer.',
 };
 
-export function ShapePanel({ shape, startShape, updateShape, endShape, independentHandles, setIndependentHandles, assignBy, setAssignBy, show, onSet, pinned = [], unpinAll, pinMode = false, setPinMode }:
-  Pick<ToolbarProps, 'shape' | 'startShape' | 'updateShape' | 'endShape' | 'independentHandles' | 'setIndependentHandles' | 'assignBy' | 'setAssignBy' | 'show' | 'onSet'> & { pinned?: string[]; unpinAll?: () => void; pinMode?: boolean; setPinMode?: (on: boolean) => void }) {
+export function ShapePanel({ shape, startShape, updateShape, endShape, independentHandles, setIndependentHandles, assignBy, setAssignBy, show, onSet, pinned = [], unpinAll, pinMode = false, setPinMode, shapeIds = [] }:
+  Pick<ToolbarProps, 'shape' | 'startShape' | 'updateShape' | 'endShape' | 'independentHandles' | 'setIndependentHandles' | 'assignBy' | 'setAssignBy' | 'show' | 'onSet'> & { pinned?: string[]; unpinAll?: () => void; pinMode?: boolean; setPinMode?: (on: boolean) => void; shapeIds?: string[] }) {
   return (
     <>
       <div className="inspector-shape-picker" role="radiogroup" aria-label="Shape">
@@ -382,6 +409,7 @@ export function ShapePanel({ shape, startShape, updateShape, endShape, independe
               <button onClick={unpinAll} title="Let the pinned performers be dealt like everyone else">Unpin all</button>
             </>}
           </div>
+          <ShapeInfo show={show} onSet={onSet} ids={shapeIds} />
           {(() => { const n = closeInSet(show, onSet).length; return n > 0 && <p role="status" style={{ ...help, color: 'var(--danger)', opacity: 1 }}>
             {n} {n === 1 ? 'pair stands' : 'pairs stand'} less than a step apart, ringed with dashes on the field. Move the shape or its handles until the rings go away.</p>; })()}
           <div style={row}>
