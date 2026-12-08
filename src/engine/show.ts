@@ -163,6 +163,8 @@ export interface Show {
   /** Count-first layout: the show's music in named stretches (one per tune, or one for a one-tune file), typed up front.
    * The timeline runs to their total even before every set is written; past the last set, performers hold. */
   movements?: Movement[];
+  /** From the score, when its repeats move bars: each heard bar's printed number (index 0 = heard bar 1), so sheets can say "printed m. 5, second time". */
+  printedBars?: number[];
   /** Props: shapes on the field that can sit somewhere new in each set and move between sets. */
   props?: Prop[];
   /** A picture under the field to trace (a logo, a sketch): centered on (x, y), `w` steps wide. The picture itself stays in the browser that added it. */

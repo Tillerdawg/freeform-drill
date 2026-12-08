@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { printedMeasures } from '../engine/printedBars';
 import { wakeClick } from './click';
 import { peakBetween, timeAt } from '../engine/music';
 import { chrome, SET_COLORS, setColorShade, useTheme } from './palette';
@@ -409,6 +410,7 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
         <input aria-label="Measures" placeholder={cur > 0 ? 'e.g. 9–12' : 'e.g. 1–4'} value={show.sets[cur].measures ?? ''} style={{ width: big() ? 84 : 64 }}
           onChange={(e) => setShow((s) => setMeasures(s, cur, e.target.value))} />
       </label>
+      {printedMeasures(show.printedBars, show.sets[cur].measures) && <span style={{ width: '100%', fontSize: 12 }}>In the printed music: {printedMeasures(show.printedBars, show.sets[cur].measures).replace(/^printed /, '')}</span>}
       <SetTempo show={show} setShow={setShow} i={cur} />
     </div>
   );
