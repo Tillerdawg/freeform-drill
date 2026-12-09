@@ -4,8 +4,8 @@
 export const ES: Record<string, string> = {
   // Starting out and opening links
   'Downloading the show…': 'Descargando el show…',
-  'Open the show link your director sent you. It will be saved on this phone and work offline after that.':
-    'Abre el enlace del show que te mandó tu director. Se guardará en este teléfono y después funcionará sin internet.',
+  'Open the show link your director sent you. It will be saved on this phone. When it says Ready offline, it works with no signal.':
+    'Abre el enlace del show que te mandó tu director. Se guardará en este teléfono. Cuando diga Listo sin internet, funciona sin señal.',
   "Open the show link your director sent you. This phone can't save shows right now (its storage is full or turned off, as in a private window), so you'll need the link each time, and it won't work offline.":
     'Abre el enlace del show que te mandó tu director. Este teléfono no puede guardar shows ahora (su almacenamiento está lleno o desactivado, como en una ventana privada), así que necesitarás el enlace cada vez y no funcionará sin internet.',
   "What's FreeFORM Drill?": '¿Qué es FreeFORM Drill?',

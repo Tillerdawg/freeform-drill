@@ -683,7 +683,7 @@ await journey('Support FreeFORM sits beside the sun/moon button, opens Ko-fi in 
   await page.evaluate(() => { window.open = (url, target) => { window.__opened = [url, target]; return null; }; }); // no real trip to Ko-fi
   const support = page.locator('.topbar').getByRole('button', { name: 'Support FreeFORM', exact: true });
   check(await support.isVisible(), 'no Support FreeFORM button in the top bar');
-  const next = await support.evaluate((b) => b.nextElementSibling?.querySelector('button')?.getAttribute('aria-label') ?? '');
+  const next = await support.evaluate((b) => b.parentElement.nextElementSibling?.querySelector('button')?.getAttribute('aria-label') ?? '');
   check(/light mode|dark mode/i.test(next), `the sun/moon button isn't next to Support (found "${next}")`);
   await support.click();
   const opened = await page.evaluate(() => window.__opened);
@@ -691,6 +691,31 @@ await journey('Support FreeFORM sits beside the sun/moon button, opens Ko-fi in 
   await page.setViewportSize({ width: 860, height: 700 }); await page.waitForTimeout(300);
   check(await support.isVisible(), 'Support left the top bar in a narrow window');
   check((await support.innerText()).trim() === '', 'Support still shows words in a narrow window, not just the mug');
+});
+
+await journey('The top bar never hides a button off its edge: what does not fit is in More, by name', async (ctx) => {
+  const page = await editorWith(ctx, { ...draft, id: 'journey-more', title: 'A show with a fairly long title' });
+  const offEdge = () => page.evaluate(() => {
+    const bar = document.querySelector('.topbar'), right = bar.getBoundingClientRect().right;
+    return [...bar.querySelectorAll('button')].filter((b) => b.offsetParent && b.getBoundingClientRect().right > right + 1).map((b) => b.getAttribute('aria-label') || b.textContent);
+  });
+  const more = page.locator('.topbar').getByRole('button', { name: 'More', exact: true });
+  check(!(await more.count()), 'More shows in a wide window, where everything fits');
+  for (const width of [1024, 768, 640, 320]) {
+    await page.setViewportSize({ width, height: 700 }); await page.waitForTimeout(300);
+    const off = await offEdge();
+    check(!off.length, `at ${width} px these are off the edge: ${off.join(', ')}`);
+    if (width >= 640) check(await page.locator('.topbar').getByRole('button', { name: 'Support FreeFORM', exact: true }).isVisible(), `Support left the bar at ${width} px`);
+  }
+  check(await more.isVisible(), 'no More button in a 320 px window');
+  await more.click();
+  const panel = page.getByRole('region', { name: 'More' });
+  for (const name of ['Find set or performer…', 'How-to guide', 'Sidebar on the left', 'Support FreeFORM']) check(await panel.getByRole('button', { name }).first().isVisible(), `More has no ${name}`);
+  const before = await page.evaluate(() => document.documentElement.dataset.theme ?? '');
+  await panel.getByRole('button', { name: /^(Dark|Light) mode$/ }).click();
+  check(await page.evaluate(() => document.documentElement.dataset.theme ?? '') !== before, 'the theme button in More did nothing');
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(300);
+  check(!(await more.count()), 'More stayed after the window got wide again');
 });
 
 await browser.close();
