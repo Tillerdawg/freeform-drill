@@ -4,7 +4,7 @@ import { DEFAULT_TEMPO, openingTempo, tempoMap } from '../engine/tempo';
 import { ThemeButton } from '../ui/ThemeButton';
 // Performer / staff view: read-only playback of a shared show, centered on "my" dot. Built for phones: upright, a performer
 // sees their dots as a list (My dots); sideways, the field and playback. A switch overrides the phone's orientation.
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { STEP_LIMIT, fieldDepth, readout, type Point } from '../engine/coords';
 import { decodeShow, fetchHosted, LOAD_PREFIX, linkHash, parseHosted, SHARE_PREFIX } from '../engine/share';
 // The QR reader is big; only a scan loads it. If that fails (offline, or a site update since this page opened removed the
@@ -96,6 +96,10 @@ export function Perform() {
   const [playing, setPlaying] = useState(false);
   const [typedBpm, setBpm] = useState<number | null>(null); // the Tempo box, once the performer changes it; until then the show's opening tempo
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // The field can appear after the show does (the upright Find my dot screen comes first), so its sizing and pinch handlers
+  // set up when the canvas itself arrives, not when the show loads.
+  const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
+  const canvasMounted = useCallback((el: HTMLCanvasElement | null) => { canvasRef.current = el; setCanvasEl(el); }, []);
   const [size, setSize] = useState<[number, number]>([0, 0]);
   const dpr = window.devicePixelRatio || 1;
 
@@ -299,7 +303,7 @@ export function Perform() {
       c.removeEventListener('gesturestart', stop); c.removeEventListener('gesturechange', stop);
       c.removeEventListener('touchstart', down); c.removeEventListener('touchmove', move); c.removeEventListener('touchend', up); c.removeEventListener('touchcancel', up);
     };
-  }, [!!show]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [canvasEl]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const c = canvasRef.current;
@@ -307,7 +311,7 @@ export function Perform() {
     const ro = new ResizeObserver(() => { c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr; setSize([c.width, c.height]); });
     ro.observe(c);
     return () => ro.disconnect();
-  }, [dpr, !!show]);
+  }, [dpr, canvasEl]);
 
   const me = state?.me && state.me !== STAFF ? show?.performers.find((p) => p.id === state.me) : undefined;
   // Upright: My dots. Sideways: the field. The switch overrides it (for a phone locked upright) until the phone turns again.
@@ -710,7 +714,7 @@ export function Perform() {
       <div className="perform-meta">{meta}</div>
       </div>
       <div className="perform-field">
-        <canvas ref={canvasRef} role="img" aria-label={tr('The drill on the field. Your set and spot are written out in the line with it.')} style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }}
+        <canvas ref={canvasMounted} role="img" aria-label={tr('The drill on the field. Your set and spot are written out in the line with it.')} style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }}
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
             touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });

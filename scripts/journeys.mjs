@@ -553,6 +553,12 @@ await journey('An upright phone opens a new show on Find my dot, not the sideway
     const help = page.getByRole('link', { name: /How it works for performers/ });
     await help.evaluate((a) => a.closest('.perform-dots').scrollTo(0, 1e6)); await page.waitForTimeout(200);
     check(await help.evaluate((a) => { const r = a.getBoundingClientRect(); return a.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), 'Previous / Next covers the How it works link');
+    // Turned sideways after the first screen, the field is sized and drawn (it didn't exist when the show loaded).
+    await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(800);
+    const field = await page.evaluate(() => { const c = document.querySelector('canvas'); if (!c) return null;
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let ink = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) ink++; return { w: c.width, ink }; });
+    check(field && field.w !== 300 && field.ink > 0, `the field is blank after turning the phone sideways (${JSON.stringify(field)})`);
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400);
     await page.reload();
     await page.locator('.dot-card').first().waitFor().catch(() => { throw new Error('the pick was forgotten after a reload'); });
     // Staff: the whole field (laid out sideways), kept too.

@@ -119,6 +119,7 @@ Jason asked another AI agent to audit the docs, the code, and the live site. Cla
 - [x] On a phone's first open, an upright **Find my dot** before the sideways field (2026-12-09), with **I'm staff: show the whole field** and the **Ready offline** status. The choice is kept with the show. Also: the coffee mug sits in the middle of the Support button when it's alone.
 - [x] The shape inspector (2026-12-09): a first line in drill words ("Shaping F1–8 into set 2 · 16 counts from set 1"), the **Who goes where** explanation beside its menu, **Pin someone to a spot** folded until asked for (it opens by itself once someone is pinned), and the selection's other tools under **Selection tools** while a shape is open.
 - [x] From checking on the iPad and iPhone simulators (2026-12-09): the top bar shortens Find's and Support's labels before any button moves into **More** (an iPad on its side had sent View away while Find still said "set or performer"), and the phone's "How it works for performers" link is no longer hidden under **Previous set** and **Next set**.
+- [x] Fixed (2026-12-09, found on the iPhone SE simulator): after the new **Find my dot** screen, turning the phone sideways showed a blank field until a reload. The field's sizing now starts when the field appears, not when the show loads.
 - [ ] Next (the review's gate): a no-coaching test with real directors (roster, a 16-count arc, find the hardest step, a student opens their dot) before more UI changes.
 
 ## Later milestones (rough order)
