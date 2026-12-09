@@ -261,7 +261,7 @@ The timeline then runs the full length, with the part you haven't written yet st
 
 1. Select the performers you want in the shape.
 2. Open **Shape** and pick **Line**, **Arc**, **Curve**, **Bézier**, **Circle**, **Polygon**, **Star**, **Spiral**, **Block**, or **Letters**. Or press its letter (see [Keyboard shortcuts](#keyboard-shortcuts)).
-3. The sidebar opens to its **Select** tab, where the shape's options are, so nothing covers the field. Drag the blue handles on the field to adjust the shape. Choose **Even** spacing, or **Every** so many steps.
+3. The sidebar opens to its **Select** tab, where the shape's options are, so nothing covers the field. Their first line says what you're doing in drill words, like "Shaping F1–8 into set 2 · 16 counts from set 1". Drag the blue handles on the field to adjust the shape. Choose **Even** spacing, or **Every** so many steps. While a shape is open, the selection's other tools (**Lasso**, groups, notes, and the rest) fold under **Selection tools**, so the shape's own controls come first. Click it to open them.
 4. Click **Done** (or press Esc) when it looks right.
 
 **What the shape does to the move.** Under **Who goes where**, three lines change as you drag the handles: the **biggest step** into this set and who takes it (with "big" or "very big" in words when it's past the warnings), anyone who **passes closer than a step on the way** (the pair, how close, and on what count), and the later sets the shape **also moves**, where these performers hold the same spot (check **This set only** to keep it in this set). Switch **Who goes where** to **Even steps** and watch the biggest step shrink.
@@ -279,11 +279,11 @@ While you shape, anyone whose new spot is less than a step from someone else get
 
 Your choice stays for the next shape, until you change it or close FreeFORM.
 
-**Pinning someone to a spot.** To put a performer on a certain spot of the shape (the soloist in the center, the drum major on the end), drag them onto that spot while the shape is open. They're pinned there, with a square around them, and everyone else is dealt around them the way **Who goes where** says. They stay on that spot as you drag the handles or change **Who goes where**. Tap a pinned performer to unpin them, or click **Unpin all** in the shape's options, which also list who's pinned. Tapping someone who isn't pinned pins them where they are.
+**Pinning someone to a spot.** To put a performer on a certain spot of the shape (the soloist in the center, the drum major on the end), drag them onto that spot while the shape is open. They're pinned there, with a square around them, and everyone else is dealt around them the way **Who goes where** says. They stay on that spot as you drag the handles or change **Who goes where**. Tap a pinned performer to unpin them, or click **Unpin all** under **Pin someone to a spot** in the shape's options, which also lists who's pinned. That section stays folded until you ask for it, and opens by itself once someone is pinned. Tapping someone who isn't pinned pins them where they are.
 
-The performers on the ends of a line or an arc stand under its handles, so pressing them grabs the handle. To move one of them, turn on **Pin** in the shape's options first: while it's on, a press always goes to the performer, not the handle. Turn it off to drag the handles again. It turns off when you finish the shape.
+The performers on the ends of a line or an arc stand under its handles, so pressing them grabs the handle. To move one of them, open **Pin someone to a spot** in the shape's options and turn on **Pin** first: while it's on, a press always goes to the performer, not the handle. Turn it off to drag the handles again. It turns off when you finish the shape.
 
-**Pinning without dragging.** With a keyboard, or if dragging is fiddly on a tablet, use the **Put** row in the shape's options: choose the performer (the list shows the spot each one is on now), type the spot number (1 is where the shape starts), and click **Pin there**. It pins them the same way a drag does.
+**Pinning without dragging.** With a keyboard, or if dragging is fiddly on a tablet, use the **Put** row under **Pin someone to a spot** in the shape's options: choose the performer (the list shows the spot each one is on now), type the spot number (1 is where the shape starts), and click **Pin there**. It pins them the same way a drag does.
 
 **Swap spots.** To trade two performers' spots outside a shape, select just those two and click **Swap spots** in the **Select** tab, under the line that says how far apart they are. Like any move, the swap carries forward through holds, or not, with **This set only**.
 

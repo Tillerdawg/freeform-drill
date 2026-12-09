@@ -96,6 +96,7 @@ function ThisSetOnly({ show, cur, ids, on, setOn, mid }: { show: Show; cur: numb
 
 export function Sidebar(p: Props) {
   const { show, setShow, onSet, selected } = p;
+  const [selOpen, setSelOpen] = useState(false); // the Selection tools while shaping
   const cur = onSet >= 0 ? onSet : locate(show, p.t).to;
   const one = selected.size === 1 ? show.performers.find((x) => selected.has(x.id)) : undefined;
   const ids = [...selected];
@@ -287,7 +288,10 @@ export function Sidebar(p: Props) {
         {p.tab === 'select' && <div style={{ marginTop: -1 }}>
           {p.shape && <section style={box} aria-label={`Shape: ${p.shape.kind}`}><strong>Shape</strong>{p.shapePanel}</section>}
           {p.spacing && <SpacingPanel show={show} s={p.spacing} setMode={p.spacingMode} end={p.endSpacing} />}
-          {selectionPanel}
+          {/* While shaping, the selection's other tools fold away so the shape's own controls come first (Hermes review,
+              2026-12-09). One click opens them; they're back as usual after Done. */}
+          {p.shape ? <details open={selOpen} onToggle={(e) => setSelOpen(e.currentTarget.open)} style={{ margin: '8px 0' }}>
+            <summary style={{ fontWeight: 600 }}>Selection tools</summary>{selectionPanel}</details> : selectionPanel}
         </div>}
         {/* Hidden, not unmounted: open sections and drafts stay as they were when you come back. */}
         <div style={{ display: p.tab === 'show' ? 'contents' : 'none' }}>
