@@ -124,19 +124,18 @@
         align-items: center; gap: 4px; box-sizing: border-box; padding: 5px 12px 5px 0; border-top: 1px solid var(--line); overflow: auto; }
       @media (max-width: 820px) { :where(.big) .tb-long { display: none; } }
       @media (max-width: 1600px) { .tb-long-xl { display: none; } } /* with performers picked, the icons and words fit a 1440 screen: "Rotate", "Snap", "Reset" (the tooltips say the rest) */
-      /* An upright iPad (mini, 744 wide, and up to 900): the top bar's buttons sit closer, and the sun/moon button moves
-         into Layout, so everything fits without scrolling (it ran 136 px past the edge). */
+      /* An upright iPad (mini, 744 wide, and up to 900): the top bar's buttons sit closer. Whatever still doesn't fit goes
+         into More (topBarFit.ts), so nothing scrolls out of sight. */
       /* An iPad on its side (up to 1200): Support is just its coffee mug, and the top bar's buttons sit a little closer, so the
          sun/moon button still fits (it had 12 px to spare before Support joined the bar). Before the upright-iPad rules, which win. */
       @media (max-width: 1200px) { :where(.big) .support-word { display: none; } :where(.big) .topbar { gap: 8px !important; } :where(.big) .topbar button { padding-left: 7px; padding-right: 7px; } }
-      .topbar-narrow-only { display: none; }
       @media (max-width: 900px) {
         :where(.big) .topbar { gap: 4px !important; }
         :where(.big) .topbar button { padding-left: 7px; padding-right: 7px; }
-        .topbar-show > .tb-menu > button { max-width: clamp(96px, 21vw, 154px); overflow: hidden; text-overflow: ellipsis; }
-        :where(.big) .topbar-wide-only { display: none; }
-        :where(.big) .topbar-narrow-only { display: block; }
+        .topbar-show > .tb-menu > button { max-width: clamp(64px, 21vw, 154px); overflow: hidden; text-overflow: ellipsis; }
       }
+      /* A phone-width window, or a computer zoomed to 400% (WCAG reflow): the logo leaves the top bar so More still fits. */
+      @media (max-width: 480px) { .topbar > .tb-long-sm { display: none !important; } .topbar { gap: 6px !important; } }
       @media (max-width: 1100px) { :where(.big) .tb-long-md { display: none; } } /* "Snap to grid" → "Snap", "Rotate & Scale" → "Rotate": the tools row fits an iPad mini on its side */ /* "Snap to grid" → "Snap": the row fits an upright iPad mini */
       /* Narrower still (an open iPhone Duo, 669 px): Select / Add / Delete, "Reset", no "FreeFORM" title, snugger padding.
          Buttons stay 44 px tall, and screen readers still hear the full names. */

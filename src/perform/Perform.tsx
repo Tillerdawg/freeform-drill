@@ -487,7 +487,7 @@ export function Perform() {
         <h1><img src={theme === 'light' ? '../logo-light.svg' : '../logo.svg'} alt="FreeFORM Drill" style={{ width: 'min(280px, 100%)', display: 'block' }} /></h1>
         {error ? <p role="alert">{tr(error)}</p>
           : location.hash.startsWith(LOAD_PREFIX) ? <p>{tr('Downloading the show…')}</p>
-          : canStore() ? <p>{tr('Open the show link your director sent you. It will be saved on this phone and work offline after that.')}</p>
+          : canStore() ? <p>{tr('Open the show link your director sent you. It will be saved on this phone. When it says Ready offline, it works with no signal.')}</p>
           : <p>{tr("Open the show link your director sent you. This phone can't save shows right now (its storage is full or turned off, as in a private window), so you'll need the link each time, and it won't work offline.")}</p>}
 <PasteLink />
         {isPhone() && <p>{tr('Writing drill? Open freeformdrill.org on a computer or an iPad. A phone only shows the drill the way performers see it.')}</p>}

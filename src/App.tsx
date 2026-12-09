@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { openingTempo, tempoMap } from './engine/tempo';
 import { distance, insidePolygon, readout, type FieldSpec, type Point } from './engine/coords';
 import { bigStepTarget, newlyStraight, reviewShow, splitDismissed, type Issue } from './engine/review';
@@ -53,6 +53,7 @@ import { PrintDialog } from './print/Print';
 import { ShareDialog } from './perform/ShareDialog';
 import { PALETTE, setTheme, useTheme } from './ui/palette';
 import { ThemeButton } from './ui/ThemeButton';
+import { nextTucked, tuckedItems, type TopItem } from './ui/topBarFit';
 import { big, layoutPref, setBig, setLayoutPref } from './ui/layout';
 import { RosterImport } from './ui/RosterImport';
 import { practiceShow, sampleShow } from './engine/sample';
@@ -575,6 +576,58 @@ export function App() {
     browserOk: saveFailed === 'no', paused: !!otherTab, unexported, fileSavedAt, revision: show.revision, changedSincePublish: revisionLabel(show).endsWith('+ changes'),
     when: whenLabel,
   });
+  // The top bar's right-hand buttons that don't fit go into More (nothing scrolls out of sight, and the bar never wraps).
+  const topBar = useRef<HTMLDivElement>(null), topRoom = useRef<HTMLSpanElement>(null);
+  const topWidths = useRef<Partial<Record<TopItem, number>>>({});
+  const [tucked, setTucked] = useState(0);
+  const fitTop = useCallback(() => {
+    const bar = topBar.current, room = topRoom.current;
+    if (!bar || !room) return;
+    bar.querySelectorAll<HTMLElement>('[data-top]').forEach((e) => { topWidths.current[e.dataset.top as TopItem] = e.offsetWidth; });
+    const style = getComputedStyle(room), more = bar.querySelector<HTMLElement>('[data-top-more]')?.offsetWidth ?? 0;
+    setTucked((n) => nextTucked(n, {
+      overflow: bar.scrollWidth > bar.clientWidth + 1, room: room.clientWidth - parseFloat(style.paddingLeft), gap: parseFloat(getComputedStyle(bar).columnGap) || 0, more, widths: topWidths.current,
+    }));
+  }, []);
+  useLayoutEffect(fitTop, [fitTop, tucked, show.title, show.revision, show.performers.length, saved.short, theme, bigButtons, fileError, tool]);
+  useEffect(() => { const ro = new ResizeObserver(fitTop); if (topBar.current) ro.observe(topBar.current); return () => ro.disconnect(); }, [fitTop]);
+  const hasTop = (k: TopItem) => !tuckedItems(tucked).includes(k);
+  // The Export, Help, and View menus' items: in their menus, or in More when those menus are tucked away.
+  const exportItems = (close: () => void) => <>
+              <button onClick={() => { close(); setPrinting(true); }} title="Dot sheets and drill charts (print or save as PDF)">Print…</button>
+              <button onClick={() => { close(); setVideo(true); }} title="An MP4 video of the show, with the music, for a group chat or the boosters">Video…</button>
+  </>;
+  const helpItems = (close: () => void) => <>
+              <span className="menu-head">Learn</span>
+              <button onClick={() => { close(); window.open(GUIDE, '_blank', 'noopener'); }} title="The step-by-step guide, with pictures (opens in a new tab)">How-to guide</button>
+              <button onClick={() => { close(); startGs(); }} disabled={!!gsDid} title={gsDid ? 'The checklist is already on for this show' : 'A short checklist from a blank field to your first move, checked in Review'}>Getting started checklist</button>
+              <button onClick={() => { close(); hideGs(); startSb(); }} disabled={!!sbDid} title={sbDid ? 'The checklist is already on for this show' : 'A short checklist for getting this show onto your performers\' phones, with a message to send them'}>Send it to your band</button>
+              <button onClick={() => { close(); setShowKeys(true); }} title="Every keyboard shortcut on one page (or press ? anywhere in the editor)">Keyboard shortcuts</button>
+              <button onClick={() => { close(); setRecovering(true); }} title="Undo, earlier versions, a missing show, a new computer, or a show you published: what happened, and the button that fixes it">Get a show back</button>
+              <span className="menu-head">Examples (each opens as its own show; yours stays in My shows)</span>
+              <button className="menu-two" onClick={() => { close(); trySample(); }}>Try the sample show<span>A finished 47-performer show to look around in</span></button>
+              <button className="menu-two" onClick={() => { close(); trySample(true); }}>Try the practice show<span>The same show with 3 problems to find and fix, explained in its notes</span></button>
+              <span className="menu-head">FreeFORM Drill</span>
+              <button className="primary" onClick={() => { close(); setFeedback(true); }} title="Report a problem or suggest something: it goes straight to the developer, with no account needed">Send feedback</button>
+              <button className="primary" onClick={() => { close(); window.open('https://ko-fi.com/tillerdawg', '_blank', 'noopener'); }} title="FreeFORM is free and always will be. A tip on Ko-fi helps with hosting (opens in a new tab)">Support FreeFORM</button>
+              <button className="primary" onClick={() => { close(); window.open('../', '_blank', 'noopener'); }} title="FreeFORM Drill's front page: what it is, privacy, and coming from Pyware (opens in a new tab)">About FreeFORM Drill</button>
+              <button className="primary" onClick={() => { close(); window.open('https://github.com/Tillerdawg/freeform-drill', '_blank', 'noopener'); }} title="FreeFORM Drill is open source: browse the code, the plan, and the decisions behind it on GitHub (opens in a new tab)">See the code on GitHub</button>
+              <button className="primary" onClick={() => { close(); window.open('../licenses.txt', '_blank', 'noopener'); }} title="The open-source work FreeFORM Drill is built with, and each one's license (opens in a new tab)">Open-source credits</button>
+  </>;
+  const viewItems = (close: () => void) => <>
+              <button aria-pressed={sideLeft} onClick={() => { close(); setSideLeft(!sideLeft); setLayoutPref('sideLeft', !sideLeft); }}><Check on={sideLeft} />Sidebar on the left</button>
+              <button aria-pressed={timelineTop} onClick={() => { close(); setTimelineTop(!timelineTop); setLayoutPref('timelineTop', !timelineTop); }}><Check on={timelineTop} />Timeline at the top</button>
+              <button aria-pressed={whiteField} onClick={() => { close(); setWhiteField(!whiteField); setLayoutPref('whiteField', !whiteField); }}
+                title={`The ${show.surface ? 'floor' : 'field'}'s look while you write. Printed charts are always black on white.`}>
+                {/* A court or a custom floor isn't green: it switches between its floor color and white. */}
+                <Check on={whiteField} />{show.surface ? 'White floor' : 'White field'}</button>
+              {/* A touch screen always has them. */}
+              {!coarse() && <button aria-pressed={bigButtons} onClick={() => { close(); setBig(!bigButtons); setBigButtons(!bigButtons); }}
+                title="Every button and box at least 44 by 44 pixels: easier to hit, with a little less room for the field"><Check on={bigButtons} />Large buttons</button>}
+  </>;
+  const shareLabel = show.revision ? 'Publish update…' : 'Share…';
+  const support = () => window.open('https://ko-fi.com/tillerdawg', '_blank', 'noopener');
+  const supportTitle = 'FreeFORM is free and always will be. A tip on Ko-fi helps with hosting (opens in a new tab)';
   // The FTL group the selection is, exactly, in the move into this set (where Add turns puts the leader's turning points).
   const ftlGroup = onSet > 0 ? show.sets[onSet].ftl?.find((g) => g.order.length === selected.size && g.order.every((id) => selected.has(id))) : undefined;
   useEffect(() => { if (tool === 'turn' && !ftlGroup) setTool('select'); }, [tool, ftlGroup]);
@@ -1385,7 +1438,7 @@ export function App() {
       {/* Fixed height, no wrapping: nothing up here may resize the field (a canvas resize clears it, which flashes). */}
       <header style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
       {/* The logo, a hint, and the theme button; the hint gives up space first. */}
-      <div className="topbar" style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '0 12px', height: big() ? 56 : 40, flexShrink: 0, whiteSpace: 'nowrap', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
+      <div ref={topBar} className="topbar" style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '0 12px', height: big() ? 56 : 40, flexShrink: 0, whiteSpace: 'nowrap', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
         {/* The small logo; just the curve when the window is narrow. */}
         <span className="tb-long-sm" style={{ flex: 'none', display: 'flex' }}>
           <picture><source media="(max-width: 1000px)" srcSet={theme === 'light' ? '../mark-light.svg' : '../mark.svg'} />
@@ -1419,68 +1472,56 @@ export function App() {
                 onClick={() => (saved.fix === 'publish' ? setSharing(true) : void save())}>{saved.short}</button>
             : <span className={saved.attention ? 'save-short attention' : 'save-short'} title={saved.label}>{saved.short}</span>}
         </span>
-        <span style={{ flex: '1 1 0', fontSize: 12, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'right', paddingLeft: 8, whiteSpace: 'nowrap' }}>
+        <span ref={topRoom} style={{ flex: '1 1 0', fontSize: 12, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'right', paddingLeft: 8, whiteSpace: 'nowrap' }}>
           {fileError ? <span role="alert" style={{ color: 'var(--danger)' }}>{fileError}</span>
             : tool === 'turn' && <span style={{ color: 'var(--gold)' }}>{coarse() ? "Tap the field for each of the leader's turns, in marching order, then tap Select" : "Click the field for each of the leader's turns, in marching order. Esc when done"}</span>}
         </span>
-        {/* Getting the drill to the band is the payoff: Share in reach, printing and video under Export. */}
-        <span style={{ flex: 'none' }}>
-          <button className="primary" onClick={() => setSharing(true)} disabled={!show.performers.length} title="A link that opens this show on performers' and staff phones"><IconShare />{show.revision ? 'Publish update…' : 'Share…'}</button>
-        </span>
-        <span style={{ flex: 'none' }}>
+        {/* Getting the drill to the band is the payoff: Share in reach, printing and video under Export. Each of these leaves
+            for More, from the right, when the bar runs short of room (topBarFit.ts). */}
+        {hasTop('share') && <span data-top="share" style={{ flex: 'none' }}>
+          <button className="primary" onClick={() => setSharing(true)} disabled={!show.performers.length} title="A link that opens this show on performers' and staff phones"><IconShare />{shareLabel}</button>
+        </span>}
+        {hasTop('export') && <span data-top="export" style={{ flex: 'none' }}>
           <Menu label={<><IconExport />Export</>} name="Export" title="Print dot sheets and drill charts, or make a video" disabled={show.performers.length ? undefined : 'Add performers first'}>{(close) => (
-            <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>
-              <button onClick={() => { close(); setPrinting(true); }} title="Dot sheets and drill charts (print or save as PDF)">Print…</button>
-              <button onClick={() => { close(); setVideo(true); }} title="An MP4 video of the show, with the music, for a group chat or the boosters">Video…</button>
-            </div>
+            <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>{exportItems(close)}</div>
           )}</Menu>
-        </span>
-        <button style={{ flex: 'none' }} onClick={() => setFinding('set')} title="Go to a set or measure, find a performer, or find a tool by what you want to do">Find<span className="find-long"> set or performer</span>…</button>
-        <span style={{ flex: 'none' }}>
+        </span>}
+        {hasTop('find') && <span data-top="find" style={{ flex: 'none' }}>
+          <button onClick={() => setFinding('set')} title="Go to a set or measure, find a performer, or find a tool by what you want to do">Find<span className="find-long"> set or performer</span>…</button>
+        </span>}
+        {hasTop('help') && <span data-top="help" style={{ flex: 'none' }}>
           <Menu label={<><IconHelp />Help</>} name="Help" title="The how-to guide, step-by-step checklists, getting a show back, and the sample and practice shows">{(close) => (
-            <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 280 }}>
-              <span className="menu-head">Learn</span>
-              <button onClick={() => { close(); window.open(GUIDE, '_blank', 'noopener'); }} title="The step-by-step guide, with pictures (opens in a new tab)">How-to guide</button>
-              <button onClick={() => { close(); startGs(); }} disabled={!!gsDid} title={gsDid ? 'The checklist is already on for this show' : 'A short checklist from a blank field to your first move, checked in Review'}>Getting started checklist</button>
-              <button onClick={() => { close(); hideGs(); startSb(); }} disabled={!!sbDid} title={sbDid ? 'The checklist is already on for this show' : 'A short checklist for getting this show onto your performers\' phones, with a message to send them'}>Send it to your band</button>
-              <button onClick={() => { close(); setShowKeys(true); }} title="Every keyboard shortcut on one page (or press ? anywhere in the editor)">Keyboard shortcuts</button>
-              <button onClick={() => { close(); setRecovering(true); }} title="Undo, earlier versions, a missing show, a new computer, or a show you published: what happened, and the button that fixes it">Get a show back</button>
-              <span className="menu-head">Examples (each opens as its own show; yours stays in My shows)</span>
-              <button className="menu-two" onClick={() => { close(); trySample(); }}>Try the sample show<span>A finished 47-performer show to look around in</span></button>
-              <button className="menu-two" onClick={() => { close(); trySample(true); }}>Try the practice show<span>The same show with 3 problems to find and fix, explained in its notes</span></button>
-              <span className="menu-head">FreeFORM Drill</span>
-              <button className="primary" onClick={() => { close(); setFeedback(true); }} title="Report a problem or suggest something: it goes straight to the developer, with no account needed">Send feedback</button>
-              <button className="primary" onClick={() => { close(); window.open('https://ko-fi.com/tillerdawg', '_blank', 'noopener'); }} title="FreeFORM is free and always will be. A tip on Ko-fi helps with hosting (opens in a new tab)">Support FreeFORM</button>
-              <button className="primary" onClick={() => { close(); window.open('../', '_blank', 'noopener'); }} title="FreeFORM Drill's front page: what it is, privacy, and coming from Pyware (opens in a new tab)">About FreeFORM Drill</button>
-              <button className="primary" onClick={() => { close(); window.open('https://github.com/Tillerdawg/freeform-drill', '_blank', 'noopener'); }} title="FreeFORM Drill is open source: browse the code, the plan, and the decisions behind it on GitHub (opens in a new tab)">See the code on GitHub</button>
-              <button className="primary" onClick={() => { close(); window.open('../licenses.txt', '_blank', 'noopener'); }} title="The open-source work FreeFORM Drill is built with, and each one's license (opens in a new tab)">Open-source credits</button>
-            </div>
+            <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 280 }}>{helpItems(close)}</div>
           )}</Menu>
-        </span>
-        <span style={{ flex: 'none' }}>
-          {/* View (Jason): on/off settings for how the editor looks, each with a check when it's on. */}
+        </span>}
+        {/* View (Jason): on/off settings for how the editor looks, each with a check when it's on. */}
+        {hasTop('view') && <span data-top="view" style={{ flex: 'none' }}>
           <Menu label={<><IconLayout />View</>} name="View" title={`Put the sidebar on the left and the timeline on top, switch to a white ${show.surface ? 'floor' : 'field'}, or use large buttons`}>{(close) => (
-            <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>
-              <button aria-pressed={sideLeft} onClick={() => { close(); setSideLeft(!sideLeft); setLayoutPref('sideLeft', !sideLeft); }}><Check on={sideLeft} />Sidebar on the left</button>
-              <button aria-pressed={timelineTop} onClick={() => { close(); setTimelineTop(!timelineTop); setLayoutPref('timelineTop', !timelineTop); }}><Check on={timelineTop} />Timeline at the top</button>
-              <button aria-pressed={whiteField} onClick={() => { close(); setWhiteField(!whiteField); setLayoutPref('whiteField', !whiteField); }}
-                title={`The ${show.surface ? 'floor' : 'field'}'s look while you write. Printed charts are always black on white.`}>
-                {/* A court or a custom floor isn't green: it switches between its floor color and white. */}
-                <Check on={whiteField} />{show.surface ? 'White floor' : 'White field'}</button>
-              {/* A touch screen always has them. */}
-              {!coarse() && <button aria-pressed={bigButtons} onClick={() => { close(); setBig(!bigButtons); setBigButtons(!bigButtons); }}
-                title="Every button and box at least 44 by 44 pixels: easier to hit, with a little less room for the field"><Check on={bigButtons} />Large buttons</button>}
-              {/* On a narrow touch screen the sun/moon button leaves the top bar to make room, and lives here (index.html). */}
-              <button className="topbar-narrow-only" onClick={() => { close(); setTheme(theme === 'light' ? 'dark' : 'light'); }}>{theme === 'light' ? 'Dark mode' : 'Light mode'}</button>
-            </div>
+            <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>{viewItems(close)}</div>
           )}</Menu>
-        </span>
+        </span>}
         {/* Support (Jason): the Ko-fi tip jar in plain sight, beside the sun/moon button, green with a coffee mug. "Support FreeFORM", then "Support",
-            then the mug alone as the bar runs short of room; screen readers always hear the full name. On an upright iPad it
-            leaves the bar, like the sun/moon button, and Help still has it (index.html). */}
-        <button className="primary topbar-wide-only" style={{ flex: 'none' }} aria-label="Support FreeFORM" onClick={() => window.open('https://ko-fi.com/tillerdawg', '_blank', 'noopener')}
-          title="FreeFORM is free and always will be. A tip on Ko-fi helps with hosting (opens in a new tab)"><IconCoffee /><span className="support-word">Support<span className="find-long"> FreeFORM</span></span></button>
-        <span className="topbar-wide-only" style={{ flex: 'none' }}><ThemeButton /></span>
+            then the mug alone as the bar runs short of room; screen readers always hear the full name. Help always has it too. */}
+        {hasTop('support') && <span data-top="support" style={{ flex: 'none' }}>
+          <button className="primary" aria-label="Support FreeFORM" onClick={support} title={supportTitle}><IconCoffee /><span className="support-word">Support<span className="find-long"> FreeFORM</span></span></button>
+        </span>}
+        {hasTop('theme') && <span data-top="theme" style={{ flex: 'none' }}><ThemeButton /></span>}
+        {/* More (Hermes review, 2026-12-09): whatever didn't fit, by name, in the same order as the bar. */}
+        {tucked > 0 && <span data-top-more style={{ flex: 'none' }}>
+          <Menu label="More" name="More" panelName="More" title={`The top bar's buttons that don't fit: ${tuckedItems(tucked).length} here`}>{(close) => (
+            // The scroll is on the outside: inside a flex column, a height limit squeezes the two-line buttons together.
+            <div style={{ maxHeight: '75vh', overflowY: 'auto' }}><div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 280 }}>
+              {!hasTop('share') && <button className="primary" onClick={() => { close(); setSharing(true); }} disabled={!show.performers.length}><IconShare />{shareLabel}</button>}
+              {!hasTop('export') && <><span className="menu-head">Export</span>{show.performers.length ? exportItems(close) : <span style={{ fontSize: 13 }}>Add performers first</span>}</>}
+              {!hasTop('find') && <button onClick={() => { close(); setFinding('set'); }}>Find set or performer…</button>}
+              {!hasTop('help') && helpItems(close)}
+              {!hasTop('view') && <><span className="menu-head">View</span>{viewItems(close)}</>}
+              {/* Help has Support already: list it once. */}
+              {!hasTop('support') && hasTop('help') && <button className="primary" onClick={() => { close(); support(); }} title={supportTitle}><IconCoffee />Support FreeFORM</button>}
+              {!hasTop('theme') && <button onClick={() => { close(); setTheme(theme === 'light' ? 'dark' : 'light'); }}>{theme === 'light' ? 'Dark mode' : 'Light mode'}</button>}
+            </div></div>
+          )}</Menu>
+        </span>}
       </div>
       <Toolbar openAdd={openAdd} t={t} setT={(x) => { setPlaying(false); setT(x); }} selectedProp={selectedProp} setSelectedProp={setSelectedProp}
         selectedMark={selectedMark} setSelectedMark={setSelectedMark} showSidebar={() => setSideChoice(true)} openTrace={() => { openTab('show'); setTraceAsk((n) => n + 1); }} show={show} setShow={setShow} onSet={onSet} selected={selected} setSelected={setSelected} tool={tool} setTool={setTool}
