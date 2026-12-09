@@ -525,21 +525,34 @@ await journey('On a phone, playback stays in reach with long notes and Watch ret
   } finally { await ctx.close(); }
 });
 
-await journey('On an upright phone, Who are you? opens upright even though the field is drawn sideways', async (ctx0) => {
+await journey('An upright phone opens a new show on Find my dot, not the sideways field, and remembers the choice', async (ctx0) => {
   await ctx0.close();
   const ctx = await browser.newContext({ ...devices['iPhone 13'] });
   try {
     const page = await ctx.newPage();
     await page.goto(`${BASE}app/#perform`);
-    await page.evaluate((show) => localStorage.setItem('freeform:performer', JSON.stringify({ shows: [{ show, me: null, facingFront: false, follow: true }], current: 0 })), withMusic);
+    const fresh = () => page.evaluate((show) => localStorage.setItem('freeform:performer', JSON.stringify({ shows: [{ show, me: null, facingFront: false, follow: true }], current: 0 })), withMusic);
+    await fresh();
     await page.reload();
-    await page.locator('main.perform[data-sideways]').waitFor(); // no one picked yet: the field, turned a quarter turn
-    await page.locator('.who-button').click();
+    await page.locator('main.perform-first').waitFor(); // no one picked yet: upright, with the show's name
+    check(!(await page.locator('main.perform[data-sideways]').count()), 'the sideways field came first');
+    await page.getByRole('button', { name: /Find my dot/ }).click();
     const box = await page.getByRole('searchbox').boundingBox();
     check(box.width > box.height * 3, `the search box is sideways (${Math.round(box.width)} × ${Math.round(box.height)})`);
     await page.getByRole('searchbox').fill('T1');
     await page.keyboard.press('Enter');
     check(await page.getByRole('dialog').count() === 0, 'picking from the upright list did not close it');
+    await page.locator('.dot-card').first().waitFor(); // my dots, upright
+    await page.reload();
+    await page.locator('.dot-card').first().waitFor().catch(() => { throw new Error('the pick was forgotten after a reload'); });
+    // Staff: the whole field (laid out sideways), kept too.
+    await fresh();
+    await page.reload();
+    await page.getByRole('button', { name: "I'm staff: show the whole field" }).click();
+    await page.locator('main.perform[data-sideways]').waitFor();
+    await page.reload();
+    await page.locator('main.perform[data-sideways]').waitFor();
+    check(!(await page.locator('main.perform-first').count()), 'staff saw Find my dot again after a reload');
   } finally { await ctx.close(); }
 });
 
@@ -691,6 +704,8 @@ await journey('Support FreeFORM sits beside the sun/moon button, opens Ko-fi in 
   await page.setViewportSize({ width: 860, height: 700 }); await page.waitForTimeout(300);
   check(await support.isVisible(), 'Support left the top bar in a narrow window');
   check((await support.innerText()).trim() === '', 'Support still shows words in a narrow window, not just the mug');
+  const [l, r] = await support.evaluate((el) => { const a = el.getBoundingClientRect(), i = el.querySelector('svg').getBoundingClientRect(); return [i.left - a.left, a.right - i.right]; });
+  check(Math.abs(l - r) <= 1, `the mug is off center in its button (${l.toFixed(1)} px left, ${r.toFixed(1)} px right)`);
 });
 
 await journey('The top bar never hides a button off its edge: what does not fit is in More, by name', async (ctx) => {

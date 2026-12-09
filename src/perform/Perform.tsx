@@ -509,6 +509,23 @@ export function Perform() {
     {unsaved === 'seen' && !preview && <p className="perform-note" style={{ color: 'var(--warn)' }}>{tr("Not saved on this phone: it won't work offline.")}</p>}
     {status.length > 0 && <p className="perform-note perform-status" title={status.join(' · ')}>{status.join(' · ')}</p>}
   </>;
+  // A phone held upright with no one picked yet (Hermes review, 2026-12-09): an upright "find your dot" first, not the
+  // sideways field. Picking someone, or staff, is kept with the show, so this shows once per show.
+  const pickMe = (v: string) => { update({ me: v }); setZoom(1); setCenter({ x: 0, y: 42 }); };
+  if (portrait && state!.me === null && !preview) {
+    return (
+      <main className="perform-empty perform-first">
+        <h1 style={{ fontSize: 22 }}>{show.title}</h1>
+        <p>{tr('Find your dot to see where you go in every set.')}</p>
+        <WhoPicker show={show} value={null} staff={STAFF} onPick={pickMe} prompt={tr('Find my dot')} />
+        <p><button onClick={() => pickMe(STAFF)} style={{ width: '100%', minHeight: 44, fontSize: 17 }}>{tr("I'm staff: show the whole field")}</button></p>
+        <p className="perform-note">{tr('You can change this later at the top of the screen.')}</p>
+        {meta}
+        <LanguageButton />
+      </main>
+    );
+  }
+
   const checkButton = !preview && state!.source && check !== 'checking' && (
     <button className="perform-check" onClick={checkHosted}>{tr('Check for updates')}</button>
   );
@@ -583,7 +600,7 @@ export function Perform() {
         <ConfirmHost />
         {adding && <div className="perform-add" role="dialog" aria-label={tr('Add a show')}><span>{tr("Open another show's link, or paste it or scan its QR code here. It's added to this phone's list.")}</span><PasteLink /><button onClick={() => setAdding(false)}>{tr('Cancel')}</button></div>}
         <div className="perform-who">
-          <WhoPicker show={show} value={state!.me} staff={STAFF} onPick={(v) => { update({ me: v }); setZoom(1); setCenter({ x: 0, y: 42 }); }} />
+          <WhoPicker show={show} value={state!.me} staff={STAFF} onPick={pickMe} />
           {me && <div className="perform-pane" role="group" aria-label={tr('Show my dots or the field')}>
             <button aria-pressed={pane === 'dots'} onClick={backToDots}>{watchBack ? tr('Back to my dot') : tr('My dots')}</button>
             <button aria-pressed={pane === 'field'} onClick={() => setChosen('field')}>{tr('Field')}</button>
