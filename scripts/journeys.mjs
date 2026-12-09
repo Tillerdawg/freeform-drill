@@ -549,6 +549,10 @@ await journey('An upright phone opens a new show on Find my dot, not the sideway
     await page.keyboard.press('Enter');
     check(await page.getByRole('dialog').count() === 0, 'picking from the upright list did not close it');
     await page.locator('.dot-card').first().waitFor(); // my dots, upright
+    // The guide link under the card isn't hidden under Previous / Next (scrolled to the bottom, a tap lands on it).
+    const help = page.getByRole('link', { name: /How it works for performers/ });
+    await help.evaluate((a) => a.closest('.perform-dots').scrollTo(0, 1e6)); await page.waitForTimeout(200);
+    check(await help.evaluate((a) => { const r = a.getBoundingClientRect(); return a.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), 'Previous / Next covers the How it works link');
     await page.reload();
     await page.locator('.dot-card').first().waitFor().catch(() => { throw new Error('the pick was forgotten after a reload'); });
     // Staff: the whole field (laid out sideways), kept too.
@@ -722,10 +726,11 @@ await journey('The top bar never hides a button off its edge: what does not fit 
   });
   const more = page.locator('.topbar').getByRole('button', { name: 'More', exact: true });
   check(!(await more.count()), 'More shows in a wide window, where everything fits');
-  for (const width of [1024, 768, 640, 320]) {
+  for (const width of [1400, 1300, 1024, 768, 640, 320]) {
     await page.setViewportSize({ width, height: 700 }); await page.waitForTimeout(300);
     const off = await offEdge();
     check(!off.length, `at ${width} px these are off the edge: ${off.join(', ')}`);
+    if (await more.count()) check(!/set or performer/.test(await page.locator('.topbar').innerText()), `at ${width} px a button went into More while Find still had its long label`);
     if (width >= 640) check(await page.locator('.topbar').getByRole('button', { name: 'Support FreeFORM', exact: true }).isVisible(), `Support left the bar at ${width} px`);
   }
   check(await more.isVisible(), 'no More button in a 320 px window');

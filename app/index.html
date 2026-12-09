@@ -189,6 +189,7 @@
         white-space: normal; font-size: 13px; z-index: 20; max-height: 70vh; overflow-y: auto; }
       .tb-menu-panel > button { text-align: left; }
       @media (max-width: 1280px) { .find-long { display: none; } } /* "Find set or performer…" → "Find…" and "Support FreeFORM" → "Support" when the top bar is short of room */
+      .topbar-tight .find-long { display: none; } /* short of room at any width: shorter words before any button moves into More (topBarFit.ts) */
       @media (max-width: 900px) { .support-word { display: none; } } /* then Support is just its coffee mug (the tooltip and its name say the rest) */
       /* The mug alone sits in the middle of its button: the same room on both sides (an icon button's slimmer left padding is for when words follow). */
       @media (max-width: 900px) { .topbar button:has(> .support-word) { padding-left: 7px; padding-right: 7px; } }
@@ -262,6 +263,7 @@
       .perform-meta .perform-status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* one line under the field, so it never changes the field's height; the full line is in My dots */
       .perform-check { font-size: 14px; min-height: 44px; margin: 0 0 6px; }
       .perform-help { margin: 16px 0 8px; font-size: 15px; }
+      .perform-cardview + .perform-help { margin-top: 32px; } /* clear of Previous / Next, whose -16px bottom margin (to sit flush with the bottom) pulled the link under them */
       .perform-changed { display: grid; gap: 6px; margin: 0 0 10px; padding: 10px 12px; font-size: 15px; border: 2px dashed var(--line-strong); } /* what the last update changed: dashed, and said in words */
       .perform-changed > button { justify-self: start; min-height: 44px; font-size: 15px; text-align: left; }
       .perform-changed > .perform-gotit { justify-self: stretch; min-height: 48px; margin-top: 4px; font-size: 17px; font-weight: 700; text-align: center; }

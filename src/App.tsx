@@ -579,14 +579,24 @@ export function App() {
   // The top bar's right-hand buttons that don't fit go into More (nothing scrolls out of sight, and the bar never wraps).
   const topBar = useRef<HTMLDivElement>(null), topRoom = useRef<HTMLSpanElement>(null);
   const topWidths = useRef<Partial<Record<TopItem, number>>>({});
+  const labelWidths = useRef({ long: {} as Partial<Record<TopItem, number>>, short: {} as Partial<Record<TopItem, number>> }); // Find and Support, with long and short labels
   const [tucked, setTucked] = useState(0);
   const fitTop = useCallback(() => {
     const bar = topBar.current, room = topRoom.current;
     if (!bar || !room) return;
-    bar.querySelectorAll<HTMLElement>('[data-top]').forEach((e) => { topWidths.current[e.dataset.top as TopItem] = e.offsetWidth; });
+    const short = bar.classList.contains('topbar-tight');
+    bar.querySelectorAll<HTMLElement>('[data-top]').forEach((e) => {
+      const k = e.dataset.top as TopItem;
+      topWidths.current[k] = e.offsetWidth;
+      if (k === 'find' || k === 'support') labelWidths.current[short ? 'short' : 'long'][k] = e.offsetWidth;
+    });
+    const { long, short: shortW } = labelWidths.current;
+    const labels = (['find', 'support'] as const).reduce<number | undefined>((t, k) =>
+      t === undefined || long[k] === undefined || shortW[k] === undefined ? undefined : t + Math.max(0, long[k]! - shortW[k]!), 0);
     const style = getComputedStyle(room), more = bar.querySelector<HTMLElement>('[data-top-more]')?.offsetWidth ?? 0;
     setTucked((n) => nextTucked(n, {
-      overflow: bar.scrollWidth > bar.clientWidth + 1, room: room.clientWidth - parseFloat(style.paddingLeft), gap: parseFloat(getComputedStyle(bar).columnGap) || 0, more, widths: topWidths.current,
+      overflow: bar.scrollWidth > bar.clientWidth + 1, room: room.clientWidth - parseFloat(style.paddingLeft), gap: parseFloat(getComputedStyle(bar).columnGap) || 0, more,
+      widths: { ...topWidths.current, labels },
     }));
   }, []);
   useLayoutEffect(fitTop, [fitTop, tucked, show.title, show.revision, show.performers.length, saved.short, theme, bigButtons, fileError, tool]);
@@ -1438,7 +1448,7 @@ export function App() {
       {/* Fixed height, no wrapping: nothing up here may resize the field (a canvas resize clears it, which flashes). */}
       <header style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
       {/* The logo, a hint, and the theme button; the hint gives up space first. */}
-      <div ref={topBar} className="topbar" style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '0 12px', height: big() ? 56 : 40, flexShrink: 0, whiteSpace: 'nowrap', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
+      <div ref={topBar} className={tucked ? 'topbar topbar-tight' : 'topbar'} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '0 12px', height: big() ? 56 : 40, flexShrink: 0, whiteSpace: 'nowrap', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
         {/* The small logo; just the curve when the window is narrow. */}
         <span className="tb-long-sm" style={{ flex: 'none', display: 'flex' }}>
           <picture><source media="(max-width: 1000px)" srcSet={theme === 'light' ? '../mark-light.svg' : '../mark.svg'} />
@@ -1507,7 +1517,7 @@ export function App() {
         </span>}
         {hasTop('theme') && <span data-top="theme" style={{ flex: 'none' }}><ThemeButton /></span>}
         {/* More (Hermes review, 2026-12-09): whatever didn't fit, by name, in the same order as the bar. */}
-        {tucked > 0 && <span data-top-more style={{ flex: 'none' }}>
+        {tuckedItems(tucked).length > 0 && <span data-top-more style={{ flex: 'none' }}>
           <Menu label="More" name="More" panelName="More" title={`The top bar's buttons that don't fit: ${tuckedItems(tucked).length} here`}>{(close) => (
             // The scroll is on the outside: inside a flex column, a height limit squeezes the two-line buttons together.
             <div style={{ maxHeight: '75vh', overflowY: 'auto' }}><div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch', width: 280 }}>
