@@ -37,7 +37,9 @@
       @media (pointer: coarse) { body:not(.performer) #root { padding-top: max(env(safe-area-inset-top), calc(env(safe-area-inset-bottom) + 12px)); } }
       /* Buttons and fields: one calm style everywhere. Heights stay within the fixed rows (top bar 40, toolbar 44, timeline 30). */
       button, a.button-link { font: inherit; font-size: 13px; line-height: 18px; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 6px;
-        padding: 3px 10px; cursor: pointer; transition: background .12s, border-color .12s, box-shadow .12s; }
+        padding: 3px 10px; cursor: pointer; transition: box-shadow .12s; }
+      /* No fade on background or border (2026-12-09): a button turning gold switched its text to dark at once while the dark
+         background was still fading, 1.35:1 for a moment in dark mode. Fading the text too would pass through gray on gray. */
       a.button-link { display: inline-flex; align-items: center; text-decoration: none; } /* a link that looks like the button beside it */
       @media (hover: hover) { button:hover:not(:disabled):not([aria-pressed=true]):not([aria-checked=true]), a.button-link:hover { background: var(--line); border-color: var(--muted); } } /* a tapped button on a touch screen would keep its hover look. Not on a pressed toggle: it would lose its gold under dark text */
       button:active:not(:disabled), a.button-link:active { background: var(--surface); }
