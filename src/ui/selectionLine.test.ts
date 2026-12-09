@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { sampleShow } from '../engine/sample';
 import { label } from '../engine/show';
-import { SELECTION_CHARS, selectionLine } from './selectionLine';
+import { SELECTION_CHARS, selectionLine, shapingLine } from './selectionLine';
 
 const show = sampleShow();
 const ids = (n: number, keep = (_: string) => true) => new Set(show.performers.filter((p) => keep(p.section)).slice(0, n).map((p) => p.id));
@@ -34,4 +34,11 @@ test('a long list shows as many codes as fit, then how many performers are left'
   const whole = selectionLine(show, all, undefined, undefined, Infinity); // the tooltip: everyone
   expect(whole).not.toMatch(/more$/);
   expect(whole.split(': ')[1].split(', ').length).toBe(13);
+});
+
+test('the shape panel says what is being shaped, in drill words', () => {
+  const a = show.sections[0].letter, fa = of(0).map((p) => p.id), at = show.sets.findIndex((s, i) => i > 0 && s.counts > 1);
+  expect(shapingLine(show, fa, at)).toBe(`Shaping ${a}1–4 into set ${show.sets[at].name} · ${show.sets[at].counts} counts from set ${show.sets[at - 1].name}`);
+  expect(shapingLine(show, fa, 0)).toBe(`Shaping ${a}1–4 in set ${show.sets[0].name}`);
+  expect(shapingLine(show, show.performers.map((p) => p.id), at)).toMatch(/^Shaping .+ and \d+ more into set /); // long lists stay one line
 });

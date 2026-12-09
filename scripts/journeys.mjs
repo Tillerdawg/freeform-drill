@@ -420,6 +420,12 @@ await journey('Pin during a shape: drag a performer onto a spot, and with Pin on
   await page.getByRole('button', { name: 'Shape', exact: true }).click();
   await page.getByRole('radio', { name: 'Line', exact: true }).click();
   await page.waitForTimeout(300);
+  // The shape panel leads with what's being shaped; pinning and the selection's other tools wait, folded, until asked for.
+  await page.getByText('Shaping T1–3 into set 2 · 8 counts from set 1').waitFor();
+  check(!(await page.getByRole('button', { name: 'Pin', exact: true }).isVisible()), 'Pin shows before anyone asked for it');
+  check(!(await page.getByRole('button', { name: 'Lasso' }).isVisible()), 'the Selection tools are open while shaping');
+  await page.getByText('Selection tools', { exact: true }).click();
+  check(await page.getByRole('button', { name: 'Lasso' }).isVisible(), 'Selection tools did not open');
   // Where things are, by color: the selected middle performer is gold, the two end handles (over T1 and T3) are blue.
   const spots = await page.evaluate(() => {
     const c = document.querySelector('canvas'), g = c.getContext('2d'), { width: w, height: h } = c, d = g.getImageData(0, 0, w, h).data, k = c.clientWidth / w;
@@ -438,7 +444,7 @@ await journey('Pin during a shape: drag a performer onto a spot, and with Pin on
   };
   await drag(spots.m, spots.r); // T2 onto the right end
   await until((pos) => pos.p2.x === 8 && pos.p3.x === 0, 'dragging T2 onto the end spot did not pin it there');
-  await page.getByText('Pinned: T2').waitFor();
+  await page.getByText('Pinned: T2').waitFor(); // a drag-pin opens the pin section by itself
   await page.getByRole('button', { name: 'Pin', exact: true }).click();
   await drag(spots.l, spots.m); // T1, under the left handle, onto the middle
   await until((pos) => pos.p1.x === 0, 'with Pin on, T1 (under a handle) did not pin to the middle spot');

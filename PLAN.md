@@ -117,7 +117,8 @@ Jason asked another AI agent to audit the docs, the code, and the live site. Cla
 - [x] The top bar never hides a button off its edge (2026-12-09): what doesn't fit goes into **More**, by name, from the sun/moon button inward. **Support** is the last to go (Jason). It had hidden the sun/moon button on an iPad on its side, and **View**, **Support**, and more in a narrow or zoomed window.
 - [x] Narrower claims (2026-12-09): "every problem FreeFORM checks for", paths that don't cross "unless you pin someone", "no paid performer cap", and the phone's "When it says Ready offline".
 - [x] On a phone's first open, an upright **Find my dot** before the sideways field (2026-12-09), with **I'm staff: show the whole field** and the **Ready offline** status. The choice is kept with the show. Also: the coffee mug sits in the middle of the Support button when it's alone.
-- [ ] The shape inspector: a one-line sentence for the move, and pinning, swaps, and the rest folded away until asked for.
+- [x] The shape inspector (2026-12-09): a first line in drill words ("Shaping F1–8 into set 2 · 16 counts from set 1"), the **Who goes where** explanation beside its menu, **Pin someone to a spot** folded until asked for (it opens by itself once someone is pinned), and the selection's other tools under **Selection tools** while a shape is open.
+- [ ] Next (the review's gate): a no-coaching test with real directors (roster, a 16-count arc, find the hardest step, a student opens their dot) before more UI changes.
 
 ## Later milestones (rough order)
 - ✅ Shape tools: line, arc, curve, Bézier, circle, polygon, star, spiral, block (select, then shape; even or interval spacing; least-travel assignment).
