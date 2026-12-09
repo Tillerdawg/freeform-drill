@@ -694,8 +694,10 @@ shot('phone', async () => {
     page = await (await phoneIn(lang)).newPage();
     await page.goto(URL_ + link);
     await page.waitForTimeout(1500);
-    // Until someone is picked the field is showing, which is laid out sideways: picture the picker with the phone turned.
-    await page.setViewportSize(onItsSide);
+    // Until someone is picked, an upright phone asks who you are first (Find my dot), before the sideways field.
+    await page.setViewportSize(upright);
+    await page.waitForTimeout(400);
+    if (lang === 'en') await save(page, 'phone-first');
     await page.locator('.who-button').click();
     await page.getByRole('searchbox').fill('P1');
     await page.waitForTimeout(300);

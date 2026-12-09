@@ -639,11 +639,15 @@ To cut off a link (say, a student leaves the program), click **Stop sharing**, t
 
 **A two-minute guide for students.** Send your students [freeformdrill.org/students/](https://freeformdrill.org/students/) (in Spanish, [freeformdrill.org/es/students/](https://freeformdrill.org/es/students/)) with the show link the first time. It walks them through opening the link, picking who they are, reading their dots, watching a move, and checking their revision. The phone links to it too, under **My dots** and on its first screen. It's written in [docs/STUDENTS.md](STUDENTS.md).
 
-When a student opens your link on their phone, they pick who they are. That first list is laid out sideways like the field, so they turn the phone to read it.
+When a student opens your link on a phone held upright, the first screen asks who they are: the show's name, a big green **Find my dot**, and **I'm staff: show the whole field** for staff. It also says whether the show is **Ready offline** yet.
+
+![A phone's first screen for a new show](img/phone-first.png)
+
+**Find my dot** opens the list of the band, upright.
 
 ![Picking who you are on a phone](img/phone-who.png)
 
-They can search by name, by dot (P4), or by section, and **Staff (whole band)** at the top shows everyone. FreeFORM remembers their choice, and the show keeps working offline once it's opened. (If the phone can't save it, say in a private window or with its storage full, a warning says so: the show will be gone when they close it and won't work offline, so they should open it in a regular window.)
+They can search by name, by dot (P4), or by section, and **Staff (whole band)** at the top shows everyone. FreeFORM remembers their choice for that show (they can change it at the top of the screen), and the show keeps working offline once it's opened. (If the phone can't save it, say in a private window or with its storage full, a warning says so: the show will be gone when they close it and won't work offline, so they should open it in a regular window.)
 
 **Upright, the phone shows their dots, one set at a time.** Holding the phone upright, a performer sees **My dots**: the set buttons along the top (the set they're on stays in the middle of the row), then a card for the set they're on, like one line of their printed dot sheet. The card has the set's name, its counts and measures, and the side-to-side and front-to-back spot. It gives the step into it, like "Step: 8-to-5, moving back and to your left (facing the front)", and the same move marched half time ("Half time: 4-to-5"), each with ⚠ in front only when the step is bigger than the show's limit, plus any hold before stepping off, their own notes, and the ensemble notes. When the route isn't a straight line (a custom path, a follow-the-leader, or a turn), it says so and gives only where they end up, since the straight-line direction would point them the wrong way. **▶ Watch move** plays the move into that set on the field. **Back to my dot** takes you back to that set card. On the field, the Play and Loop controls stay in reach as you scroll through notes. **‹ Previous set** and **Next set ›** stay at the bottom of the screen, wherever the card ends, with **All sets** between them: the whole list, like the printed dot sheet, with **Jump to** at the top. Tap a set in the list to see it as a card again.
 

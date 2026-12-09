@@ -9,13 +9,13 @@ import { tr } from '../i18n';
 import { LanguageButton } from './Perform';
 
 
-export function WhoPicker({ show, value, staff, onPick }: { show: Show; value: string | null; staff: string; onPick: (v: string) => void }) {
+export function WhoPicker({ show, value, staff, onPick, prompt }: { show: Show; value: string | null; staff: string; onPick: (v: string) => void; prompt?: string }) {
   const STAFF_NAME = tr('Staff (whole band)');
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const shown = (p: Performer) => (p.name ? `${lastFirst(p.name)} · ${label(show, p)}` : label(show, p));
   const mine = show.performers.find((p) => p.id === value);
-  const current = value === staff ? STAFF_NAME : mine ? shown(mine) : tr('Who are you?');
+  const current = value === staff ? STAFF_NAME : mine ? shown(mine) : prompt ?? tr('Who are you?');
 
   // Named dots by last name, then unnamed ones by number; sections in the show's order.
   const groups = show.sections.map((sec) => ({

@@ -190,6 +190,9 @@
       .tb-menu-panel > button { text-align: left; }
       @media (max-width: 1280px) { .find-long { display: none; } } /* "Find set or performer…" → "Find…" and "Support FreeFORM" → "Support" when the top bar is short of room */
       @media (max-width: 900px) { .support-word { display: none; } } /* then Support is just its coffee mug (the tooltip and its name say the rest) */
+      /* The mug alone sits in the middle of its button: the same room on both sides (an icon button's slimmer left padding is for when words follow). */
+      @media (max-width: 900px) { .topbar button:has(> .support-word) { padding-left: 7px; padding-right: 7px; } }
+      @media (max-width: 1200px) { :where(.big) .topbar button:has(> .support-word) { padding-left: 7px; padding-right: 7px; } }
       .menu-list > button { justify-content: flex-start; text-align: left; } /* menu items read down a left edge, like any app's menus (Jason) */
       @media screen { #print-root { display: none; } }
       /* The page itself never scrolls (panels scroll inside themselves): pinned, so iOS can't leave it scrolled after
@@ -354,6 +357,8 @@
       .perform-buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; } /* one row on a phone; wraps with big text */
       @media (max-width: 360px) { .perform-buttons { gap: 4px; } .perform-buttons button { padding-left: 8px; padding-right: 8px; } .perform-bpm { display: none; } } /* an iPhone SE: the whole row fits */
       .perform-empty { padding: 24px; max-width: 32em; margin: auto; }
+      /* A phone's first look at a show, held upright: Find my dot is the big green button (the green buttons, button.primary). */
+      .perform-first .who-button { min-height: 56px; font-size: 19px; background: var(--green); border-color: var(--green-line); }
       /* On its side, the field takes the left and gets the whole height; everything else scrolls in one column on the right,
          and the button row wraps rather than run off the edge (its height changing can't resize the field over here). */
       @media screen and (orientation: landscape) {

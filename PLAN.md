@@ -116,7 +116,7 @@ Jason asked another AI agent to audit the docs, the code, and the live site. Cla
 - Order (Jason, 2026-12-09): the top bar and the claims, then the phone's first screen, then a simpler shape inspector. Then a no-coaching test with real directors before more UI changes.
 - [x] The top bar never hides a button off its edge (2026-12-09): what doesn't fit goes into **More**, by name, from the sun/moon button inward. **Support** is the last to go (Jason). It had hidden the sun/moon button on an iPad on its side, and **View**, **Support**, and more in a narrow or zoomed window.
 - [x] Narrower claims (2026-12-09): "every problem FreeFORM checks for", paths that don't cross "unless you pin someone", "no paid performer cap", and the phone's "When it says Ready offline".
-- [ ] On a phone's first open, an upright **Find my dot** before the sideways field.
+- [x] On a phone's first open, an upright **Find my dot** before the sideways field (2026-12-09), with **I'm staff: show the whole field** and the **Ready offline** status. The choice is kept with the show. Also: the coffee mug sits in the middle of the Support button when it's alone.
 - [ ] The shape inspector: a one-line sentence for the move, and pinning, swaps, and the rest folded away until asked for.
 
 ## Later milestones (rough order)

@@ -10,7 +10,7 @@ Si el enlace se abre dentro de otra app (Instagram, Snapchat o una app del equip
 
 ## 2. Elige quién eres
 
-Toca el cuadro de arriba y búscate. Puedes buscar por tu nombre o por tu punto, como **G6**. El teléfono recuerda quién eres. La primera vez, esta lista sale de lado como el campo, así que gira el teléfono para leerla.
+La primera vez que abras un show, toca **Buscar mi punto** y búscate. Puedes buscar por tu nombre o por tu punto, como **G6**. El teléfono recuerda quién eres. Para cambiarlo después, toca tu nombre arriba en la pantalla.
 
 ![Eligiendo quién eres](img/phone-who-es.png)
 

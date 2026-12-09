@@ -75,6 +75,10 @@ export const ES: Record<string, string> = {
 
   // Who are you?
   'Who are you?': '¿Quién eres?',
+  'Find your dot to see where you go in every set.': 'Busca tu punto para ver adónde vas en cada set.',
+  'Find my dot': 'Buscar mi punto',
+  "I'm staff: show the whole field": 'Soy del staff: mostrar todo el campo',
+  'You can change this later at the top of the screen.': 'Puedes cambiarlo después arriba en la pantalla.',
   'Staff (whole band)': 'Staff (toda la banda)',
   'Search by name or dot': 'Buscar por nombre o punto',
   'Type your name or dot (P4)': 'Escribe tu nombre o tu punto (P4)',
