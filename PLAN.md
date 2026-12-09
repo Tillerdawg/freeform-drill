@@ -120,6 +120,7 @@ Jason asked another AI agent to audit the docs, the code, and the live site. Cla
 - [x] The shape inspector (2026-12-09): a first line in drill words ("Shaping F1–8 into set 2 · 16 counts from set 1"), the **Who goes where** explanation beside its menu, **Pin someone to a spot** folded until asked for (it opens by itself once someone is pinned), and the selection's other tools under **Selection tools** while a shape is open.
 - [x] From checking on the iPad and iPhone simulators (2026-12-09): the top bar shortens Find's and Support's labels before any button moves into **More** (an iPad on its side had sent View away while Find still said "set or performer"), and the phone's "How it works for performers" link is no longer hidden under **Previous set** and **Next set**.
 - [x] Fixed (2026-12-09, found on the iPhone SE simulator): after the new **Find my dot** screen, turning the phone sideways showed a blank field until a reload. The field's sizing now starts when the field appears, not when the show loads.
+- [x] From Hermes's recheck (2026-12-09): "works offline once it's opened" now says to wait for **Ready offline** (front page in English and Spanish, README, guide), and buttons no longer fade their background, which in dark mode left a just-pressed button's dark text on a dark background for a moment (1.36:1).
 - [ ] Next (the review's gate): a no-coaching test with real directors (roster, a 16-count arc, find the hardest step, a student opens their dot) before more UI changes.
 
 ## Later milestones (rough order)

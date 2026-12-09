@@ -1266,3 +1266,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** On a 13-inch iPad on its side, **View** and the sun/moon button went into **More** while **Find set or performer…** and **Support FreeFORM** still showed their long labels. Also on the phone, the "How it works for performers" link sat under **Previous set** and **Next set** and couldn't be tapped.
 - **Other options:** move the label breakpoint (would break again with a long show title); put the link inside the card (moves it away from the language button).
 - **Decision:** The bar's first step when short of room is now the shorter labels (**Find…**, **Support**), whatever the width. Buttons move into **More** only after that. The phone link gets enough space above it to clear the **Previous / Next** bar. Checked: the fold-out rows (**Pin someone to a spot**, **Selection tools**) were already 44 px tall on touch screens. The simulator window is drawn at about half size, which made them look small.
+
+## 2026-12-09 11:45 EST: Buttons change color at once, with no fade
+- **Who:** Jason chose to fix it (Hermes's recheck). Claude chose how (*Jason can veto*).
+- **Context:** Buttons faded their background and border over 0.12 s, but their text color changed at once. In dark mode, a button turning gold (like **Shape** when a shape opens) showed its dark text on the still-dark button for a moment: 1.36:1, against 4.5:1. Hermes's accessibility check caught it twice.
+- **Other options:** fade the text color too (it passes through gray on gray halfway, just as bad); turn off the fade only for pressed buttons (un-pressing has the same problem in reverse, light text on gold).
+- **Decision:** No fade on background or border; the inset edge (box-shadow) still eases. Hover and pressed colors now change in one step. Legible beats pretty. `palette.test.ts` fails if a button's background or border fades again.

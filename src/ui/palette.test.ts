@@ -122,3 +122,9 @@ describe('color blindness', () => {
   });
 });
 
+
+it('buttons never fade their background or border (their text color switches at once, so a fade dips below 4.5:1)', () => {
+  const rule = app.match(/button, a\.button-link \{[^}]*\}/)?.[0] ?? '';
+  expect(rule).toContain('transition');
+  expect(rule).not.toMatch(/transition:[^;]*(background|border-color)/);
+});
