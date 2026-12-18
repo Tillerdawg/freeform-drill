@@ -183,8 +183,10 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
         <div ref={ctlRow} className="fade-x" data-more={more} onScroll={checkMore} style={{ ...fixedRow, flex: '1 1 auto', minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
         <button aria-label="Back to start" title="Back to the start (Home, with the timeline focused)" onClick={() => setT(0)}><IconStart /></button>
         <button aria-label="Previous count" title="Back one count (←, with no one selected)" onClick={() => setT(Math.max(0, Math.ceil(t) - 1))}><IconPrev /></button>
-        <button aria-label={playing ? 'Pause' : 'Play'} onClick={() => { if (click.on) wakeClick(); setPlaying(!playing); }} disabled={!total || (!playing && !playPlan(t, span, total, range.loop))}
-          title={!playing && t >= total ? 'End of the show: pick a set to play from there' : `${playing ? 'Pause' : 'Play'} (Space)`}>{playing ? <IconPause /> : <IconPlay />}</button>
+        <button aria-label={playing ? 'Pause' : 'Play'} onClick={() => { if (click.on) wakeClick(); setPlaying(!playing); }} disabled={!total || (!playing && !playPlan(t, span, total, range.loop))} style={{ flex: 'none' }} // 44 px min-width would let the row squeeze it
+          title={!playing && t >= total ? 'End of the show: pick a set to play from there' : `${playing ? 'Pause' : 'Play'} (Space)`}>{playing ? <IconPause /> : <IconPlay />}
+          {/* Both words in one grid cell, one hidden, so the button keeps Pause's width and the row doesn't shift. */}
+          <span aria-hidden style={{ display: 'inline-grid' }}><span style={{ gridArea: '1 / 1', visibility: playing ? 'hidden' : undefined }}>Play</span><span style={{ gridArea: '1 / 1', visibility: playing ? undefined : 'hidden' }}>Pause</span></span></button>
         <button aria-label="Next count" title="Forward one count (→, with no one selected)" onClick={() => setT(Math.min(total, Math.floor(t) + 1))}><IconNext /></button>
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }} title="The opening tempo in beats per minute (♩ = 120), kept with the show (phones start there too). A set can change it for the move into that set: its Tempo in the sidebar.">
           <span aria-hidden style={{ fontSize: 15 }}><IconQuarter /></span><span aria-hidden>=</span>
@@ -225,7 +227,7 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
         {music}
         </div>
         {/* Just the count: which set you're on shows on the timeline itself. The full position is in the tooltip. */}
-        <span title={`${status}. Count ${Math.floor(t)} of ${total}`} style={{ flex: 'none', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }} aria-label={`Count ${Math.floor(t)} of ${total}`}>{Math.floor(t)} / {total}</span>
+        <span title={`${status}. Count ${Math.floor(t)} of ${total}`} style={{ flex: 'none', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }} aria-label={`Count ${Math.floor(t)} of ${total}`}>Count {Math.floor(t)} / {total}</span>
         <button onClick={addNext} title="Add a set after this one (or at this count, between sets or past the last one)" style={{ flex: 'none' }} aria-label="+ Set"><IconAdd />Set</button>
       </div>
       {/* Set buttons sit above the line where each set lands. */}
@@ -319,8 +321,8 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
                 <div style={{ padding: '2px 6px' }}>
                   {/* Which set the move goes to (the box starts at the set it leaves, so it says), counts, measures, and a tempo
                       change where this move has one (its set's Tempo); then the biggest step, on every move, with ⚠ only when it's
-                      too big. No dots between. */}
-                  <div title={`Set ${show.sets[i - 1].name} to set ${s.name}${colorWord(i)}${s.tempo ? `. New tempo: ${s.tempo} bpm` : ''}`}>{mark(i)}<strong>To {s.name}:</strong> {s.counts} counts{s.measures ? `, m. ${s.measures}` : ''}{s.tempo ? `, tempo = ${s.tempo}` : ''}{s.ftl?.some((g) => g.order.length > 1) ? ', FTL' : s.ftl?.length ? ', custom path' : ''}
+                      too big. */}
+                  <div title={`Set ${show.sets[i - 1].name} to set ${s.name}${colorWord(i)}${s.tempo ? `. New tempo: ${s.tempo} bpm` : ''}`}>{mark(i)}<strong>{show.sets[i - 1].name} → {s.name} · {s.counts} counts</strong>{s.measures ? ` · m. ${s.measures}` : ''}{s.tempo ? ` · ${s.tempo} bpm` : ''}{s.ftl?.some((g) => g.order.length > 1) ? ' · FTL' : s.ftl?.length ? ' · custom path' : ''}
                     {big && short && <>, {maxStep(i, big.per5, big.tier)}</>}
                     {!!close[i] && short && <>, {tooClose(i)}</>}</div>
                   {big && !short && <div>{maxStep(i, big.per5, big.tier)}{!!close[i] && <>, {tooClose(i)}</>}</div>}
@@ -386,31 +388,32 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
   const [shiftLater, setShiftLater] = useState(true); // not remembered: moving the later sets along is what changing Counts does too
   const starts = setStarts(show);
   return (
-    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-      {mid ? <button onClick={() => setT(setStarts(show)[cur])} title={`The field shows count ${shown} of the move into set ${show.sets[cur].name}. Performers are moved and added on a set: click to go to set ${show.sets[cur].name}.`}
+    // A label column and a value column (the move-form class in app/index.html), two pairs a row on an upright iPad.
+    <div className="move-form">
+      {mid ? <button className="full" onClick={() => setT(setStarts(show)[cur])} title={`The field shows count ${shown} of the move into set ${show.sets[cur].name}. Performers are moved and added on a set: click to go to set ${show.sets[cur].name}.`}
         aria-label={`Previewing count ${shown} of ${show.sets[cur].counts}. Go to set ${show.sets[cur].name}`}>
         Ct {shown} of {show.sets[cur].counts}<span className="tb-long-sm">, go to</span> Set {show.sets[cur].name}</button>
-        : <SetNameMenu show={show} setShow={setShow} i={cur} />}
-      {cur > 0 && <strong style={{ width: '100%' }}>Move from {show.sets[cur - 1].name} to {show.sets[cur].name}</strong>}
-      <label title={cur > 0 ? `Counts in the move into set ${show.sets[cur].name}, from set ${show.sets[cur - 1].name}` : undefined}>Counts{' '}
+        : <div className="full"><SetNameMenu show={show} setShow={setShow} i={cur} /></div>}
+      {cur > 0 && <strong className="full move-head">Move {show.sets[cur - 1].name} → {show.sets[cur].name}</strong>}
+      <label className="row" title={cur > 0 ? `Counts in the move into set ${show.sets[cur].name}, from set ${show.sets[cur - 1].name}` : undefined}><span>Counts</span>
         <NumberField min={1} integer whenDone aria-label="Counts" disabled={cur === 0} title={cur === 0 ? 'The opening set has no move into it' : undefined}
-          value={cur === 0 ? '' : show.sets[cur].counts} style={{ width: big() ? 60 : 46 }}
+          value={cur === 0 ? '' : show.sets[cur].counts}
           onValue={(n) => setShow((s) => setCounts(s, cur, n))} />
       </label>
-      {cur > 0 && <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', width: '100%' }}>
-        <label title={`The count set ${show.sets[cur].name} lands on, counting from the opening set (count 0), as in the Sets list`}>Lands on count{' '}
+      {cur > 0 && <>
+        <label className="row" title={`The count set ${show.sets[cur].name} lands on, counting from the opening set (count 0), as in the Sets list`}><span>Lands on count</span>
           <NumberField min={starts[cur - 1] + 1} max={!shiftLater && cur + 1 < show.sets.length ? starts[cur + 1] - 1 : undefined} integer whenDone aria-label="Lands on count"
-            value={starts[cur]} style={{ width: big() ? 70 : 56 }} onValue={(n) => setShow((s) => landOn(s, cur, n, shiftLater))} />
+            value={starts[cur]} onValue={(n) => setShow((s) => landOn(s, cur, n, shiftLater))} />
         </label>
-        <label title="On: the later sets move by the same number of counts. Off: they stay where they land, and the next move takes the difference.">
+        <label className="full" title="On: the later sets move by the same number of counts. Off: they stay where they land, and the next move takes the difference.">
           <input type="checkbox" checked={shiftLater} onChange={(e) => setShiftLater(e.target.checked)} /> Later sets move too
         </label>
-      </span>}
-      <label>Measures{' '}
-        <input aria-label="Measures" placeholder={cur > 0 ? 'e.g. 9–12' : 'e.g. 1–4'} value={show.sets[cur].measures ?? ''} style={{ width: big() ? 84 : 64 }}
+      </>}
+      <label className="row"><span>Measures</span>
+        <input aria-label="Measures" placeholder={cur > 0 ? 'e.g. 9–12' : 'e.g. 1–4'} value={show.sets[cur].measures ?? ''}
           onChange={(e) => setShow((s) => setMeasures(s, cur, e.target.value))} />
       </label>
-      {printedMeasures(show.printedBars, show.sets[cur].measures) && <span style={{ width: '100%', fontSize: 12 }}>In the printed music: {printedMeasures(show.printedBars, show.sets[cur].measures).replace(/^printed /, '')}</span>}
+      {printedMeasures(show.printedBars, show.sets[cur].measures) && <span className="full" style={{ fontSize: 12 }}>In the printed music: {printedMeasures(show.printedBars, show.sets[cur].measures).replace(/^printed /, '')}</span>}
       <SetTempo show={show} setShow={setShow} i={cur} />
     </div>
   );
@@ -423,18 +426,19 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
  */
 function SetTempo({ show, setShow, i }: { show: Show; setShow: (f: (s: Show) => Show) => void; i: number }) {
   const own = show.sets[i].tempo, before = i > 1 ? tempoInto(show, i - 1) : openingTempo(show), name = show.sets[i].name;
-  if (i === 0) return <div style={{ width: '100%' }}>Opening tempo · {before} bpm <small style={{ color: 'var(--hint)' }}>Edit beside Play</small></div>;
+  if (i === 0) return <div className="full">Opening tempo · {before} bpm <small style={{ color: 'var(--hint)' }}>Edit beside Play</small></div>;
   return (
-    <div style={{ width: '100%' }}>
-      <label title={`Tempo for the move into set ${name}, until a later set changes it.`}>
-        Tempo{' '}
-        <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone aria-label={`Tempo into set ${name}`} placeholder={String(before)}
-          value={own ?? ''} style={{ width: big() ? 60 : 46 }} onValue={(n) => setShow((s) => setTempo(s, i, n))} />
-      </label>
-      {own !== undefined && <button className="icon" aria-label={`No tempo change at set ${name}`} title={`Take away the tempo change: the move into set ${name} goes back to ${before} bpm`}
-        onClick={() => setShow((s) => setTempo(s, i, undefined))}>×</button>}
-      <small style={{ marginLeft: 6, color: 'var(--hint)' }}>{own === undefined ? `Inherited · ${before} bpm` : 'Change in bpm'}</small>
-      {show.music && show.music.taps.length >= 2 && <small style={{ display: 'block', color: 'var(--hint)' }}>Playback follows the recording when music is on.</small>}
+    <div className="row">
+      <label htmlFor={`tempo-${i}`} title={`Tempo for the move into set ${name}, until a later set changes it.`}>Tempo</label>
+      {/* The × sits beside the box, not over the number. */}
+      <span className="with-x">
+        <NumberField id={`tempo-${i}`} min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone aria-label={`Tempo into set ${name}`} placeholder={String(before)}
+          value={own ?? ''} onValue={(n) => setShow((s) => setTempo(s, i, n))} />
+        {own !== undefined && <button className="icon" aria-label={`No tempo change at set ${name}`} title={`Take away the tempo change: the move into set ${name} goes back to ${before} bpm`}
+          onClick={() => setShow((s) => setTempo(s, i, undefined))}>×</button>}
+      </span>
+      <small className="note">{own === undefined ? `Inherited · ${before} bpm` : 'Change in bpm'}</small>
+      {show.music && show.music.taps.length >= 2 && <small className="note">Playback follows the recording when music is on.</small>}
     </div>
   );
 }

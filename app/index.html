@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>FreeFORM Drill</title>
     <meta name="description" content="FreeFORM Drill: a free drill design/teaching tool for marching band, drum corps, and indoor marching ensembles that runs in your web browser." />
-    <meta name="theme-color" content="#1d2a1f" />
+    <meta name="theme-color" content="#151b19" />
     <link rel="manifest" href="../manifest.webmanifest" />
     <link rel="icon" href="../favicon-32.png" sizes="32x32" /><!-- browsers without SVG favicons -->
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" /><!-- the curve; light dots on dark tabs -->
@@ -20,9 +20,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <script>/* = big() in src/ui/layout.ts, before the first paint so nothing jumps */ try { if (matchMedia('(pointer: coarse)').matches || localStorage.getItem('freeform:big-buttons') === '1') document.documentElement.classList.add('big'); } catch (e) {}</script>
     <style>
-      :root { --bg: #1d2a1f; --bg-deep: #182419; --surface: #22302a; --surface-2: #2b3b2f; --line: #33443a; --line-strong: #44594a; --muted: #6b8270; --hint: #94a89a; --green: #3d6b4a; --green-line: #7cc08b; --text: #e9f0ea; --gold: #ffd166; --gold-fill: #ffd166; --on-gold: #182419; --warn: #f5c518; --warn-line: #5a4a1a; --danger: #ff756b; --step-red: #ff4d4d; --danger-bg: #5a2b2b; --danger-line: #a04848; --blue: #5ad1ff; --turf: #357842; --floor: #8a6a45; --white: #ffffff; --black: #000000; } /* = src/ui/palette.ts */
+      :root { --bg: #151b19; --bg-deep: #101614; --surface: #202926; --surface-2: #2d3934; --line: #35413e; --line-strong: #50605b; --muted: #788d85; --hint: #adc0b8; --green: #286b49; --green-line: #85d5a3; --text: #f3f6f4; --gold: #ffd166; --gold-fill: #ffd166; --on-gold: #182419; --warn: #ffb855; --warn-line: #5a4a1a; --danger: #ff756b; --step-red: #ff4d4d; --danger-bg: #5a2b2b; --danger-line: #a04848; --blue: #5ad1ff; --turf: #357842; --floor: #8a6a45; --white: #ffffff; --black: #000000; } /* = src/ui/palette.ts */
       :root[data-theme=light] { --bg: #eef3ef; --bg-deep: #ffffff; --surface: #e3ebe5; --surface-2: #d5e0d8; --line: #bfcdc3; --line-strong: #8ea596; --muted: #5f7564; --hint: #506555; --green: #c4e3cc; --green-line: #2a6e3b; --text: #14201a; --gold: #1d2a1f; --gold-fill: #ffd166; --on-gold: #14201a; --warn: #7a5200; --warn-line: #c9a447; --danger: #bd1c3a; --step-red: #c41e1e; --danger-bg: #f6d5d3; --danger-line: #c96a64; --blue: #075f85; --turf: #357842; --floor: #8a6a45; --white: #ffffff; --black: #000000; } /* = LIGHT in src/ui/palette.ts */
-      :root { --shadow: rgba(0,0,0,0.45); --shadow-strong: rgba(0,0,0,0.55); --backdrop: rgba(0,0,0,0.55); --dim: rgba(0,0,0,0.45); --overlay: rgba(24,36,25,0.88); --raise: 0 6px 18px var(--shadow); --lift: 0 12px 40px var(--shadow-strong); } /* = EFFECTS in src/ui/palette.ts, and the two shadow sizes */
+      :root { --shadow: rgba(0,0,0,0.45); --shadow-strong: rgba(0,0,0,0.55); --backdrop: rgba(0,0,0,0.55); --dim: rgba(0,0,0,0.45); --overlay: rgba(16,22,20,0.9); --raise: 0 6px 18px var(--shadow); --lift: 0 12px 40px var(--shadow-strong); } /* = EFFECTS in src/ui/palette.ts, and the two shadow sizes */
       :root[data-theme=light] { --shadow: rgba(20,32,26,0.2); --shadow-strong: rgba(20,32,26,0.3); --backdrop: rgba(20,32,26,0.4); --dim: rgba(20,32,26,0.2); --overlay: rgba(255,255,255,0.92); } /* = EFFECTS_LIGHT */
       html { touch-action: manipulation; } /* no double-tap page zoom on buttons; the field has its own pinch */
       html, body, #root { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
@@ -107,11 +107,24 @@
       .editor-inspector { flex: none; width: 300px; border-left: 1px solid var(--line); }
       .inspector-left .editor-inspector { border-left: 0; border-right: 1px solid var(--line); }
       .inspector-shape-picker { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+      /* The Set tab: a label column and a value column, with room between the rows. Two pairs a row on an upright iPad (below). */
+      .move-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; padding: 4px 0 14px; border-bottom: 1px solid var(--line-strong); }
+      .move-form > .full { grid-column: 1 / -1; justify-self: start; }
+      .move-form .move-head { font-size: 16px; }
+      .move-form .row { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; row-gap: 4px; }
+      .move-form .row input, .move-form .with-x { width: 100%; min-width: 0; box-sizing: border-box; }
+      .move-form .row input { min-height: 33px; font-size: 15px; font-variant-numeric: tabular-nums; }
+      .move-form .with-x { display: flex; gap: 4px; align-items: center; }
+      .move-form .note { grid-column: 2; font-size: 12px; color: var(--hint); }
+      :where(.big) .move-form .row input { min-height: 44px; }
+      .set-notes { min-height: 85px; padding: 10px; line-height: 1.5; }
+      @media (max-height: 860px) and (orientation: landscape) { .move-form { gap: 6px; padding-bottom: 8px; } .set-notes { min-height: 65px; } }
       @media (max-width: 1100px) and (orientation: portrait) {
         .editor-workspace, .editor-workspace.inspector-left { flex-direction: column; }
         .editor-workspace .editor-inspector { width: 100%; height: clamp(180px, 29dvh, 310px); box-sizing: border-box;
           border: 0; border-top: 1px solid var(--line); }
         .inspector-shape-picker { display: none; }
+        .move-form { grid-template-columns: 1fr 1fr; gap: 7px 18px; }
       }
       /* Additional tools take a fixed-height row only while More tools is open. */
       .toolbar button { padding-left: 8px; padding-right: 8px; }

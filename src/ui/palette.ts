@@ -5,21 +5,21 @@ import type { SetColor } from '../engine/show';
 // :root); canvas drawing (the field, the phone view) uses these values. palette.test.ts keeps the two in step and checks
 // contrast: legible beats pretty (text 4.5:1, lines and shapes 3:1).
 export const PALETTE = {
-  bg: '#1d2a1f', // the page, panels, dialogs
-  'bg-deep': '#182419', // toolbar strip, text boxes, overlays on the field; normal-step paths and the casing under warning paths
-  surface: '#22302a', // blocks inside panels, timeline moves, pressed buttons
-  'surface-2': '#2b3b2f', // buttons, the current move on the timeline
-  line: '#33443a', // dividers and quiet borders
-  'line-strong': '#44594a', // button and field borders
-  muted: '#6b8270', // hover borders, empty swatches, and the edge of a dialog (3:1 on bg: legible beats pretty)
-  hint: '#94a89a', // placeholder text in boxes (a value carried on from before, "e.g. 1–4"): dimmer than text, still 4.5:1 on every panel
-  green: '#3d6b4a', // primary buttons
-  'green-line': '#7cc08b', // primary button border, "done" messages
-  text: '#e9f0ea',
+  bg: '#151b19', // the page, panels, dialogs
+  'bg-deep': '#101614', // toolbar strip, text boxes, overlays on the field; normal-step paths and the casing under warning paths
+  surface: '#202926', // blocks inside panels, timeline moves, pressed buttons
+  'surface-2': '#2d3934', // buttons, the current move on the timeline
+  line: '#35413e', // dividers and quiet borders
+  'line-strong': '#50605b', // button and field borders
+  muted: '#788d85', // hover borders, empty swatches, and the edge of a dialog (3:1 on bg: legible beats pretty)
+  hint: '#adc0b8', // placeholder text in boxes (a value carried on from before, "e.g. 1–4"): dimmer than text, still 4.5:1 on every panel
+  green: '#286b49', // primary buttons
+  'green-line': '#85d5a3', // primary button border, "done" messages
+  text: '#f3f6f4',
   gold: '#ffd166', // selection, focus, pressed toggles, the playhead's set
   'gold-fill': '#ffd166', // pressed toggles' fill (gold in both modes)
   'on-gold': '#182419', // text on a pressed toggle (on gold-fill)
-  warn: '#f5c518', // warnings, bigger steps
+  warn: '#ffb855', // warnings, bigger steps
   'warn-line': '#5a4a1a', // border of a box asking for a decision
   danger: '#ff756b', // errors (a coral red: further from warn and green-line for red-green color blindness; palette.test.ts)
   'step-red': '#ff4d4d', // too-big steps on the field (with a dark casing)
@@ -79,7 +79,7 @@ export const EFFECTS = {
   'shadow-strong': 'rgba(0,0,0,0.55)', // under dialogs
   backdrop: 'rgba(0,0,0,0.55)', // dims the page behind a dialog
   dim: 'rgba(0,0,0,0.45)', // the timeline outside the play range
-  overlay: 'rgba(24,36,25,0.88)', // a readout floating over the field (bg-deep, see-through)
+  overlay: 'rgba(16,22,20,0.9)', // a readout floating over the field (bg-deep, see-through)
 } as const;
 export type EffectName = keyof typeof EFFECTS;
 export const EFFECTS_LIGHT: Record<EffectName, string> = {
