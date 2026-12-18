@@ -770,6 +770,8 @@ function whatWords(w: What): string {
     case 'new': return tr('a new set');
     case 'spot': return tr('your spot');
     case 'counts': return tr('its counts');
+    case 'measures': return tr('its measures');
+    case 'tempo': return tr('the tempo');
     case 'route': return tr('how you get there');
     case 'notes': return tr('your notes');
     default: return tr('the ensemble notes');

@@ -182,6 +182,8 @@ export const ES: Record<string, string> = {
   'a new set': 'un set nuevo',
   'your spot': 'tu lugar',
   'its counts': 'sus tiempos',
+  'its measures': 'sus compases',
+  'the tempo': 'el tempo',
   'how you get there': 'cómo llegas',
   'your notes': 'tus notas',
   'the ensemble notes': 'las notas para todos',

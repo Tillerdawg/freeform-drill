@@ -3,11 +3,13 @@
 // performers by theirs. A student at rehearsal can then hear "revision 7 is out" and know what to relearn.
 import type { Point } from '../engine/coords';
 import { positionsAt, setStarts, type Show } from '../engine/show';
+import { tempoInto } from '../engine/tempo';
 
-/** What changed in one set: `new` (a set that wasn't there), my `spot`, its `counts`, `route` (how I get there: the path,
- * a step-off, a follow-the-leader), my `notes`, or the `ensemble` notes. For staff, `spot` means anyone's spot. */
-export type What = 'new' | 'spot' | 'counts' | 'route' | 'notes' | 'ensemble';
-const WHATS: What[] = ['new', 'spot', 'counts', 'route', 'notes', 'ensemble'];
+/** What changed in one set: `new` (a set that wasn't there), my `spot`, its `counts`, its `measures`, the `tempo` of the
+ * move into it, `route` (how I get there: the path, a step-off, a follow-the-leader, or a new spot in the set before),
+ * my `notes`, or the `ensemble` notes. For staff, `spot` means anyone's spot. */
+export type What = 'new' | 'spot' | 'counts' | 'measures' | 'tempo' | 'route' | 'notes' | 'ensemble';
+const WHATS: What[] = ['new', 'spot', 'counts', 'measures', 'tempo', 'route', 'notes', 'ensemble'];
 
 export interface Changes {
   /** The revisions compared (either can be missing, for a show from before revision numbers). */
@@ -24,7 +26,7 @@ export interface Changes {
 const same = (a: Point | undefined, b: Point | undefined) => (!a && !b) || (!!a && !!b && Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01);
 
 /** One set of `next`, compared with the same set (by id) in `old`: what changed for the set, and for each performer in `who`. */
-interface SetCompare { id: string; index: number; isNew: boolean; counts: boolean; ensemble: boolean; per: Map<string, What[]> }
+interface SetCompare { id: string; index: number; isNew: boolean; counts: boolean; measures: boolean; tempo: boolean; ensemble: boolean; per: Map<string, What[]> }
 
 /**
  * The comparison under both the phone's "What changed for you" and Print's "only what changed": each performer's spot,
@@ -35,9 +37,12 @@ function compare(old: Show, next: Show, who: string[]): SetCompare[] {
   const oldAt = new Map(old.sets.map((s, i) => [s.id, i])), oldStarts = setStarts(old), newStarts = setStarts(next);
   return next.sets.map((s, i) => {
     const j = oldAt.get(s.id), per = new Map<string, What[]>();
-    if (j === undefined) return { id: s.id, index: i, isNew: true, counts: false, ensemble: false, per };
+    if (j === undefined) return { id: s.id, index: i, isNew: true, counts: false, measures: false, tempo: false, ensemble: false, per };
     const o = old.sets[j], add = (id: string, w: What) => (per.get(id) ?? per.set(id, []).get(id)!).push(w);
     for (const id of who) if (!same(o.pos[id], s.pos[id])) add(id, 'spot');
+    // The same spot, but the move into it starts somewhere else (my spot in the set before moved, or a set went in or
+    // out before this one): a new step size and direction to learn.
+    if (i > 0) for (const id of who) if (same(o.pos[id], s.pos[id]) && !same(j > 0 ? old.sets[j - 1].pos[id] : undefined, next.sets[i - 1].pos[id])) add(id, 'route');
     // How they get there: same start and end, same counts, but a different route count by count (a path, a step-off, a
     // turn). Only for performers whose spots at both ends are the same: a moved spot already says it (the route follows).
     const prevSame = i > 0 && j > 0 && old.sets[j - 1].id === next.sets[i - 1].id;
@@ -49,7 +54,8 @@ function compare(old: Show, next: Show, who: string[]): SetCompare[] {
       steady = steady.filter((id) => !moved.includes(id));
     }
     for (const id of who) if ((o.cues?.[id] ?? '') !== (s.cues?.[id] ?? '')) add(id, 'notes');
-    return { id: s.id, index: i, isNew: false, counts: i > 0 && o.counts !== s.counts, ensemble: (o.note ?? '') !== (s.note ?? ''), per };
+    return { id: s.id, index: i, isNew: false, counts: i > 0 && o.counts !== s.counts, measures: (o.measures ?? '') !== (s.measures ?? ''),
+      tempo: i > 0 && tempoInto(old, j) !== tempoInto(next, i), ensemble: (o.note ?? '') !== (s.note ?? ''), per };
   });
 }
 const inBoth = (old: Show, next: Show) => next.performers.map((p) => p.id).filter((id) => old.performers.some((p) => p.id === id));
@@ -66,7 +72,8 @@ export function changesFor(old: Show, next: Show, me: string | null, staffId = '
   const sets: Changes['sets'] = [];
   for (const c of compare(old, next, staff ? inBoth(old, next) : [me])) {
     const mine = staff ? [...c.per.values()].flat().filter((w) => w !== 'notes') : c.per.get(me) ?? [];
-    const what = c.isNew ? ['new' as What] : ordered([...mine, ...(c.counts ? ['counts' as What] : []), ...(c.ensemble ? ['ensemble' as What] : [])]);
+    const what = c.isNew ? ['new' as What] : ordered([...mine, ...(c.counts ? ['counts' as What] : []), ...(c.measures ? ['measures' as What] : []),
+      ...(c.tempo ? ['tempo' as What] : []), ...(c.ensemble ? ['ensemble' as What] : [])]);
     if (what.length) sets.push({ id: c.id, what });
   }
   const kept = new Set(next.sets.map((s) => s.id));
@@ -85,9 +92,14 @@ export function changedForPrint(old: Show, next: Show): { sets: Set<number>; byP
   const sets = new Set<number>(), byPerformer = new Map<string, Set<number>>();
   const mark = (id: string, i: number) => (byPerformer.get(id) ?? byPerformer.set(id, new Set()).get(id)!).add(i);
   const both = new Set(inBoth(old, next));
+  // Someone added or taken out changes every chart they were on. (Tempo isn't printed, so it doesn't count here.)
+  const added = next.performers.filter((p) => !both.has(p.id)).map((p) => p.id);
+  const gone = old.performers.filter((p) => !next.performers.some((q) => q.id === p.id)).map((p) => p.id);
+  const oldById = new Map(old.sets.map((s) => [s.id, s]));
   for (const c of compare(old, next, [...both])) {
-    if (c.isNew || c.counts || c.ensemble || c.per.size) sets.add(c.index);
-    for (const p of next.performers) if (c.isNew || c.counts || c.per.has(p.id) || !both.has(p.id)) mark(p.id, c.index);
+    const roster = added.some((id) => next.sets[c.index].pos[id]) || gone.some((id) => oldById.get(c.id)?.pos[id]);
+    if (c.isNew || c.counts || c.measures || c.ensemble || c.per.size || roster) sets.add(c.index);
+    for (const p of next.performers) if (c.isNew || c.counts || c.measures || c.per.has(p.id) || !both.has(p.id)) mark(p.id, c.index);
   }
   return { sets, byPerformer };
 }

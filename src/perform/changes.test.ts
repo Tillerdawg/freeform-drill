@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addPerformer, addSetAfter, newShow, nextRevision, placeInSet, removeSet, setCounts, setCue, setNote, setTiming, type Show } from '../engine/show';
+import { setTempo } from '../engine/tempo';
+import { setMeasures } from '../engine/show';
 import { changedForPrint, changesFor, mergeChanges, readChanges } from './changes';
 
 /** Two trumpets in four sets of 8 counts, at revision 6. */
@@ -19,7 +21,7 @@ describe('what changed for me in an update', () => {
   it('names the sets where my spot moved, and says which revisions', () => {
     const { show, me } = band();
     const next = nextRevision(placeInSet(show, 2, { [me]: { x: -16, y: 32 } }));
-    expect(changesFor(show, next, me)).toEqual({ from: 6, to: 7, sets: [{ id: show.sets[2].id, what: ['spot'] }], gone: [] });
+    expect(changesFor(show, next, me)).toEqual({ from: 6, to: 7, sets: [{ id: show.sets[2].id, what: ['spot'] }, { id: show.sets[3].id, what: ['route'] }], gone: [] });
   });
 
   it("says nothing changed for me when only someone else's spot moved", () => {
@@ -50,10 +52,23 @@ describe('what changed for me in an update', () => {
     expect(changesFor(show, next, me)!.sets).toEqual([{ id: show.sets[2].id, what: ['route'] }]);
   });
 
+  it('flags the move after my spot moved: same spot, a new start, so a new step to learn', () => {
+    const { show, me } = band();
+    const next = placeInSet(show, 1, { [me]: { x: -10, y: 30 } });
+    expect(changesFor(show, next, me)!.sets).toEqual([{ id: show.sets[1].id, what: ['spot'] }, { id: show.sets[2].id, what: ['route'] }]);
+  });
+
+  it('flags measures and tempo, and a tempo carried into later moves', () => {
+    const { show, me } = band();
+    const next = setTempo(setMeasures(show, 2, '5–8'), 2, 132);
+    expect(changesFor(show, next, me)!.sets).toEqual([{ id: show.sets[2].id, what: ['measures', 'tempo'] }, { id: show.sets[3].id, what: ['tempo'] }]);
+    expect(changesFor(show, { ...show, tempo: 144 }, me)!.sets.map((c) => c.what)).toEqual([['tempo'], ['tempo'], ['tempo']]);
+  });
+
   it('compares the whole band for Staff, and nothing for a performer who is new or not picked yet', () => {
     const { show, me, other } = band();
     const next = placeInSet(show, 1, { [other]: { x: 0, y: 40 } });
-    expect(changesFor(show, next, 'staff')).toMatchObject({ staff: true, sets: [{ id: show.sets[1].id, what: ['spot'] }] });
+    expect(changesFor(show, next, 'staff')).toMatchObject({ staff: true, sets: [{ id: show.sets[1].id, what: ['spot'] }, { id: show.sets[2].id, what: ['route'] }] });
     expect(changesFor(show, next, null)).toBeNull();
     const t = show.sections[0].id, added = addPerformer(next, t, { x: 10, y: 10 });
     expect(changesFor(show, added.show, added.id)).toBeNull();
@@ -88,7 +103,7 @@ describe('printing just what changed', () => {
     next = setCounts(next, 1, 12); // everyone's set 2
     const p = changedForPrint(show, next);
     expect([...p.sets].sort()).toEqual([1, 2, 3]);
-    expect([...p.byPerformer.get(me)!].sort()).toEqual([1, 2]);
+    expect([...p.byPerformer.get(me)!].sort()).toEqual([1, 2, 3]); // set 4: same spot, a new move into it
     expect([...p.byPerformer.get(other)!]).toEqual([1]);
   });
 
@@ -96,5 +111,7 @@ describe('printing just what changed', () => {
     const { show } = band();
     const added = addPerformer(show, show.sections[0].id, { x: 10, y: 10 });
     expect(changedForPrint(show, added.show).byPerformer.get(added.id)!.size).toBe(show.sets.length);
+    expect(changedForPrint(show, added.show).sets.size).toBe(show.sets.length); // every chart has a new dot
+    expect(changedForPrint(added.show, show).sets.size).toBe(show.sets.length); // and losing one changes them too
   });
 });
