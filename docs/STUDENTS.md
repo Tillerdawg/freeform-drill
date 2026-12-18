@@ -51,7 +51,7 @@ A line on the phone (at the top of **My dots**, and under the field) tells you a
 - **Revision 6** is which version you have. When your director says "everyone should be on revision 7," check this number.
 - If your director keeps the show updated online, the phone checks for a new version each time you open it. **Check for updates** checks again right now. If you're offline, the line says so and uses the copy you already have.
 
-When a new revision arrives, the phone tells you what changed for you. **My dots** starts with a box, **What changed for you in revision 7**, listing each set where your spot, counts, route, or notes changed. Tap one to go to it. Those cards also say **Changed:** until you tap **Got it**. If it says **Nothing changed for you**, you're set.
+When a new revision arrives, the phone tells you what changed for you. **My dots** starts with a box, **What changed for you in revision 7**, listing each set where your spot, counts, measures, tempo, route, or notes changed. If your spot in one set moved, the next set is listed too, since your step into it is new. Tap one to go to it. Those cards also say **Changed:** until you tap **Got it**. If it says **Nothing changed for you**, you're set.
 
 ![What changed after an update](img/phone-changed.png)
 

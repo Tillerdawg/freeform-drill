@@ -176,7 +176,7 @@ export function PrintDialog({ show, selected, onClose }: Props) {
           </label>
           {!bases.length && <p style={{ opacity: 0.75, fontSize: 12, margin: '4px 0 0' }}>Nothing to compare with yet. Publishing to phones keeps a copy, and FreeFORM keeps earlier versions as you work.</p>}
           {only && <p style={{ fontSize: 12, margin: '4px 0 0' }}>{only.sets.size
-            ? `Changed: ${only.sets.size === 1 ? 'set' : 'sets'} ${[...only.sets].sort((a, b) => a - b).map((i) => show.sets[i].name).join(', ')}. Dot sheets go only to performers whose spot, counts, route, or notes changed, with just those sets.`
+            ? `Changed: ${only.sets.size === 1 ? 'set' : 'sets'} ${[...only.sets].sort((a, b) => a - b).map((i) => show.sets[i].name).join(', ')}. Dot sheets go only to performers whose spot, counts, measures, route, or notes changed, with just those sets.`
             : 'Nothing has changed since then.'}</p>}
         </div>
         {show.sets.length > 1 && !only && (
