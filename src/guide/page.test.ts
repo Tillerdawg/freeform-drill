@@ -13,6 +13,11 @@ describe('the guide page', () => {
     expect(links.length).toBeGreaterThan(10);
     expect(links.filter((l) => !ids.has(l))).toEqual([]);
   });
+  it('links to published pages instead of local Markdown files', () => {
+    for (const page of [html, studentPage(students, 'en'), studentPage(estudiantes, 'es'), itPage(it_)]) {
+      expect(page).not.toMatch(/href="(?!https?:)[^"]+\.md(?:[#?][^"]*)?"/);
+    }
+  });
   it('keeps the pictures beside it and links back to the app', () => {
     expect(html).toContain('src="img/editor.png"');
     expect(html).toContain('href="../"');

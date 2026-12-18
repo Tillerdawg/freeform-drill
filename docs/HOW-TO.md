@@ -223,7 +223,7 @@ A set is one picture of the drill, and the move into it takes a number of counts
 - **+ Set**, at the right end of the timeline's top row, adds a set 16 counts after the one you're on, and the sets after it move along. (**Add performer**'s **▾**, then **Set**, does the same.) The new set starts as a copy of the one you were on, so you only move the people who move.
 - Change a set's **Counts** and **Measures** in the sidebar's **Set** tab, next to its name. New counts take effect when you press Enter or tap away, so the set doesn't jump around while you type. Type measures the way the score numbers them (a pickup bar is m. 1).
 - Or type where a set lands with **Lands on count**, under **Counts** (the opening set is count 0, as in the **Sets list**). With **Later sets move too** checked, every later set moves by the same number of counts, the same as changing **Counts**. Uncheck it to keep the later sets where they are: the move after this set gets longer or shorter to make up the difference. Each move keeps at least 1 count.
-- Change the tempo partway through with the set's **Tempo**, next to **Measures**. Like **Counts** and **Measures**, it's for the move *into* that set, and it holds until another set changes it. So if the move into set 5 is at 144, type 144 on set 5. As far as we know, that's how Pyware keeps tempos too (a Pyware writer is checking). The **Set** tab labels which move you're editing, such as **Move from 2 to 3**. Set 1 shows the opening tempo, which you edit beside Play on the timeline (**♩ =**). **Inherited** shows the tempo that carries over when the move has no tempo change. The **×** next to a tempo takes the change away. On the timeline, a move with a new tempo says so (**tempo = 132**), so you can see every tempo change at a glance. The sample show has one, on the move into set 3. (See [Play it back](#play-it-back).)
+- Change the tempo partway through with the set's **Tempo**, next to **Measures**. Like **Counts** and **Measures**, it's for the move *into* that set, and it holds until another set changes it. So if the move into set 5 is at 144, type 144 on set 5. After importing a show, check the move on either side of a tempo change against your score. The **Set** tab labels which move you're editing, such as **Move from 2 to 3**. Set 1 shows the opening tempo, which you edit beside Play on the timeline (**♩ =**). **Inherited** shows the tempo that carries over when the move has no tempo change. The **×** next to a tempo takes the change away. On the timeline, a move with a new tempo says so (**tempo = 132**), so you can see every tempo change at a glance. The sample show has one, on the move into set 3. (See [Play it back](#play-it-back).)
 - **Delete set** (at the bottom of the sidebar's **Set** tab) removes the set you're on, after asking. **Delete** on the toolbar (at the right end, in red with a trash can) deletes what you've picked: **Delete P4**, **Delete 6** (six performers), **Delete prop**, or **Delete markup**. It asks first. The Delete key never deletes a set. Until you name a set yourself (see below), the sets stay numbered in order: delete set 7 of 8 and the old 8 becomes 7. Adding a set in the middle moves the later ones up a number the same way. Sub-sets keep their place after the set before them and stay lettered in order (the old 8A becomes 7A).
 - **Click a set's button** on the timeline to go to it, or click any count to see where everyone is on that count. With a keyboard, Tab to a set's button and press Enter or Space. To jump farther, use **Find set or performer… → Go to set** and type a set name or a measure, such as **m. 7**.
 
@@ -272,7 +272,7 @@ While you shape, anyone whose new spot is less than a step from someone else get
 
 **Who goes where.** The shape's options (the **Select** tab) have a **Who goes where** menu that decides which performer takes which spot. Change it any time, and the shape deals the spots again.
 
-- **Shortest moves** (the usual choice) keeps the selected performers' total travel from the previous set as short as it can, so their straight paths don't cross each other. A performer you pin to a spot stays there, so two pins can make paths cross. It only looks at the performers you selected: someone you didn't select can still be in the way, so watch the move and check **Review** (it flags anyone who passes too close).
+- **Shortest moves** (the usual choice) keeps the selected performers' total travel from the previous set as short as it can, so their straight paths don't cross each other. A performer you pin to a spot stays there, so two pins can make paths cross. It only looks at the performers you selected: someone you didn't select can still be in the way, so watch the move and check **Review** (it checks for close passes).
 - **Closest dot** works from where they're standing in this set instead. If you've already set the performers roughly where you want them, a rough circle tidies up without anyone crossing to the far side. Each spot still gets just one performer, so it isn't always the single nearest one. It keeps working as you drag the handles.
 - **Keep order** puts them along the shape in order, section by section and by number (T1, T2, T3, and so on), starting at the first handle. Use it when the order matters: firsts next to seconds, or a ripple that runs down the line.
 - **Even steps** deals the spots so the biggest step anyone takes is as small as it can be. **Shortest moves** can give one performer a long walk so everyone else's can be short; **Even steps** spreads it out, even if the total walking is a little longer.
@@ -421,7 +421,7 @@ The colors show on the path lines on the field and in the timeline's **Max** rea
 
 **Changing what counts as very big.** Open the sidebar's **Review** tab and type a number in **Very big: bigger than** at the top. It's a setting, not a warning: it tells Review when to warn. The number works like the step size itself: the smaller the number, the bigger the step. So a smaller number allows bigger steps, and a bigger number is stricter. A younger band might use 6 (anything bigger than a 6-to-5, about 30 inches, turns red). A corps-style show with big moves might use 3 (only steps bigger than a 3-to-5, about 60 inches, turn red). For reference, an 8-to-5 is 22.5 inches, a 6-to-5 is 30, a 4-to-5 is 45, and a 3-to-5 is 60. It's saved with the show, from a 2-to-5 up to an 8-to-5.
 
-**Too close.** FreeFORM also checks every move, start to finish, for two performers less than a step apart, even if they're fine at both ends. It catches fast crossings that happen between counts, too, and performers who come close partway around a turn or a follow-the-leader corner. The timeline shows how many pairs come too close in each move ("2 too close" in red). Click that warning to jump to the count where the closest pair is nearest: both performers are selected, and a note at the bottom of the field says who they are and how close they get. Open **Move** to see every pair, how close they get, and on what count. **Select** picks a pair so you can fix them, by spreading their spots, giving one a delayed step-off, or changing who goes to which spot.
+**Too close.** FreeFORM also checks every move, start to finish, for two performers less than a step apart, even if they're fine at both ends. It checks between counts, too. Curves and corners are approximated with short straight stretches. Counts are rounded to the nearest quarter count. Watch tight passes yourself, especially around turns and props. This check compares performers' dots, so it can't tell you whether instruments, flags, or props will clear. The timeline shows how many pairs come too close in each move ("2 too close" in red). Click that warning to jump to the count where the closest pair is nearest: both performers are selected, and a note at the bottom of the field says who they are and how close they get. Open **Move** to see every pair, how close they get, and on what count. **Select** picks a pair so you can fix them, by spreading their spots, giving one a delayed step-off, or changing who goes to which spot.
 
 ![A too-close warning, clicked](img/too-close.png)
 
@@ -432,11 +432,11 @@ The colors show on the path lines on the field and in the timeline's **Max** rea
 The warnings on the timeline cover one move at a time. The sidebar's **Review** tab lists the problems it checks for across the whole show in one place, in show order. It stays open beside the field while you fix them, and the number on the tab shows how many there are. It lists:
 
 - **Very big steps**: everyone taking a step bigger than the setting (a 4-to-5 unless you change it) in a move.
-- **Too close**: each pair of performers who come within a step of each other, and on what count.
+- **Too close**: pairs found less than a step apart and the approximate count of their closest pass.
 - **Straight now**: imported Pyware paths that are straight lines now (see below).
 - **No spot**: performers missing a spot in a set (this can happen with an imported show).
 - **Off the edge**: performers whose spot in a set is past a sideline or the back of an end zone (or, indoors, off the floor). A spot on the line counts as on. If they're entering or leaving on purpose, dismiss the warning (below).
-- **Off mid-move**: performers whose two spots are on the field, but whose route swings off it partway through the move and back. Only curved routes can do this: a turning group (especially the long way around), follow the leader, and custom or imported paths. The warning gives the first count they're off.
+- **Off mid-move**: performers whose two spots are on the field, but whose route swings off it partway through the move and back. Only curved routes can do this: a turning group (especially the long way around), follow the leader, and custom or imported paths. FreeFORM checks these routes every eighth of a count and reports the first exit it detects to the nearest quarter count.
 - **Not written**: counts in your **Movements** that don't have sets yet.
 - **Same letter**: two sections that share a letter (only in a show from an older file, since FreeFORM won't let you make them), so their labels clash.
 
@@ -567,7 +567,7 @@ Check **Show the paths into each set** to add a thin dashed line from where each
 2. If the show has its recording and counts (see [Add your music](#add-your-music)), **With the music** puts the recording in the video, and the drill follows it. Without a recording, the video moves at the **Opening tempo**, with the tempo changes in your sets, and has no sound.
 3. Click **Make the video**. A bar shows how far along it is, usually much faster than the show plays. Keep the tab open until it's done. The file goes where your browser saves downloads.
 
-The video is 1920 by 1080 (full HD). It needs a current browser; one that can't make videos says so. The sound is saved as AAC, which plays everywhere, when the browser can; otherwise it's saved as Opus, which plays in browsers and most video players but not in some older Apple apps. If the sound matters, try Chrome or Edge on a Mac or Windows computer first, and check the file before you send it.
+The video is 1920 by 1080 (full HD). It needs a current browser; one that can't make videos says so. The sound is saved as AAC when the browser can; otherwise it's saved as Opus, which plays in browsers and most video players but not in some older Apple apps. If the sound matters, try Chrome or Edge on a Mac or Windows computer first, and check the file before you send it.
 
 ## Send the show to your performers
 
@@ -579,14 +579,14 @@ Click **Share…** in the top bar. The dialog has two choices at the top, and ea
 
 ![The Share dialog with a link and QR code](img/share.png)
 
-**Send this version** is the quick way. The whole show is packed inside the link, so there's no server and no account involved. Use **Copy link**, then text it, email it, or post it in your band's group chat. If the link is too long for a QR code, **Use Keep phones up to date** takes you to the option that makes a shorter link. For a small show you also get a QR code you can put on a screen at rehearsal. Three things to keep in mind:
+**Send this version** is the quick way. A snapshot of the drill is packed inside the link, so there's no server and no account involved. Use **Copy link**, then text it, email it, or post it in your band's group chat. If the link is too long for a QR code, **Use Keep phones up to date** takes you to the option that makes a shorter link. Keep these points in mind:
 
 - Anyone with the link can see the show, so the roster's names are left out. Notes are included as written, names and all.
 - A link can't carry audio, so the music isn't included. Phones can still play at a tempo.
 - Changes you make later aren't sent. After you edit, share a new link.
-- A bigger show makes a packed QR code that's hard to scan from across a room. The dialog says so, and **Switch to it** goes to **Keep phones up to date**, whose code stays simple.
+- A bigger show makes a packed QR code that's hard to scan from across a room. Choose **Use Keep phones up to date** for a shorter link and a simpler code.
 
-**Keep phones up to date** is better for a real season. Click **Publish to phones**, and you get one short link (and a QR code that scans easily) that keeps working when you change the show: after an edit, click **Publish update**, and performers' phones pick up your latest version the next time they open it online, within a minute or so. There's no account and no setup. A published show carries performers' names and, if you check the box, the music. The music goes up once: an update that doesn't change the recording sends only the drill, so phones don't download the music again (and students don't use up their data on it). The first time you publish a show (and whenever you use **Send feedback**), Cloudflare checks that you're a person and not a program flooding FreeFORM's service. It's usually invisible. If a small box appears at the bottom of the screen, click it.
+**Keep phones up to date** is better for a real season. Click **Publish to phones**, and you get one short link (and a QR code that scans easily) that keeps working when you change the show: after an edit, click **Publish update**, and performers' phones pick up your latest version the next time they open it online, usually within a minute or so. There's no account and no setup. Anyone with this link can see the roster and all the notes. They can also play the music if you include it. The music goes up once: an update that doesn't change the recording sends only the drill, so phones don't download the music again (and students don't use up their data on it). The first time you publish a show (and whenever you use **Send feedback**), Cloudflare checks that you're a person and not a program flooding FreeFORM's service. It's usually invisible. If a small box appears at the bottom of the screen, click it.
 
 ![Keep phones up to date](img/share-update.png)
 
@@ -598,22 +598,22 @@ Click **Share…** in the top bar. The dialog has two choices at the top, and ea
 
 **Your show is encrypted before it leaves your computer.** FreeFORM locks the show in your browser with a secret key, and the key is only in your link: in the part after the #, which browsers never send to any server. The file that goes online is unreadable without that key. No one can open your show, not even FreeFORM or me, unless they have your link. That makes **the link the password, so share it only with your band.** Your browser remembers the link, but keep a copy too (your band's group chat is fine): without the link, no one can recover the key.
 
-FreeFORM's service keeps published shows for free. A show nobody has opened or updated for six months is deleted automatically, so a season fits with room to spare. **Stop sharing** takes a show off right away.
+FreeFORM's service keeps published shows for free. The service deletes a show about six months after the last recorded online check or update. **Stop sharing** removes the online copy, including its recording. Phones keep copies they already saved. Leaving music out of an update can leave the earlier recording stored online until you replace it or remove the show.
 
 **A new computer or iPad mid-season.** Only the browser that published a show can update it: the link alone can't, or any student could change the drill. To keep updating the same link from a new device, bring the show's publishing with you, either way:
 
 - **Full backup…** carries it (along with the recording and tracing picture). **Import…** the file on the new device, and **Publish update** keeps the same link.
 - **Use on another device**, under the link in the Share dialog, shows a **recovery code**, with the steps to use it written right above it. Click **Email it to yourself** (or **Copy recovery code** and keep it somewhere safe), so the steps travel with the code. On the new device, click the show's name, then **My shows… → Open from a link or recovery code…**, and paste the whole message. You can also paste it under **Published this show from another device?** in the Share dialog. **Keep the code private:** like the link, it's a password, and it can also change the show.
 
-If the old device is gone and you have no file, the drill isn't lost: paste a link students use, or the recovery code, into **My shows… → Open from a link or recovery code…** (under the show's name). (The link holds the key that unlocks the show.) How much comes back depends on what you have:
+To recover the version you shared, paste a plain link, a still-active published link, or its recovery code into **My shows… → Open from a link or recovery code…** (under the show's name). A published link or recovery code needs the online copy. Edits you haven't shared won't come back this way. How much comes back depends on what you have:
 
 | What you have | Performers' names | Recording | Tracing picture | Keeps updating the same phone link |
 |---|---|---|---|---|
 | A file from **Save** | Yes | No | No | No |
 | A **Full backup…** file | Yes | Yes (up to 25 MB) | Yes (up to 10 MB) | Yes |
 | A **Send this version** link | No: drill numbers only (B5, P1) | No | No | No |
-| A **Keep phones up to date** link | Yes | If you checked the music box | No | No |
-| The recovery code | Yes | If you checked the music box | No | Yes |
+| A **Keep phones up to date** link | Yes | If uploaded | No | No |
+| The recovery code | Yes | If uploaded | No | Yes |
 
 Without the recovery code (or a Full backup), publishing from the new device makes a new link, so send students the new one. To check a copy before you need it, **Import…** it (or open it from the link) and look for the names, play the music, and see whether **Share…** says **Publish update**.
 
@@ -627,7 +627,7 @@ Without the recovery code (or a Full backup), publishing from the new device mak
 - **Revision 6**: which version they have.
 - For a hosted link, whether it's the latest: **checked for updates 3:42 PM**, **checking for updates…**, **Offline: using the copy on this phone (last checked 3:42 PM)**, or **Couldn't check for updates: using the copy on this phone**. A **Check for updates** button under the line checks again right away, and the phone checks on its own when it gets signal back.
 
-**What changed for them.** When an update reaches a phone, FreeFORM compares it with the copy the phone had, for the performer using it. The line at the top says "Updated to revision 7. Your part changed in sets 8 and 9. See My dots." (or "Nothing changed for you."). **My dots** starts with a box, **What changed for you in revision 7**, with a button for each changed set saying what changed: **your spot**, **its counts**, **how you get there** (the same spot, reached a different way: a hold before stepping off, a path, a follow-the-leader), **your notes**, **the ensemble notes**, or **a new set**. It also lists any sets you took out. Tap a set to jump to its card. Each changed card also says **Changed:** and what, with a dashed outline, until the performer taps **Got it**. If two updates arrive before they look, the box covers both. On **Staff (whole band)**, the line lists the sets that changed for anyone.
+**What changed for them.** When an update reaches a phone, FreeFORM compares it with the copy the phone had, for the performer using it. The line at the top says "Updated to revision 7. Your part changed in sets 8 and 9. See My dots." (or "Nothing changed for you."). **My dots** starts with a box, **What changed for you in revision 7**, with a button for each changed set saying what changed: **your spot**, **its counts**, **how you get there** (the same spot, reached a different way: a hold before stepping off, a path, a follow-the-leader), **your notes**, **the ensemble notes**, or **a new set**. It also lists any sets you took out. Tap a set to jump to its card. Each changed card also says **Changed:** and what, with a dashed outline, until the performer taps **Got it**. If two updates arrive before they look, the box covers both. On **Staff (whole band)**, the summary covers the band's dots, routes, counts, and ensemble notes. Individual notes appear in the performer's own comparison.
 
 ![What changed after an update, on a phone](img/phone-changed.png)
 
@@ -637,7 +637,7 @@ To cut off a link (say, a student leaves the program), click **Stop sharing**, t
 
 ## What performers see on their phones
 
-**A two-minute guide for students.** Send your students [freeformdrill.org/students/](https://freeformdrill.org/students/) (in Spanish, [freeformdrill.org/es/students/](https://freeformdrill.org/es/students/)) with the show link the first time. It walks them through opening the link, picking who they are, reading their dots, watching a move, and checking their revision. The phone links to it too, under **My dots** and on its first screen. It's written in [docs/STUDENTS.md](STUDENTS.md).
+**A two-minute guide for students.** Send your students [freeformdrill.org/students/](https://freeformdrill.org/students/) (in Spanish, [freeformdrill.org/es/students/](https://freeformdrill.org/es/students/)) with the show link the first time. It walks them through opening the link, picking who they are, reading their dots, watching a move, and checking their revision. Students can open it under **My dots** or from the phone's welcome page before they load a show.
 
 When a student opens your link on a phone held upright, the first screen asks who they are: the show's name, a big green **Find my dot**, and **I'm staff: show the whole field** for staff. It also says whether the show is **Ready offline** yet.
 
@@ -841,7 +841,7 @@ Arrows move the selection the way it looks on screen: ↑ is toward the back sid
 
 ## If something goes wrong
 
-**My show is gone.** First look in **My shows…**: another show may be open. Make sure you're in the same browser on the same computer you used before. The autosave doesn't follow you to other browsers or devices. If you saved the show to a file, use **Import…** to open it. If you published it to phones, **Shows… → Open from a link or recovery code…** brings it back from the link students use.
+**My show is gone.** First look in **My shows…**: another show may be open. Make sure you're in the same browser on the same computer you used before. The autosave doesn't follow you to other browsers or devices. If you saved the show to a file, use **Import…** to open it. If you published it to phones, click the show's name, then **My shows… → Open from a link or recovery code…** to recover the published copy while the link is active.
 
 **I made a mistake.** Undo (⌘Z or Ctrl+Z) works for every edit, including deleting performers. For something older than Undo reaches, try **My shows…**, then **Versions of "…"**.
 
