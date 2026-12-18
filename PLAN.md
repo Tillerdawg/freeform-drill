@@ -1,4 +1,8 @@
-# Plan
+# FreeFORM Drill plan
+
+**Next up, as of December 18, 2026.** The December 9 review calls for a rehearsal test without coaching before more interface changes. Have a director enter a roster, shape a 16-count arc, find the hardest step, and get a student to their dot. The iPad and student trials below are still open.
+
+Checked entries record work as it happened. For today's buttons and limits, see the [How-to guide](docs/HOW-TO.md). Unchecked items and ideas for later are proposals.
 
 ## Milestone 1 — Core designer (browser)
 1. ✅ **Coordinate engine** (pure TS, unit-tested first): positions in steps, hash presets, readouts in the IDEA.md format ("2 steps outside the Side 2 45, 2 steps in front of Front Hash", "Splitting 40 and 45 on Side 1", "On the 50"), quarter-step rounding, step size per transition with yellow/red tiers.

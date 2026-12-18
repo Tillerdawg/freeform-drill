@@ -4,13 +4,13 @@ Your director writes the drill in FreeFORM Drill and sends you a link. This page
 
 ## 1. Open the link
 
-Tap the link your director sent, or scan the QR code with your camera. The show opens in your phone's web browser. There's no app to install and no account. The show is saved on your phone after that, so it works at rehearsal with no signal. Check before rehearsal: the top of **My dots** should say **Ready offline** (see step 5). If it doesn't, open the show again where you have signal.
+Tap the link your director sent, or scan the QR code with your camera. The show opens in your phone's web browser. There's no app to install and no account. Before you leave Wi-Fi, wait for **Ready offline** at the top of **My dots** (see step 5). If it doesn't, open the show again where you have signal.
 
 If the link opens inside another app (Instagram, Snapchat, or a team app), use that app's menu to open it in Safari or Chrome instead. Those built-in browsers can't always save the show.
 
 ## 2. Pick who you are
 
-The first time you open a show, tap **Find my dot** and find yourself. You can search by your name or your dot, like **G6**. The phone remembers who you are. To change it later, tap your name at the top of the screen.
+The first time you open a show, tap **Find my dot** and find yourself. Search by your dot, like **G6**. If your director included the roster, you can also search by name. The phone remembers who you are. To change it later, tap your name at the top of the screen.
 
 ![Picking who you are](img/phone-who.png)
 
