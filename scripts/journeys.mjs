@@ -228,7 +228,7 @@ await journey('Find a measure and performer, focus a move warning, and preview a
   await measure.press('Enter');
   await page.locator('button[aria-current=step][aria-label="Go to set 3"]').waitFor();
   const inspector = page.locator('.editor-inspector');
-  await inspector.getByText('Move from 2 to 3', { exact: true }).waitFor();
+  await inspector.getByText('Move 2 → 3', { exact: true }).waitFor();
   await page.getByRole('tab', { name: /^Review/ }).click();
   await page.getByRole('button', { name: 'This move' }).click();
   const review = page.getByRole('region', { name: 'Review', exact: true });

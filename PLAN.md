@@ -260,6 +260,7 @@ Claude went through the docs, ran the tests, and clicked through the editor and 
 - ✅ **Jump to** at the top of **My dots** (2026-11-19): a set picker with each set's measures.
 - ✅ **Only what changed since** in Print (2026-11-19): compared with the copy last sent to phones (kept at each publish) or an earlier version; charts for the changed sets, dot sheets only for performers whose card changed, with just those sets.
 - ✅ Gaps in what changed, closed (2026-12-18, found by the outside review): the phone now also flags measures, tempo (carried into every move after it), and the move after a moved spot (**how you get there**). Print's charts now include measure changes and every set a performer was added to or deleted from. Set renames still don't count, on purpose.
+- ✅ Visual pass from the outside mockup (2026-12-18, Jason's pick of what Claude's review kept): a charcoal dark palette, a roomier Set tab, **2 → 3 · 16 counts** timeline labels, **Play**/**Pause** in words, **Count 16 / 48**, and **Unpublished changes**. Not taken: borderless toolbar buttons, a gold Play button, "No warnings found", and the "Arrival count" renames. Follow-up: the student view, welcome screen, and front page ideas in the mockup's FOLLOW-UPS (not started).
 - ✅ A summary after a Pyware or OpenMarch import (2026-11-19): what came in, what FreeFORM worked out or left behind, and what Review finds, with **Go to the first problem**.
 - Follow-ups: **Jump to** on the field view too, if students ask for it.
 

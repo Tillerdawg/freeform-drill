@@ -237,7 +237,7 @@ export function Sidebar(p: Props) {
         <button onClick={() => p.setTab('set')} title="The set you're on: its counts, measures, tempo, and notes are in the Set tab"
           style={{ ...one1, all: 'unset', cursor: 'pointer', ...one1, fontWeight: 600 }}>
           {mid ? `Moving into set ${set.name}, count ${Math.floor(locate(show, p.t).count)} of ${set.counts}` : `Set ${set.name}`}
-          {!mid && <span style={{ fontWeight: 400 }}>{cur ? `, ${set.counts} counts` : ''}{set.measures ? `, m. ${set.measures}` : ''}{p.thisSetOnly ? ' · this set only' : ''}</span>}
+          {!mid && <span style={{ fontWeight: 400 }}>{cur ? ` · ${set.counts} counts` : ''}{set.measures ? ` · m. ${set.measures}` : ''}{p.thisSetOnly ? ' · this set only' : ''}</span>}
         </button>
         <span title={selectionLine(show, selected, mark, prop?.name, Infinity)} style={{ ...one1, color: selected.size || mark || prop ? 'var(--text)' : 'var(--hint)' }}>{sel}</span>
       </div>
@@ -267,14 +267,14 @@ export function Sidebar(p: Props) {
         {p.tab === 'set' && <>
           <section style={{ ...box, borderTop: 'none' }} aria-label={`Set ${set.name}`}>
             <SetControls show={show} setShow={setShow} t={p.t} setT={p.setT} />
-            {mv && <button onClick={() => { p.setTab('show'); setMvAsk((n) => n + 1); }} title="Movements are in the Show tab" style={{ all: 'unset', cursor: 'pointer', display: 'block', marginTop: 8 }}>
+            {mv && <button onClick={() => { p.setTab('show'); setMvAsk((n) => n + 1); }} title="Movements are in the Show tab" style={{ all: 'unset', cursor: 'pointer', display: 'block', marginTop: 12 }}>
               In <strong>{mv.name}</strong> (counts {mvAt + 1} to {mvAt + mv.counts})</button>}
-            <label style={{ display: 'block', marginTop: 8 }}>Ensemble notes
-              <textarea aria-label="Ensemble notes" value={set.note ?? ''} rows={2} placeholder="Printed under this set's drill chart"
-                style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 2, font: 'inherit' }}
+            <label style={{ display: 'block', marginTop: 12, fontWeight: 600 }}>Ensemble notes
+              <textarea className="set-notes" aria-label="Ensemble notes" value={set.note ?? ''} rows={2} placeholder="Printed under this set's drill chart"
+                style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, font: 'inherit', fontWeight: 400 }}
                 onChange={(e) => setShow((s) => setNote(s, cur, e.target.value))} />
             </label>
-            <button onClick={p.onSetsList} title="Every set in one table: counts, measures, tempo, biggest step, warnings, and notes" style={{ marginTop: 8 }}>Sets list…</button>
+            <button onClick={p.onSetsList} title="Every set in one table: counts, measures, tempo, biggest step, warnings, and notes" style={{ marginTop: 10, width: '100%' }}>Sets list…</button>
           </section>
           {/* Kept apart, at the bottom: not where an everyday button would be. */}
           {onSet >= 0 && show.sets.length > 1 && <div style={{ ...row, marginTop: 'auto', padding: '10px 0', borderTop: '1px solid var(--line)' }}>

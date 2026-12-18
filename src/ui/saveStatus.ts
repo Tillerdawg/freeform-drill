@@ -40,7 +40,7 @@ export function saveStatus(s: SaveState): SaveStatus {
   return {
     label: `${s.paused ? 'Browser: not saving' : s.browserOk ? 'Browser ✓' : 'Browser: not saved'} · File: ${file} · Phones: ${phones}`,
     attention: !!s.paused || !s.browserOk || !!s.unexported || s.changedSincePublish,
-    short: s.paused ? '⚠ Not saving' : !s.browserOk ? '⚠ Not saved' : s.unexported ? 'File needs saving' : s.changedSincePublish ? 'Phones behind' : s.fileSavedAt ? '✓ Saved to file' : '✓ Saved in browser',
+    short: s.paused ? '⚠ Not saving' : !s.browserOk ? '⚠ Not saved' : s.unexported ? 'File needs saving' : s.changedSincePublish ? 'Unpublished changes' : s.fileSavedAt ? '✓ Saved to file' : '✓ Saved in browser',
     ...(s.paused ? {} // the fix is the choice in the two-tab note
       : !s.browserOk || s.unexported
       ? { fix: 'save' as const, fixTitle: 'Save this show as a .freeform file (⌘S): the first time you choose where, then it saves to that same file' }
