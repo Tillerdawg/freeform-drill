@@ -12,7 +12,7 @@ import { readForm, spacingStep, suggestMode, type SpacingMode, type SpacingSessi
 import { dealShape, fitShape, type AssignBy, fitText, handleName, isControl, moveHandle, samplePath, slots, type Shape, type ShapeKind } from './engine/shapes';
 import { colorOf,
   addPerformer, closeCalls, closeCallsMemo, closeInSet, setFtlTurns, locate, label, mark, newId, setMarks, moveSegments, fieldOf,  hitProp, placeProp, propsAt, removeProp, normalizeFtl, overLimit, snapPoint, playRange, newShow, parseShow, placeInSet, positionsAt, removePerformers,
-  rotateScale, setAt, setStarts, onlyThisSet, inRankOrder, swapSpots, addSetHere, withShowId, type Show, type Performer, type SectionList, newShowId, parseShowFile, type Attached, isBlankShow, planBackup,
+  rotateScale, setAt, setStarts, onlyThisSet, inRankOrder, swapSpots, addSetHere, withShowId, type Show, type Performer, type SectionList, newShowId, parseShowFile, fileReport, type Attached, isBlankShow, planBackup,
   showLength,
   revisionLabel, withRevisionOf,
 } from './engine/show';
@@ -1284,6 +1284,7 @@ export function App() {
       return false;
     }
     backedUp(); setFileError('');
+    if (full && attached) setNotice({ t, text: `Full backup saved. ${fileReport(show, { audio: !!attached.audio, picture: !!attached.picture, publishing: !!attached.publishing }, true)}` });
     return true;
   };
   const save = () => saveTo(true), saveAs = () => saveTo(false);
@@ -1321,6 +1322,8 @@ export function App() {
         const pub = 'publishing' in r ? readPublishing(r.publishing) : null;
         if (pub && s.id && !getPublishing(s.id)) setPublishing(s.id, pub); // a Full backup from another computer: keep publishing to the same link
         openShow(s, true); setFileError(''); // what's open is the file itself
+        // A FreeFORM file: say what it brought back, so a backup can be checked by opening it (outside programs get their summary).
+        if (!from) setNotice({ t: 0, text: fileReport(s, { audio: !!audio, picture: !!picture, publishing: !!pub }, 'audio' in r || 'picture' in r || 'publishing' in r) });
         // From another program: what came in, and what to check before teaching it.
         if (from) setImported({ from, summary: importSummary(s, { audio: !!audio, notes: [...notes, ...('notes' in r && Array.isArray(r.notes) ? r.notes as string[] : [])] }) });
       });

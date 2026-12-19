@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_ATTACHED_AUDIO, MAX_ATTACHED_PICTURE, newShow, parseShowFile, planBackup, tooBigForBackup, type Show } from './show';
+import { MAX_ATTACHED_AUDIO, MAX_ATTACHED_PICTURE, addPerformer, fileReport, newShow, parseShowFile, planBackup, tooBigForBackup, type Show } from './show';
 
 const withMedia = (): Show => ({
   ...newShow(),
@@ -47,5 +47,20 @@ describe('Full backup: what it carries matches what Import opens', () => {
     expect(tooBigForBackup('audio', MAX_ATTACHED_AUDIO)).toBeNull();
     expect(tooBigForBackup('audio', 100_000_000)).toContain('100 MB');
     expect(tooBigForBackup('picture', MAX_ATTACHED_PICTURE + 1)).toContain('Full backup');
+  });
+});
+
+describe('what a file brings back, in words', () => {
+  const named = (): Show => { const r = addPerformer(withMedia(), withMedia().sections[0].id, { x: 0, y: 10 }); return { ...r.show, performers: r.show.performers.map((p) => ({ ...p, name: 'Ava Adams' })) }; };
+  it('a Full backup with everything says so, and names a published link it can keep updating', () => {
+    expect(fileReport({ ...named(), revision: 3 }, { audio: true, picture: true, publishing: true }, true))
+      .toBe("In this file: performers' names, the recording, the tracing picture, and the phone link (Publish update keeps it).");
+  });
+  it('a plain save says what it left out, and that a Full backup can carry it', () => {
+    expect(fileReport({ ...named(), revision: 3 }, { audio: false, picture: false, publishing: false }, false))
+      .toBe("In this file: performers' names. Not in it: the recording, the tracing picture, and permission to update the phone link. A Full backup… can carry them.");
+  });
+  it('mentions only what the show has', () => {
+    expect(fileReport(newShow(), { audio: false, picture: false, publishing: false }, false)).toBe('In this file: the drill.');
   });
 });

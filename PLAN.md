@@ -264,6 +264,7 @@ Claude went through the docs, ran the tests, and clicked through the editor and 
 - ✅ Light mode to match (2026-12-18): text box edges at 3.96:1 (were 2.63:1), darker hint text, a white top bar and status line, and the open sidebar tab in green. **Share** is dark green with white words in light mode (Jason).
 - ✅ Review's all-clear names the show's biggest step and goes to it (2026-12-18, from the outside review).
 - ✅ **Leave names out** when publishing to phones (2026-12-18, from the outside review): drill numbers only, saved with the show.
+- ✅ Opening a show file, or saving a Full backup, says what that file brings back and what it leaves out (2026-12-18, from the outside review).
 - ✅ A summary after a Pyware or OpenMarch import (2026-11-19): what came in, what FreeFORM worked out or left behind, and what Review finds, with **Go to the first problem**.
 - Follow-ups: **Jump to** on the field view too, if students ask for it.
 
