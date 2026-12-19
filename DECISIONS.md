@@ -531,3 +531,4 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** The picker already asked for 44 px, but iPhone Safari draws its own native picker and ignores min-height, so it came out about 28 px tall.
 - **Other options:** A fixed height (would clip with Safari's bigger text); leave the native look.
 - **Decision:** The picker drops the native look (appearance: none) and draws its own ▾, the same arrow as the **Who are you?** button below it, so it's 44 px like its neighbors.
+- **Update 21:15 (Jason: "best to be consistent"):** The phone's other pickers, **Jump to** and the loop panel's two set pickers, get the same treatment through one shared class (`.pick`).
