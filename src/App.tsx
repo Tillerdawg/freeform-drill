@@ -587,8 +587,9 @@ export function App() {
     const short = bar.classList.contains('topbar-tight');
     bar.querySelectorAll<HTMLElement>('[data-top]').forEach((e) => {
       const k = e.dataset.top as TopItem;
-      topWidths.current[k] = e.offsetWidth;
-      if (k === 'find' || k === 'support') labelWidths.current[short ? 'short' : 'long'][k] = e.offsetWidth;
+      const w = e.offsetWidth + parseFloat(getComputedStyle(e).marginLeft); // with a group's tighter spacing (.tb-with)
+      topWidths.current[k] = w;
+      if (k === 'find' || k === 'support') labelWidths.current[short ? 'short' : 'long'][k] = w;
     });
     const { long, short: shortW } = labelWidths.current;
     const labels = (['find', 'support'] as const).reduce<number | undefined>((t, k) =>
@@ -1451,7 +1452,7 @@ export function App() {
       {/* Fixed height, no wrapping: nothing up here may resize the field (a canvas resize clears it, which flashes). */}
       <header style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
       {/* The logo, a hint, and the theme button; the hint gives up space first. */}
-      <div ref={topBar} className={tucked ? 'topbar topbar-tight' : 'topbar'} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '0 12px', height: big() ? 56 : 40, flexShrink: 0, whiteSpace: 'nowrap', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
+      <div ref={topBar} className={tucked ? 'topbar topbar-tight' : 'topbar'} style={{ display: 'flex', alignItems: 'center', padding: '0 12px', height: big() ? 56 : 40, flexShrink: 0, whiteSpace: 'nowrap', overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }}>
         {/* The small logo; just the curve when the window is narrow. */}
         <span className="tb-long-sm" style={{ flex: 'none', display: 'flex' }}>
           <picture><source media="(max-width: 1000px)" srcSet={theme === 'light' ? '../mark-light.svg' : '../mark.svg'} />
@@ -1494,7 +1495,7 @@ export function App() {
         {hasTop('share') && <span data-top="share" style={{ flex: 'none' }}>
           <button className="primary share-main" onClick={() => setSharing(true)} disabled={!show.performers.length} title="A link that opens this show on performers' and staff phones"><IconShare />{shareLabel}</button>
         </span>}
-        {hasTop('export') && <span data-top="export" style={{ flex: 'none' }}>
+        {hasTop('export') && <span data-top="export" className="tb-with" style={{ flex: 'none' }}>
           <Menu label={<><IconExport />Export</>} name="Export" title="Print dot sheets and drill charts, or make a video" disabled={show.performers.length ? undefined : 'Add performers first'}>{(close) => (
             <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>{exportItems(close)}</div>
           )}</Menu>
@@ -1508,7 +1509,7 @@ export function App() {
           )}</Menu>
         </span>}
         {/* View (Jason): on/off settings for how the editor looks, each with a check when it's on. */}
-        {hasTop('view') && <span data-top="view" style={{ flex: 'none' }}>
+        {hasTop('view') && <span data-top="view" className="tb-with" style={{ flex: 'none' }}>
           <Menu label={<><IconLayout />View</>} name="View" title={`Put the sidebar on the left and the timeline on top, switch to a white ${show.surface ? 'floor' : 'field'}, or use large buttons`}>{(close) => (
             <div className="menu-list" style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'stretch' }}>{viewItems(close)}</div>
           )}</Menu>

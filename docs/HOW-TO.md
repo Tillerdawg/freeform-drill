@@ -477,7 +477,7 @@ There are two kinds of written notes in the sidebar:
 
 The play controls are at the left end of the timeline: back to the start, back one count, play or pause, and forward one count.
 
-- Play starts where you are and goes forward. Pick a set, then press **Play**. When focus is on the field, Space also plays or pauses.
+- Play starts where you are and goes forward. Pick a set, then press the green **Play** (it's **Pause** while playing). When focus is on the field, Space also plays or pauses.
 - The opening tempo (**♩ =**, beside Play) is the show's tempo from the start. It's saved with the show, and phones start there too. A set can change it, starting with the move into that set (its **Tempo** in the sidebar; see [Sets, counts, and the timeline](#sets-counts-and-the-timeline)), and playback, the click, videos, and phones all follow the changes. The **Tempo** box only sets the opening tempo: sets that change it play as written.
 - Check **Metronome** for a click: a click on every count, and a higher click where each set lands. It plays only at the tempos; when playback follows your recording, the music is the click (and sets the pace, so tempo changes in the sets don't apply).
 - **Play all** opens a menu to limit playback to a range of sets (**Play set … to …**) and to check **Loop** to repeat it. Its button then says what will play, like **Play 2–5, loop**. **Whole show** goes back to playing everything.

@@ -173,7 +173,7 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
   const setDrag = useRef<{ i: number; x0: number; from: number; perCount: number; moved: boolean; touch?: { left: number; armed: boolean; scrolled: boolean; timer: number } } | null>(null);
   const [held, setHeld] = useState<number | null>(null); // the set button a finger has picked up
   const dropSet = () => { const d = setDrag.current; if (d?.touch) clearTimeout(d.touch.timer); setDrag.current = null; setHeld(null); return d; };
-  const fixedRow: React.CSSProperties = { display: 'flex', gap: 8, alignItems: 'center', height: BIG ? (short ? 44 : 48) : 30, whiteSpace: 'nowrap', overflow: 'hidden' };
+  const fixedRow: React.CSSProperties = { display: 'flex', gap: 12, alignItems: 'center', height: BIG ? (short ? 44 : 48) : 30, whiteSpace: 'nowrap', overflow: 'hidden' };
   const addNext = () => { const r = addSetHere(show, t, null); setShow(() => r.show); setT(r.t); };
   return (
     <div style={{ padding: `${short ? 4 : 8}px 12px 12px` }}>
@@ -181,13 +181,15 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
       <div style={{ ...fixedRow, marginBottom: 4 }}>
         {/* The controls scroll sideways in a narrow window, with the edge faded where more are hidden; the status stays put. */}
         <div ref={ctlRow} className="fade-x" data-more={more} onScroll={checkMore} style={{ ...fixedRow, flex: '1 1 auto', minWidth: 0, overflowX: 'auto', scrollbarWidth: 'none' }}>
+        <span style={{ display: 'flex', gap: 4, flex: 'none' }}>{/* Start, back, Play, and forward: one group, close together */}
         <button aria-label="Back to start" title="Back to the start (Home, with the timeline focused)" onClick={() => setT(0)}><IconStart /></button>
         <button aria-label="Previous count" title="Back one count (←, with no one selected)" onClick={() => setT(Math.max(0, Math.ceil(t) - 1))}><IconPrev /></button>
-        <button aria-label={playing ? 'Pause' : 'Play'} onClick={() => { if (click.on) wakeClick(); setPlaying(!playing); }} disabled={!total || (!playing && !playPlan(t, span, total, range.loop))} style={{ flex: 'none' }} // 44 px min-width would let the row squeeze it
+        <button className="primary" aria-label={playing ? 'Pause' : 'Play'} onClick={() => { if (click.on) wakeClick(); setPlaying(!playing); }} disabled={!total || (!playing && !playPlan(t, span, total, range.loop))} style={{ flex: 'none' }} // 44 px min-width would let the row squeeze it
           title={!playing && t >= total ? 'End of the show: pick a set to play from there' : `${playing ? 'Pause' : 'Play'} (Space)`}>{playing ? <IconPause /> : <IconPlay />}
           {/* Both words in one grid cell, one hidden, so the button keeps Pause's width and the row doesn't shift. */}
           <span aria-hidden style={{ display: 'inline-grid' }}><span style={{ gridArea: '1 / 1', visibility: playing ? 'hidden' : undefined }}>Play</span><span style={{ gridArea: '1 / 1', visibility: playing ? undefined : 'hidden' }}>Pause</span></span></button>
         <button aria-label="Next count" title="Forward one count (→, with no one selected)" onClick={() => setT(Math.min(total, Math.floor(t) + 1))}><IconNext /></button>
+        </span>
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }} title="The opening tempo in beats per minute (♩ = 120), kept with the show (phones start there too). A set can change it for the move into that set: its Tempo in the sidebar.">
           <span aria-hidden style={{ fontSize: 15 }}><IconQuarter /></span><span aria-hidden>=</span>
           <NumberField aria-label="Opening tempo, in beats per minute" min={MIN_TEMPO} max={MAX_TEMPO} integer value={bpm} onValue={setBpm} style={{ width: 56 }} />
