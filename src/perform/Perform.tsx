@@ -585,7 +585,7 @@ export function Perform() {
             : notice ? <span role="status" style={{ color: 'var(--green-line)' }}>{notice} </span> : null}
             {preview ? show.title : (
               // The shows on this phone: pick one to open it (an Opener, a Ballad, a Closer…), or add or remove one.
-              <select aria-label={tr('Show')} className="perform-shows" value={lib.current} onChange={(e) => {
+              <span className="perform-shows-wrap"><select aria-label={tr('Show')} className="perform-shows" value={lib.current} onChange={(e) => {
                 const v = e.target.value;
                 if (v === 'add') setAdding(true);
                 else if (v === 'remove') { const at = lib.current; void askConfirm({ title: tr('Remove "{title}" from this phone?', { title: show.title }), text: tr('You can open its link again later.'), ok: tr('Remove'), cancel: tr('Cancel'), danger: true }).then((yes) => { if (yes) remove(at); }); }
@@ -594,7 +594,7 @@ export function Perform() {
                 {lib.shows.map((x, i) => <option key={i} value={i}>{x.show.title}</option>)}
                 <option value="add">{tr('＋ Add a show…')}</option>
                 <option value="remove">{tr('Remove this show…')}</option>
-              </select>
+              </select></span>
             )}</span>
           {!isPhone() && <button onClick={toEditor} title={tr('Back to the drill editor')} style={{ fontSize: 14 }}>{tr('← Editor')}</button>}
           {/* The view buttons sit up here, beside the title, so nothing covers the field (they used to float over it). */}

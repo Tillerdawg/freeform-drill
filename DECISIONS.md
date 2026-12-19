@@ -525,3 +525,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** In light mode, text boxes' edges measured 2.63:1 against their white fill, under the 3:1 rule for lines. The open sidebar tab was marked with gold, which in light mode is near-black, so it barely stood out from the others.
 - **Other options:** Astra's whole light plan, which also brought back the gold Play button, alternating timeline moves, and blue tempo text that dark mode left out (the themes would disagree), and a dark green Share button with white text (a new pattern in light mode, left for Jason to decide).
 - **Decision:** Astra's tested light colors (line-strong #72847b, so box edges measure 3.96:1; darker hint text; a lighter page and panels), a white top bar and sidebar status line, and the open sidebar tab in green with a green underline (4.89:1). Dark mode is unchanged. The tabs' styles moved from inline to a class, which also gives them the gold keyboard-focus ring they were missing.
+
+## 2026-12-18 21:05 EST: The phone's show picker matches the buttons beside it
+- **Who:** Jason asked for it (a screenshot from his iPhone: the picker was shorter than **Director view** and the theme button). Claude chose how (*Jason can veto*).
+- **Context:** The picker already asked for 44 px, but iPhone Safari draws its own native picker and ignores min-height, so it came out about 28 px tall.
+- **Other options:** A fixed height (would clip with Safari's bigger text); leave the native look.
+- **Decision:** The picker drops the native look (appearance: none) and draws its own ▾, the same arrow as the **Who are you?** button below it, so it's 44 px like its neighbors.
