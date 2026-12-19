@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { insidePolygon, stepSize } from './coords';
-import { bigStepTarget, dismissIssues, issueKey, newlyStraight, restoreIssues, reviewShow, splitDismissed } from './review';
+import { bigStepTarget, biggestStep, dismissIssues, issueKey, newlyStraight, restoreIssues, reviewShow, splitDismissed } from './review';
 import { addPerformer, addSetAfter, brokenPaths, closeCalls, closeCallsMemo, newShow, overLimit, parseShow, placeInSet, setCounts, setLongWay, setStarts, setTurning, type Show } from './show';
 
 /** Two trumpets 16 steps apart, then a 16-count move: T1 marches 16 steps (8-to-5), T2 holds. */
@@ -28,6 +28,18 @@ describe('step limit', () => {
     const { show } = show2();
     expect(parseShow(JSON.stringify({ ...show, stepLimit: 6 })).stepLimit).toBe(6);
     for (const bad of [0, 1, 9, 'x', null]) expect(() => parseShow(JSON.stringify({ ...show, stepLimit: bad }))).toThrow(/step limit/);
+  });
+});
+
+describe("Review's all-clear: the biggest step in the show", () => {
+  it('finds the biggest step, its move, and who takes it; holds and a show without moves give nothing', () => {
+    const { show, a } = show2(); // T1: 16 steps in 16 counts, an 8-to-5; T2 holds
+    const b = biggestStep(show)!;
+    expect(b).toMatchObject({ kind: 'steps', set: 1, ids: [a], m: 8, t: setStarts(show)[1] });
+    expect(b.text).toBe('Biggest step: 8-to-5 into set 2 (F1)');
+    expect(biggestStep(setCounts(show, 1, 11))!.m).toBe(5.5); // rounded to a tenth, like the timeline
+    expect(biggestStep({ ...show, sets: show.sets.slice(0, 1) })).toBeNull(); // one set: no moves
+    expect(biggestStep({ ...show, sets: [show.sets[0], { ...show.sets[1], pos: show.sets[0].pos }] })).toBeNull(); // everyone holds
   });
 });
 

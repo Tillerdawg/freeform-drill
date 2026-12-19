@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { STEP_LIMIT } from '../engine/coords';
-import { dismissIssues, issueKey, restoreIssues, type Issue, type IssueKind } from '../engine/review';
+import { biggestStep, dismissIssues, issueKey, restoreIssues, type Issue, type IssueKind } from '../engine/review';
 import { MAX_STEP_LIMIT, MIN_STEP_LIMIT, fieldOf, type Show } from '../engine/show';
 import { NumberField } from './NumberField';
 
@@ -131,14 +131,14 @@ export function ReviewPanel({ show, setShow, issues, all, dismissed, onGo, check
             </Fragment>
           ))}
         </ul>
-      ) : <p style={{ margin: 0, padding: 10 }}>{checking ? 'Checking the show…' : filteredMove > 0 ? 'No warnings in this move.' : dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : <AllClear limit={show.stepLimit ?? STEP_LIMIT} surface={typeof fieldOf(show) === 'string' ? 'field' : 'floor'} />}</p>}
+      ) : <p style={{ margin: 0, padding: 10 }}>{checking ? 'Checking the show…' : filteredMove > 0 ? 'No warnings in this move.' : dismissed.length ? 'Nothing else to check. The ones you dismissed are under Dismissed.' : <AllClear limit={show.stepLimit ?? STEP_LIMIT} surface={typeof fieldOf(show) === 'string' ? 'field' : 'floor'} biggest={biggestStep(show)} onGo={onGo} />}</p>}
       </>}
     </section>
   );
 }
 
 /** Nothing to fix: each check Review makes, with a check mark, so you can see what was looked at (Jason). */
-function AllClear({ limit, surface }: { limit: number; surface: string }) {
+function AllClear({ limit, surface, biggest, onGo }: { limit: number; surface: string; biggest: Issue | null; onGo: (x: Issue) => void }) {
   const checks = [`No steps bigger than a ${limit}-to-5`, 'Nobody too close', 'Every imported path still fits', 'Every performer has a spot in every set', `Everyone on the ${surface}, the whole way`,
     'Every count is written', 'Every section has its own letter'];
   return <>
@@ -146,5 +146,7 @@ function AllClear({ limit, surface }: { limit: number; surface: string }) {
     <span role="list" style={{ display: 'grid', gap: 2 }}>
       {checks.map((c) => <span role="listitem" key={c}><span aria-hidden style={{ display: 'inline-block', width: '1.3em', fontWeight: 700, color: 'var(--green-line)' }}>✓</span>{c}</span>)}
     </span>
+    {/* Under the limit isn't the whole story: say where the hardest step is, and go there (Jason, from the outside review). */}
+    {biggest && <button className="link" onClick={() => onGo(biggest)} title="Go to this move with these performers selected" style={{ display: 'block', marginTop: 8, textAlign: 'left' }}>{biggest.text}</button>}
   </>;
 }

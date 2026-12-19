@@ -532,3 +532,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Other options:** A fixed height (would clip with Safari's bigger text); leave the native look.
 - **Decision:** The picker drops the native look (appearance: none) and draws its own ▾, the same arrow as the **Who are you?** button below it, so it's 44 px like its neighbors.
 - **Update 21:15 (Jason: "best to be consistent"):** The phone's other pickers, **Jump to** and the loop panel's two set pickers, get the same treatment through one shared class (`.pick`).
+
+## 2026-12-18 21:35 EST: Review's all-clear names the biggest step
+- **Who:** Jason chose to build it (from the outside review's suggestion). Claude chose the details (*Jason can veto*).
+- **Context:** With no step past the limit, Review said only "Nothing to fix", while the sample's biggest step (a 4.6-to-5) sat on the timeline with a caution sign. A director checking a show wants to know where the hardest step is, not just that none is too hard.
+- **Other options:** Rename the all-clear "No warnings found" (rejected earlier: the timeline's caution signs would contradict it); show the biggest step for every move (the timeline's **Max** already does).
+- **Decision:** "Nothing to fix" stays, and below its checklist one line names the biggest step in the show, the move, and who takes it ("Biggest step: 4.6-to-5 into set 4 (H1, N2, N3, T2)"), rounded to a tenth like the timeline. Clicking it goes to that move with them selected. A tie between moves goes to the first one; everyone tied in that move is selected. Holds don't count, and a show with no moves shows nothing.
