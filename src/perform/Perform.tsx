@@ -1,4 +1,4 @@
-import { FIELD, PALETTE, useTheme } from '../ui/palette';
+import { FIELD, PALETTE, setTheme, useTheme } from '../ui/palette';
 import { askConfirm, ConfirmHost } from '../ui/ConfirmDialog';
 import { DEFAULT_TEMPO, openingTempo, tempoMap } from '../engine/tempo';
 import { ThemeButton } from '../ui/ThemeButton';
@@ -55,6 +55,11 @@ const checkedAt = (ms: number) => new Date(ms).toDateString() === new Date().toD
 const studentsLink = lang === 'es' ? '../es/students/' : '../students/';
 const STORE = 'freeform:performer'; // separate from the editor's autosave, so opening a link never touches a director's work
 const COUNT_KEY = 'freeform:count-in'; // whether Count-in is on, kept on this phone
+// Display, kept on this phone: the text size of the dot cards, and Sunlight (black on white, for outside).
+const TEXT_KEY = 'freeform:phone-text', SUN_KEY = 'freeform:sun';
+type TextSize = '' | 'l' | 'xl';
+const loadText = (): TextSize => { try { const v = localStorage.getItem(TEXT_KEY); return v === 'l' || v === 'xl' ? v : ''; } catch { return ''; } };
+const keep = (k: string, v: string) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* not remembered */ } };
 const FOLLOW_STEPS = 36; // how much field fits across the screen when following a performer
 
 const loadLib = (): Library => { try { return readLibrary(localStorage.getItem(STORE)); } catch { return { shows: [], current: 0 }; } };
@@ -166,6 +171,10 @@ export function Perform() {
   }, []);
   const switchTo = (i: number) => { setLib({ ...libRef.current, current: i }); setT(0); setPlaying(false); setNotice(''); setError(''); checkHosted(); };
   const [adding, setAdding] = useState(false); // the paste-a-link / scan panel, to add another show
+  const [display, setDisplay] = useState(false); // the Aa panel: text size and Sunlight
+  const [textSize, setTextSize] = useState<TextSize>(loadText);
+  const [sunPicked, setSunPicked] = useState(() => { try { return localStorage.getItem(SUN_KEY) === '1'; } catch { return false; } });
+  const sun = sunPicked && theme === 'light'; // Sunlight is light mode at full contrast: choosing dark turns it off
   const remove = (i: number) => {
     const l = removeShow(libRef.current, i);
     setLib(l); setT(0); setPlaying(false);
@@ -575,7 +584,7 @@ export function Perform() {
     </nav>
   </div>;
   return (
-    <main className="perform" data-pane={pane} data-sideways={sideways || undefined}>
+    <main className="perform" data-pane={pane} data-sideways={sideways || undefined} data-text={textSize || undefined} data-sun={sun || undefined}>
       {/* The header, readout, and controls: one scrolling column beside the field on a phone held sideways; on an upright
           phone this wrapper drops out of the layout (display: contents) and CSS order puts the field under the header. */}
       <div className="perform-side">
@@ -599,8 +608,18 @@ export function Perform() {
           {!isPhone() && <button onClick={toEditor} title={tr('Back to the drill editor')} style={{ fontSize: 14 }}>{tr('← Editor')}</button>}
           {/* The view buttons sit up here, beside the title, so nothing covers the field (they used to float over it). */}
           {pane === 'field' && <button className="perform-view" aria-label={state!.facingFront ? tr('Field view: my view, facing the front. Tap for the director view.') : tr('Field view: the director view, from the press box. Tap for my view.')} onClick={() => update({ facingFront: !state!.facingFront })}>{state!.facingFront ? tr('My view') : tr('Director view')}</button>}
+          <button className="perform-aa" aria-expanded={display} aria-label={tr('Display: text size and Sunlight')} title={tr('Display: text size and Sunlight')} onClick={() => setDisplay(!display)}>Aa</button>
           <ThemeButton />
         </div>
+        {display && <div className="perform-add" role="dialog" aria-label={tr('Display')}>
+          <span role="group" aria-label={tr('Text size')} className="perform-sizes">{tr('Text size')}
+            {([['', tr('Normal')], ['l', tr('Large')], ['xl', tr('Larger')]] as [TextSize, string][]).map(([v, name]) => (
+              <button key={v || 'n'} aria-pressed={textSize === v} onClick={() => { setTextSize(v); keep(TEXT_KEY, v); }}>{name}</button>))}
+          </span>
+          <label><input type="checkbox" checked={sun} onChange={(e) => { const on = e.target.checked; setSunPicked(on); keep(SUN_KEY, on ? '1' : ''); if (on) setTheme('light'); }} />{' '}
+            {tr('Sunlight: black on white, for reading outside')}</label>
+          <button onClick={() => setDisplay(false)}>{tr('Done')}</button>
+        </div>}
         <ConfirmHost />
         {adding && <div className="perform-add" role="dialog" aria-label={tr('Add a show')}><span>{tr("Open another show's link, or paste it or scan its QR code here. It's added to this phone's list.")}</span><PasteLink /><button onClick={() => setAdding(false)}>{tr('Cancel')}</button></div>}
         <div className="perform-who">
