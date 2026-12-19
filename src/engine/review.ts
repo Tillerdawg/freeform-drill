@@ -137,3 +137,26 @@ export function bigStepTarget(show: Show, i: number): Issue | null {
   return { kind: 'steps', set: i, t: setStarts(show)[i], ids, m: big,
     text: `${n} ${n === 1 ? 'performer takes' : 'performers take'} steps bigger than a ${YELLOW_PER5}-to-5 into set ${show.sets[i].name} (biggest ${big}-to-5): ${names}` };
 }
+
+/**
+ * The biggest step anyone takes in the whole show, for Review's all-clear: where it is and who takes it, as somewhere to
+ * go. The first move with it wins a tie between moves; everyone tied for it in that move is selected. Holds don't count.
+ * Null when no one moves (one set, or only holds).
+ */
+export function biggestStep(show: Show): Issue | null {
+  const round = (n: number) => Math.round(n * 10) / 10;
+  let best: { i: number; m: number } | null = null;
+  for (let i = 1; i < show.sets.length; i++) {
+    const steps = moveSteps(show, i);
+    for (const p of show.performers) {
+      const st = steps[p.id];
+      if (st && Number.isFinite(st.per5) && (!best || round(st.per5) < best.m)) best = { i, m: round(st.per5) };
+    }
+  }
+  if (!best) return null;
+  const { i, m } = best, steps = moveSteps(show, i);
+  const who = show.performers.filter((p) => steps[p.id] && round(steps[p.id].per5) === m);
+  const l = who.map((p) => label(show, p)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const names = l.length > MAX_NAMES ? `${l.slice(0, MAX_NAMES).join(', ')}, and ${l.length - MAX_NAMES} more` : l.join(', ');
+  return { kind: 'steps', set: i, t: setStarts(show)[i], ids: who.map((p) => p.id), m, text: `Biggest step: ${m}-to-5 into set ${show.sets[i].name} (${names})` };
+}
