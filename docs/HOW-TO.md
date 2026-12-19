@@ -586,7 +586,7 @@ Click **Share…** in the top bar. The dialog has two choices at the top, and ea
 - Changes you make later aren't sent. After you edit, share a new link.
 - A bigger show makes a packed QR code that's hard to scan from across a room. Choose **Use Keep phones up to date** for a shorter link and a simpler code.
 
-**Keep phones up to date** is better for a real season. Click **Publish to phones**, and you get one short link (and a QR code that scans easily) that keeps working when you change the show: after an edit, click **Publish update**, and performers' phones pick up your latest version the next time they open it online, usually within a minute or so. There's no account and no setup. Anyone with this link can see the roster and all the notes. They can also play the music if you include it. The music goes up once: an update that doesn't change the recording sends only the drill, so phones don't download the music again (and students don't use up their data on it). The first time you publish a show (and whenever you use **Send feedback**), Cloudflare checks that you're a person and not a program flooding FreeFORM's service. It's usually invisible. If a small box appears at the bottom of the screen, click it.
+**Keep phones up to date** is better for a real season. Click **Publish to phones**, and you get one short link (and a QR code that scans easily) that keeps working when you change the show: after an edit, click **Publish update**, and performers' phones pick up your latest version the next time they open it online, usually within a minute or so. There's no account and no setup. Anyone with this link can see the roster and all the notes. To keep names off phones (some schools don't want a roster online), check **Leave names out** under **Included**: phones show drill numbers (B5, P1) instead, and **Find my dot** searches by dot only. It's saved with the show, so a new computer publishes the same way. Names typed into notes or field text still go, and the dialog lists any it finds. They can also play the music if you include it. The music goes up once: an update that doesn't change the recording sends only the drill, so phones don't download the music again (and students don't use up their data on it). The first time you publish a show (and whenever you use **Send feedback**), Cloudflare checks that you're a person and not a program flooding FreeFORM's service. It's usually invisible. If a small box appears at the bottom of the screen, click it.
 
 ![Keep phones up to date](img/share-update.png)
 
@@ -612,8 +612,8 @@ To recover the version you shared, paste a plain link, a still-active published 
 | A file from **Save** | Yes | No | No | No |
 | A **Full backup…** file | Yes | Yes (up to 25 MB) | Yes (up to 10 MB) | Yes |
 | A **Send this version** link | No: drill numbers only (B5, P1) | No | No | No |
-| A **Keep phones up to date** link | Yes | If uploaded | No | No |
-| The recovery code | Yes | If uploaded | No | Yes |
+| A **Keep phones up to date** link | Yes, unless you left names out | If uploaded | No | No |
+| The recovery code | Yes, unless you left names out | If uploaded | No | Yes |
 
 Without the recovery code (or a Full backup), publishing from the new device makes a new link, so send students the new one. To check a copy before you need it, **Import…** it (or open it from the link) and look for the names, play the music, and see whether **Share…** says **Publish update**.
 

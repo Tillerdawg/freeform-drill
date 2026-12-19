@@ -544,3 +544,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** In light mode, every green button is pale with dark words, so **Share**, the main action in the top bar, looked like the others.
 - **Other options:** Leave it pale like the other green buttons.
 - **Decision:** In light mode only, the top bar's **Share** is dark green (green-line) with white, bold words (6.19:1), going darker on hover (white on the text color). Dark mode's **Share** is unchanged.
+
+## 2026-12-18 22:10 EST: Publish to phones without names
+- **Who:** Jason chose to build it (from the outside review). Claude chose the details (*Jason can veto*).
+- **Context:** A published link carries the roster, and anyone with the link can read it. **Send this version** always leaves names out, but it can't update, so a school that didn't want names online had no way to keep phones up to date.
+- **Other options:** A per-browser setting (a new computer, or a recovery code, would publish names again without warning); always leave names out (directors who want names on phones would lose them).
+- **Decision:** A **Leave names out** checkbox under **Included** in **Keep phones up to date**, saved in the show (`hideNames`, checked in `parseShow`), so Full backups and other computers publish the same way. Phones then get drill numbers (B5, P1) and **Find my dot** searches by dot. The editor, files, and printing keep the names. Names typed into notes or field text still go, so the dialog lists any it finds.

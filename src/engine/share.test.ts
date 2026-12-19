@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decodeShow, encodeShow, fetchHosted, fetchShow, hostedLink, linkHash, pipe, lockAudio, lockShow, newKey, parseHosted } from './share';
 import { qrSvg } from './qr';
-import { addPerformer, addSetAfter, newShow, placeInSet, setCue, setNames } from './show';
+import { addPerformer, addSetAfter, forPhones, newShow, parseShow, placeInSet, setCue, setNames } from './show';
 
 function band(n: number, sets: number) {
   let s = newShow();
@@ -57,6 +57,14 @@ describe('hosted links', () => {
     expect(parseHosted('#load=' + encodeURIComponent('javascript:alert(1)'))).toBeNull();
     expect(parseHosted('#load=' + encodeURIComponent(gist) + '&key=nope')).toBeNull();
     expect(parseHosted('#show=abc')).toBeNull();
+  });
+  it('publishes without the roster when the director leaves names out, and checks the choice in files', async () => {
+    const b = band(2, 1).s, show = { ...b, performers: b.performers.map((p, k) => ({ ...p, name: `Name${k}` })) };
+    const open = async (s: typeof show) => (await fetchShow(hashOf(hostedLink('x/', gist, key)), serve(await lockShow(forPhones(s), key)))).performers;
+    expect((await open(show)).map((p) => p.name)).toEqual(['Name0', 'Name1']);
+    expect((await open({ ...show, hideNames: true })).every((p) => !p.name)).toBe(true);
+    expect(parseShow(JSON.stringify({ ...show, hideNames: true })).hideNames).toBe(true);
+    expect(() => parseShow(JSON.stringify({ ...show, hideNames: 'yes' }))).toThrow(/hide names/);
   });
   it('locks the show so the file alone reveals nothing, and the link opens it', async () => {
     const show = band(4, 2).s;

@@ -266,6 +266,26 @@ await journey('Find a measure and performer, focus a move warning, and preview a
   await share.getByRole('button', { name: 'Publish to phones' }).waitFor();
 });
 
+await journey('Leave names out: a published show can go to phones with drill numbers only, and the choice stays with the show', async (ctx) => {
+  const page = await editorWith(ctx, draft);
+  await page.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByRole('button', { name: /^Try the sample show/ }).click();
+  const open = async () => {
+    await page.getByRole('button', { name: 'Share…', exact: true }).click();
+    const share = page.getByRole('dialog', { name: 'Share with performers' });
+    await share.getByRole('button', { name: 'Keep phones up to date', exact: true }).click();
+    return share;
+  };
+  let share = await open();
+  const box = share.getByRole('checkbox', { name: /^Leave names out/ });
+  check(!(await box.isChecked()), 'Leave names out started checked');
+  await box.check();
+  await share.getByText("Not included: the roster's names.", { exact: false }).waitFor();
+  await share.getByRole('button', { name: 'Close' }).click();
+  share = await open();
+  check(await share.getByRole('checkbox', { name: /^Leave names out/ }).isChecked(), 'Leave names out was forgotten when the dialog opened again');
+});
+
 await journey('Named groups overlap: Brass plus Woodwinds saved as one group, found with Find, and dimmed from the Show tab', async (ctx) => {
   const page = await editorWith(ctx, draft);
   await page.getByRole('button', { name: 'Help', exact: true }).click();

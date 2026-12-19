@@ -263,6 +263,7 @@ Claude went through the docs, ran the tests, and clicked through the editor and 
 - ✅ Visual pass from the outside mockup (2026-12-18, Jason's pick of what Claude's review kept): a charcoal dark palette, a roomier Set tab, **2 → 3 · 16 counts** timeline labels, **Play**/**Pause** in words, **Count 16 / 48**, and **Unpublished changes**. Not taken: borderless toolbar buttons, a gold Play button, "No warnings found", and the "Arrival count" renames. Follow-up: the student view, welcome screen, and front page ideas in the mockup's FOLLOW-UPS (not started).
 - ✅ Light mode to match (2026-12-18): text box edges at 3.96:1 (were 2.63:1), darker hint text, a white top bar and status line, and the open sidebar tab in green. **Share** is dark green with white words in light mode (Jason).
 - ✅ Review's all-clear names the show's biggest step and goes to it (2026-12-18, from the outside review).
+- ✅ **Leave names out** when publishing to phones (2026-12-18, from the outside review): drill numbers only, saved with the show.
 - ✅ A summary after a Pyware or OpenMarch import (2026-11-19): what came in, what FreeFORM worked out or left behind, and what Review finds, with **Go to the first problem**.
 - Follow-ups: **Jump to** on the field view too, if students ask for it.
 

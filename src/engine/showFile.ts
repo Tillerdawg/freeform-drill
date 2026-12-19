@@ -129,6 +129,7 @@ function checkShow(s: any): Show { // eslint-disable-line @typescript-eslint/no-
   if (s.tempo !== undefined && !validTempo(s.tempo)) bad('tempo');
   if (s.printedBars !== undefined && !(Array.isArray(s.printedBars) && s.printedBars.length <= MAX_PRINTED_BARS
     && s.printedBars.every((n: unknown) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= MAX_PRINTED_BARS))) bad('printed bars');
+  if (s.hideNames !== undefined && s.hideNames !== true) bad('hide names');
   if (s.stepLimit !== undefined && !(Number.isFinite(s.stepLimit) && s.stepLimit >= MIN_STEP_LIMIT && s.stepLimit <= MAX_STEP_LIMIT)) bad('step limit');
   const propIds = new Set((s.props ?? []).map((p: Prop) => p.id));
   // Ids are how everything points at everything else, so each must be unique, and every reference must land on something.
