@@ -286,6 +286,13 @@ await journey('Leave names out: a published show can go to phones with drill num
   check(await share.getByRole('checkbox', { name: /^Leave names out/ }).isChecked(), 'Leave names out was forgotten when the dialog opened again');
 });
 
+await journey('Opening a saved file says what it brought back, and what it left out', async (ctx) => {
+  const page = await editorWith(ctx, draft);
+  const plain = { ...withMusic, id: 'opened-copy', title: 'Opened Copy' }; // a plain save: the show names its recording, the file doesn't carry it
+  await page.locator('input[type=file][accept*=".freeform"]').setInputFiles({ name: 'Opened Copy.freeform', mimeType: 'application/octet-stream', buffer: Buffer.from(JSON.stringify(plain)) });
+  await page.getByText(/^In this file: .*Not in it: the recording/).waitFor();
+});
+
 await journey('Named groups overlap: Brass plus Woodwinds saved as one group, found with Find, and dimmed from the Show tab', async (ctx) => {
   const page = await editorWith(ctx, draft);
   await page.getByRole('button', { name: 'Help', exact: true }).click();

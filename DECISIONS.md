@@ -550,3 +550,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** A published link carries the roster, and anyone with the link can read it. **Send this version** always leaves names out, but it can't update, so a school that didn't want names online had no way to keep phones up to date.
 - **Other options:** A per-browser setting (a new computer, or a recovery code, would publish names again without warning); always leave names out (directors who want names on phones would lose them).
 - **Decision:** A **Leave names out** checkbox under **Included** in **Keep phones up to date**, saved in the show (`hideNames`, checked in `parseShow`), so Full backups and other computers publish the same way. Phones then get drill numbers (B5, P1) and **Find my dot** searches by dot. The editor, files, and printing keep the names. Names typed into notes or field text still go, so the dialog lists any it finds.
+
+## 2026-12-18 22:30 EST: A file says what it brings back
+- **Who:** Jason chose to build it (from the outside review). Claude chose the details (*Jason can veto*).
+- **Context:** To check a backup, a director had to import it and hunt: look for names, play the music, open Share to see whether it says **Publish update**. Most won't, and find out on the new computer.
+- **Other options:** A separate "Check a backup" dialog (one more thing to find); a table of every file type in the guide only (already there, but nobody reads it before they need it).
+- **Decision:** Opening a FreeFORM file (not a Pyware or OpenMarch import, which have their own summary) puts one line at the bottom of the field: "In this file: performers' names, the recording, and the phone link (Publish update keeps it). Not in it: the tracing picture." A plain save that leaves files out adds "A Full backup… can carry them." Saving a Full backup says the same about the file just made. Only what the show has is mentioned.

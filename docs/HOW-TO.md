@@ -615,7 +615,7 @@ To recover the version you shared, paste a plain link, a still-active published 
 | A **Keep phones up to date** link | Yes, unless you left names out | If uploaded | No | No |
 | The recovery code | Yes, unless you left names out | If uploaded | No | Yes |
 
-Without the recovery code (or a Full backup), publishing from the new device makes a new link, so send students the new one. To check a copy before you need it, **Import…** it (or open it from the link) and look for the names, play the music, and see whether **Share…** says **Publish update**.
+Without the recovery code (or a Full backup), publishing from the new device makes a new link, so send students the new one. To check a copy before you need it, **Import…** it. A note at the bottom of the field says what the file brought back and what it left out, like "In this file: performers' names and the phone link (Publish update keeps it). Not in it: the recording." Saving a **Full backup…** shows the same note for the file you just made.
 
 **Other ways to host it**, at the bottom of the dialog, is for directors who'd rather keep the file themselves. It's the same locked file: download it and upload it anywhere that gives you a direct link to it. Paste that address into the box, and FreeFORM makes your short link.
 

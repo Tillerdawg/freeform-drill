@@ -1296,7 +1296,7 @@ export function revisionLabel(show: Show): string {
   return show.revisionSig && show.revisionSig !== drillSig(show) ? `rev ${show.revision} + changes` : `rev ${show.revision}`;
 }
 
-export { parseShow, parseShowFile, MAX_ATTACHED_AUDIO, MAX_ATTACHED_PICTURE, planBackup, tooBigForBackup, type Attached } from './showFile';
+export { parseShow, parseShowFile, fileReport, MAX_ATTACHED_AUDIO, MAX_ATTACHED_PICTURE, planBackup, tooBigForBackup, type Attached } from './showFile';
 
 // ---- Range playback.
 

@@ -68,6 +68,22 @@ export function planBackup(show: Show, found: { audio?: { size: number }; pictur
   const picture = check('picture', !!show.trace, found.picture, 'The tracing picture');
   return { audio, picture, problems };
 }
+/**
+ * What a show file brings back, in words, so a director can tell what a copy is good for (opening it, or right after a
+ * Full backup): the names, the recording, the tracing picture, and whether it keeps updating the same phone link. Only
+ * what the show has is mentioned. `full`: whether the file is a Full backup (a plain save never carries the files).
+ */
+export function fileReport(show: Show, has: { audio: boolean; picture: boolean; publishing: boolean }, full: boolean): string {
+  const yes: string[] = [], no: string[] = [];
+  if (show.performers.some((p) => p.name)) yes.push("performers' names");
+  if (show.music) (has.audio ? yes : no).push('the recording');
+  if (show.trace) (has.picture ? yes : no).push('the tracing picture');
+  if (has.publishing) yes.push('the phone link (Publish update keeps it)');
+  else if (show.revision) no.push('permission to update the phone link');
+  const list = (a: string[]) => (a.length < 3 ? a.join(' and ') : `${a.slice(0, -1).join(', ')}, and ${a[a.length - 1]}`);
+  const fix = no.length && !full ? ' A Full backup… can carry them.' : '';
+  return `${yes.length ? `In this file: ${list(yes)}.` : 'In this file: the drill.'}${no.length ? ` Not in it: ${list(no)}.${fix}` : ''}`;
+}
 const ATTACHED_TYPE = { audio: /^audio\/[\w.+-]{1,40}$/, picture: /^image\/[\w.+-]{1,40}$/ };
 const B64_RE = /^[A-Za-z0-9+/]*={0,2}$/;
 
