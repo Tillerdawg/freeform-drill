@@ -585,7 +585,7 @@ export function Perform() {
             : notice ? <span role="status" style={{ color: 'var(--green-line)' }}>{notice} </span> : null}
             {preview ? show.title : (
               // The shows on this phone: pick one to open it (an Opener, a Ballad, a Closer…), or add or remove one.
-              <span className="perform-shows-wrap"><select aria-label={tr('Show')} className="perform-shows" value={lib.current} onChange={(e) => {
+              <span className="pick"><select aria-label={tr('Show')} className="perform-shows" value={lib.current} onChange={(e) => {
                 const v = e.target.value;
                 if (v === 'add') setAdding(true);
                 else if (v === 'remove') { const at = lib.current; void askConfirm({ title: tr('Remove "{title}" from this phone?', { title: show.title }), text: tr('You can open its link again later.'), ok: tr('Remove'), cancel: tr('Cancel'), danger: true }).then((yes) => { if (yes) remove(at); }); }
@@ -662,9 +662,9 @@ export function Perform() {
           <button className="link perform-back" onClick={() => setAllSets(false)}>‹ {tr('One set at a time')}</button>
           {/* "Start at 12B": straight to a set (or its measures), instead of scrolling a long show. */}
           {show.sets.length > 1 && <label className="perform-jump">{tr('Jump to')}
-            <select value={cur} onChange={(e) => jumpTo(Number(e.target.value))}>
+            <span className="pick"><select value={cur} onChange={(e) => jumpTo(Number(e.target.value))}>
               {show.sets.map((x, i) => <option key={x.id} value={i}>{x.measures ? tr('Set {name}, m. {m}', { name: x.name, m: x.measures }) : tr('Set {name}', { name: x.name })}</option>)}
-            </select></label>}
+            </select></span></label>}
           <ol ref={listRef}>
             {rows.map((r) => (
               <li key={r.index}>
@@ -687,12 +687,12 @@ export function Perform() {
         {picking && (
           <div ref={loopPanel} tabIndex={-1} className="perform-add" role="dialog" aria-label={tr('Loop sets')}>
             <span>{tr('Sets')}{' '}
-              <select aria-label={tr('Loop from set')} value={picking[0]} onChange={(e) => { const v = Number(e.target.value); setPicking([v, Math.max(v + 1, picking[1])]); }} style={{ fontSize: 16 }}>
+              <span className="pick"><select aria-label={tr('Loop from set')} value={picking[0]} onChange={(e) => { const v = Number(e.target.value); setPicking([v, Math.max(v + 1, picking[1])]); }} style={{ fontSize: 16 }}>
                 {show.sets.slice(0, -1).map((x, i) => <option key={x.id} value={i}>{x.name}</option>)}
-              </select>{' '}{tr('to')}{' '}
-              <select aria-label={tr('Loop to set')} value={picking[1]} onChange={(e) => setPicking([picking[0], Number(e.target.value)])} style={{ fontSize: 16 }}>
+              </select></span>{' '}{tr('to')}{' '}
+              <span className="pick"><select aria-label={tr('Loop to set')} value={picking[1]} onChange={(e) => setPicking([picking[0], Number(e.target.value)])} style={{ fontSize: 16 }}>
                 {show.sets.map((x, i) => (i > picking[0] ? <option key={x.id} value={i}>{x.name}</option> : null))}
-              </select>
+              </select></span>
             </span>
             {/* In this panel: the button row has no room left on a phone, and a count-in matters most for practice reps. */}
             <label><input type="checkbox" checked={countIn} onChange={(e) => { const on = e.target.checked; setCountIn(on); try { if (on) localStorage.setItem(COUNT_KEY, '1'); else localStorage.removeItem(COUNT_KEY); } catch { /* not remembered */ } }} />{' '}
