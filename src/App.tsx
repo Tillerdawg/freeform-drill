@@ -1489,7 +1489,7 @@ export function App() {
         {/* Getting the drill to the band is the payoff: Share in reach, printing and video under Export. Each of these leaves
             for More, from the right, when the bar runs short of room (topBarFit.ts). */}
         {hasTop('share') && <span data-top="share" style={{ flex: 'none' }}>
-          <button className="primary" onClick={() => setSharing(true)} disabled={!show.performers.length} title="A link that opens this show on performers' and staff phones"><IconShare />{shareLabel}</button>
+          <button className="primary share-main" onClick={() => setSharing(true)} disabled={!show.performers.length} title="A link that opens this show on performers' and staff phones"><IconShare />{shareLabel}</button>
         </span>}
         {hasTop('export') && <span data-top="export" style={{ flex: 'none' }}>
           <Menu label={<><IconExport />Export</>} name="Export" title="Print dot sheets and drill charts, or make a video" disabled={show.performers.length ? undefined : 'Add performers first'}>{(close) => (

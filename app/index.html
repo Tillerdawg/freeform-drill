@@ -59,6 +59,9 @@
       .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
       button > svg:only-child { margin: 0 auto; } /* icons are blocks: center them when the button is wider (44 px on touch) */
       button.primary { background: var(--green); border-color: var(--green-line); }
+      /* Light mode: Share is the one dark green button in the top bar, so the main action stands out on white (Jason). */
+      :root[data-theme=light] button.share-main:not(:disabled) { background: var(--green-line); border-color: var(--green-line); color: var(--white); font-weight: 600; }
+      @media (hover: hover) { :root[data-theme=light] button.share-main:hover:not(:disabled) { background: var(--text); border-color: var(--text); } }
       /* Delete looks dangerous before you touch it (Jason): red words, a red edge, and a trash icon, so it doesn't rest on color alone. */
       button.danger:not(:disabled) { color: var(--danger); border-color: var(--danger); }
       @media (hover: hover) { button.danger:hover:not(:disabled) { background: var(--danger-bg); border-color: var(--danger); } }

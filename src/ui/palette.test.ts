@@ -36,6 +36,8 @@ describe.each([['app/index.html', app], ['index.html (the front page)', front], 
     expect(ratio(LIGHT['bg-deep'], LIGHT.turf)).toBeGreaterThanOrEqual(3); // a light-mode radio button's ring around its box
     expect(ratio(LIGHT['line-strong'], LIGHT['bg-deep'])).toBeGreaterThanOrEqual(3); // a light-mode text box's edge against its white fill
     expect(ratio(LIGHT['green-line'], LIGHT['surface-2'])).toBeGreaterThanOrEqual(4.5); // the open sidebar tab, in light mode
+    expect(ratio(LIGHT.white, LIGHT['green-line'])).toBeGreaterThanOrEqual(4.5); // Share's words on its dark green, in light mode
+    expect(ratio(LIGHT.white, LIGHT.text)).toBeGreaterThanOrEqual(4.5); // and on its hover
     expect(ratio('#ffffff', P.floor)).toBeGreaterThanOrEqual(4.5); // letters and numbers on an indoor floor
     expect(ratio(P['bg-deep'], P.floor)).toBeGreaterThanOrEqual(3); // normal paths on a floor
     expect(ratio(P.warn, P['bg-deep'])).toBeGreaterThanOrEqual(3); // warning paths against their casing

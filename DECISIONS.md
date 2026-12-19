@@ -538,3 +538,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** With no step past the limit, Review said only "Nothing to fix", while the sample's biggest step (a 4.6-to-5) sat on the timeline with a caution sign. A director checking a show wants to know where the hardest step is, not just that none is too hard.
 - **Other options:** Rename the all-clear "No warnings found" (rejected earlier: the timeline's caution signs would contradict it); show the biggest step for every move (the timeline's **Max** already does).
 - **Decision:** "Nothing to fix" stays, and below its checklist one line names the biggest step in the show, the move, and who takes it ("Biggest step: 4.6-to-5 into set 4 (H1, N2, N3, T2)"), rounded to a tenth like the timeline. Clicking it goes to that move with them selected. A tie between moves goes to the first one; everyone tied in that move is selected. Holds don't count, and a show with no moves shows nothing.
+
+## 2026-12-18 21:50 EST: Light mode's Share button is dark green
+- **Who:** Jason (the open question from the light-mode PR).
+- **Context:** In light mode, every green button is pale with dark words, so **Share**, the main action in the top bar, looked like the others.
+- **Other options:** Leave it pale like the other green buttons.
+- **Decision:** In light mode only, the top bar's **Share** is dark green (green-line) with white, bold words (6.19:1), going darker on hover (white on the text color). Dark mode's **Share** is unchanged.
