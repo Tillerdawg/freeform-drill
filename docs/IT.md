@@ -27,7 +27,7 @@ Open the app and the show online in the browser students will use at rehearsal. 
 ## Where data goes
 
 - **Shows** are saved in the browser on the device (local storage and IndexedDB), and in files the director saves. They aren't sent anywhere unless the director shares them.
-- **Publishing to phones:** the show is encrypted in the browser before it's uploaded. The key is only in the link (the part after the #, which browsers never send to a server), so FreeFORM's service stores a file nobody can read without the link. Anyone with the published link can see the roster and notes. The service deletes shows about six months after the last recorded online check or update. Removing a show from the service leaves previously saved copies on devices.
+- **Publishing to phones:** the show is encrypted in the browser before it's uploaded. The key is only in the link (the part after the #, which browsers never send to a server), so FreeFORM's service stores a file nobody can read without the link. Anyone with the published link can see the roster and notes, unless the director chose to leave names out. The service deletes shows about six months after the last recorded online check or update. Removing a show from the service leaves previously saved copies on devices.
 - **Send this version** leaves roster names out of the link. Check notes, titles, and field text for names before sharing.
 - **The feedback form** goes to FreeFORM's service, which emails the developer. The service keeps a hash of the sender's email address for a day to limit confirmation emails.
 - **Chromebooks set to clear browser data at sign-out** will clear saved shows too. Directors should save to a file (Google Drive works) at the end of each session.

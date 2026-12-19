@@ -3,7 +3,7 @@ import { askConfirm } from '../ui/ConfirmDialog';
 import { encodeShow, fetchHosted, hostedLink, linkHash, lockAudio, lockShow, newKey, parseHosted, SHARE_PREFIX } from '../engine/share';
 import { qrSvg } from '../engine/qr';
 import { QrExport } from './QrExport';
-import { namesInNotes, nextRevision, revisionLabel, type Show } from '../engine/show';
+import { forPhones, namesInNotes, nextRevision, revisionLabel, type Show } from '../engine/show';
 import { FIELD, QR_LOGO } from '../ui/palette'; // the QR code's white: scanners need it
 import { synced } from '../engine/music';
 import { getAudio } from '../ui/audioStore';
@@ -24,7 +24,7 @@ const saveKeyFor = (id: string, key: string | null) => {
 };
 
 /** Make a link that opens this show in the performer view. The show travels inside the link. */
-export function ShareDialog({ show, onClose, published }: { show: Show; onClose: () => void; published: (s: Show) => void }) {
+export function ShareDialog({ show, setShow, onClose, published }: { show: Show; setShow: (f: (s: Show) => Show) => void; onClose: () => void; published: (s: Show) => void }) {
   // A file headed for phones gets the next revision number, kept in the show once it's out (charts print it too).
   const next = (): Show => nextRevision(show);
   const [url, setUrl] = useState('');
@@ -69,7 +69,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
     const k = key ?? newKey();
     if (!pasted) { setMadeKey(k); saveKey(k); }
     const s = next();
-    const blob = new Blob([await lockShow(s, k, withMusic && audio ? audio : undefined)], { type: 'application/octet-stream' });
+    const blob = new Blob([await lockShow(forPhones(s), k, withMusic && audio ? audio : undefined)], { type: 'application/octet-stream' });
     published(s);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -87,7 +87,7 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
       const s = next();
       // The recording is stored beside the show, and sent only when it's new, so a drill update doesn't send the music again.
       const music = withMusic && audio && s.music ? { id: s.music.audioId, file: () => lockAudio(audio, k) } : undefined;
-      const r = await publishCloud(await lockShow(s, k, music ? audio! : undefined, true), cloud, fetch, music, () => personCheck());
+      const r = await publishCloud(await lockShow(forPhones(s), k, music ? audio! : undefined, true), cloud, fetch, music, () => personCheck());
       const replaced = r.fresh && !!hosted; // a new address: the link they had stops updating
       saveCloud(sid, r); setCloud(r); setField(hostedLink(base, cloudUrl(r.id), k)); saveKey(null); published(s);
       const at = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -186,8 +186,13 @@ export function ShareDialog({ show, onClose, published }: { show: Show; onClose:
             </p>
           </div>
           <p style={{ margin: '0 0 8px' }}>
-            <strong>Included:</strong> the drill, sets, counts, notes, and performers' names{synced(show.music) ? ', and the music if you include it below' : ''}.
+            <strong>Included:</strong> the drill, sets, counts, notes{show.hideNames ? '' : ", and performers' names"}{synced(show.music) ? ', and the music if you include it below' : ''}.
+            {show.hideNames && <> <strong>Not included:</strong> the roster's names. Phones show drill numbers (B5, P1).</>}
           </p>
+          {show.performers.some((p) => p.name) && <label style={{ display: 'block', fontSize: 12, margin: '0 0 6px' }}><input type="checkbox" checked={!!show.hideNames}
+            onChange={(e) => { const on = e.target.checked; setShow((s) => { const { hideNames: _, ...rest } = s; return on ? { ...rest, hideNames: true } : rest; }); }} />{' '}
+            Leave names out: phones show drill numbers only (saved with the show; takes effect when you publish)</label>}
+          {show.hideNames && named.length > 0 && <p role="note" style={{ ...small, margin: '0 0 6px', color: 'var(--warn)' }}>⚠ Names also appear in the notes or field text ({named.slice(0, 3).join(', ')}{named.length > 3 ? '…' : ''}), and those still go.</p>}
           {audio && <label style={{ display: 'block', fontSize: 12, margin: '0 0 6px' }}><input type="checkbox" checked={withMusic} onChange={(e) => setWithMusic(e.target.checked)} />{' '}
             Include the music ({show.music!.name}, {(audio.size / 1e6).toFixed(1)} MB), so phones play the drill with it</label>}
           {!audio && synced(show.music) && <p style={{ ...small, margin: '0 0 6px' }}>To include the music, load {show.music!.name} in Music ▾ first.</p>}

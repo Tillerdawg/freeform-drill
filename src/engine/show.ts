@@ -26,6 +26,8 @@ export const setNames = (show: Show, names: Record<string, string>): Show => ({
 /** The same show with no people's names: for plain share links, which anyone holding the link can read. */
 export const withoutNames = (show: Show): Show =>
   show.performers.some((p) => p.name) ? { ...show, performers: show.performers.map(({ name: _, ...p }) => p) } : show;
+/** What a published file carries to phones: the whole show, or without the roster's names when the director chose that (hideNames). */
+export const forPhones = (show: Show): Show => (show.hideNames ? withoutNames(show) : show);
 /**
  * Roster names that also appear in the show's text (set notes, performer notes, text on the field, set names, the title):
  * a plain share link leaves the roster out but carries that text. A name matches as a whole word, in full or by any part of
@@ -173,6 +175,8 @@ export interface Show {
   surface?: Floor;
   /** The biggest step allowed, as N-to-5: a step bigger than a `stepLimit`-to-5 is red and listed in Review. Missing = STEP_LIMIT (4). */
   stepLimit?: number;
+  /** Publish to phones without the roster's names (drill numbers only), as a plain link always does: for schools that don't want names online. Missing = names go. */
+  hideNames?: true;
   /** Review warnings the director has looked at and dismissed (see issueKey in review.ts). */
   dismissed?: string[];
   /** 'manual' once the director names a set by hand: adding or deleting a set then leaves every other set's name alone.
