@@ -562,3 +562,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** A student reads the card outside, in sun, with an instrument in one hand. The two lines of the spot were 17 px, the same as everything else on the card.
 - **Other options:** A separate "outdoor" theme beside dark and light (a third choice on the sun/moon button); a pinch-to-zoom card (the whole card grows, so it scrolls more).
 - **Decision:** The spot's two lines are the biggest, boldest text on a card (23 px semibold, balanced so a line doesn't end on a lone "45"), and 19 px semibold in **All sets**. A new **Aa** button beside the sun/moon opens **Text size** (**Normal**, **Large**, **Larger**) and **Sunlight**: light mode at full contrast, black on white with heavier edges. Turning Sunlight on switches to light mode; choosing dark turns it off. Both are kept on the phone, in Spanish too (**Pantalla**, **Modo sol**). Not done yet: trying it with students outside, which is what will tell whether 23 px is right.
+
+## 2026-12-18 22:40 EST: The spot is big by default
+- **Who:** Jason (liked **Larger** because it gives each marcher the field position they need); Claude suggested limiting it to the spot (*Jason can veto*; he said it can change later).
+- **Context:** Most students never open **Aa**, so the default is what they read. Making all of **Larger** the default would push the step and notes below the fold on smaller phones.
+- **Other options:** **Larger** as the default for the whole card.
+- **Decision:** The card's two spot lines are 31 px by default (**Larger**'s old size), with everything else on the card unchanged. **Large** and **Larger** go further (34 and 37 px for the spot) and still enlarge the rest of the card.
