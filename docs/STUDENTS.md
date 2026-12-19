@@ -25,6 +25,8 @@ Hold the phone upright. **My dots** shows one set at a time, as a card, like one
 
 The set numbers along the top go straight to a set (swipe the row for more), and the set you're on stays in the middle. **‹ Previous set** and **Next set ›** stay at the bottom of the screen. **All sets** shows every set at once, like the whole dot sheet, with **Jump to** at the top; tap a set there to see its card.
 
+**Hard to read outside?** Tap **Aa** at the top. **Large** and **Larger** make the cards' text bigger, and **Sunlight** turns the screen black on white for a sunny field. Your phone remembers both.
+
 ![My dots on an upright phone](img/phone.png)
 
 **"Not a straight line (watch the move)"** means your route curves or turns: a follow-the-leader, a turn, or a path your director drew. Don't just walk straight to the new spot. Tap **▶ Watch move** on that card to see the route. **Back to my dot** returns to that set card. Play and Loop stay in reach as you scroll through notes.

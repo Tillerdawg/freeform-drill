@@ -599,6 +599,26 @@ await journey('An upright phone opens a new show on Find my dot, not the sideway
   } finally { await ctx.close(); }
 });
 
+await journey('On a phone, Aa makes the cards bigger and turns on Sunlight, and the phone remembers both', async (ctx0) => {
+  await ctx0.close();
+  const ctx = await browser.newContext({ ...devices['iPhone 13'] });
+  try {
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}app/#perform`);
+    await page.evaluate((show) => localStorage.setItem('freeform:performer', JSON.stringify({ shows: [{ show, me: show.performers[0].id, facingFront: false, follow: true }], current: 0 })), withMusic);
+    await page.reload();
+    const coord = () => page.locator('.dot-card .dot-coord').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    const before = await coord();
+    await page.getByRole('button', { name: /^Display/ }).click();
+    await page.getByRole('button', { name: 'Larger' }).click();
+    await page.getByRole('checkbox', { name: /^Sunlight/ }).check();
+    await page.getByRole('button', { name: 'Done' }).click();
+    check(await coord() > before, 'Larger did not make the spot bigger');
+    await page.reload();
+    await page.locator('main.perform[data-text=xl][data-sun]').waitFor({ timeout: 5000 }).catch(() => { throw new Error('the phone forgot the text size or Sunlight after a reload'); });
+  } finally { await ctx.close(); }
+});
+
 await journey('A phone opens the show, says Ready offline, and still works after losing signal', async (ctx0) => {
   await ctx0.close();
   const ctx = await browser.newContext({ ...devices['iPhone 13'] });
