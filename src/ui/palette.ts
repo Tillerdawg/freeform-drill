@@ -41,21 +41,21 @@ export const css = (name: PaletteName) => `var(--${name})`;
  * doesn't change: turf, yard lines, dots and paths keep PALETTE, so a show looks the same in both modes.
  */
 export const LIGHT: Record<PaletteName, string> = {
-  bg: '#eef3ef',
+  bg: '#e9eeec',
   'bg-deep': '#ffffff',
-  surface: '#e3ebe5',
-  'surface-2': '#d5e0d8',
-  line: '#bfcdc3',
-  'line-strong': '#8ea596',
+  surface: '#f6f8f7',
+  'surface-2': '#dce7e2',
+  line: '#c5d1cc',
+  'line-strong': '#72847b',
   muted: '#5f7564',
-  hint: '#506555',
-  green: '#c4e3cc',
+  hint: '#415a50',
+  green: '#cce8d8',
   'green-line': '#2a6e3b',
-  text: '#14201a',
+  text: '#152720',
   gold: '#1d2a1f', // field dark for lines, rings and edges (Jason): thin gold is unreadable on white
   'gold-fill': '#ffd166', // pressed toggles stay real gold (Jason)
   'on-gold': '#14201a',
-  warn: '#7a5200',
+  warn: '#805000',
   'warn-line': '#c9a447',
   danger: '#bd1c3a',
   'step-red': '#c41e1e',

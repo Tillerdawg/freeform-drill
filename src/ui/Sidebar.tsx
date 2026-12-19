@@ -233,7 +233,7 @@ export function Sidebar(p: Props) {
   return (
     <aside style={{ width: '100%', fontSize: 14, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       {/* Always here, whatever the tab: where you are and what you've picked. */}
-      <div style={{ padding: '8px 14px', background: 'var(--surface)', borderBottom: '1px solid var(--line)', display: 'grid', gap: 2 }}>
+      <div className="insp-status" style={{ padding: '8px 14px', borderBottom: '1px solid var(--line)', display: 'grid', gap: 2 }}>
         <button onClick={() => p.setTab('set')} title="The set you're on: its counts, measures, tempo, and notes are in the Set tab"
           style={{ ...one1, all: 'unset', cursor: 'pointer', ...one1, fontWeight: 600 }}>
           {mid ? `Moving into set ${set.name}, count ${Math.floor(locate(show, p.t).count)} of ${set.counts}` : `Set ${set.name}`}
@@ -253,10 +253,9 @@ export function Sidebar(p: Props) {
         {TABS.map(([id, name, Icon]) => {
           const on = p.tab === id;
           return (
-            <button key={id} role="tab" aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => p.setTab(id)}
-              style={{ all: 'unset', cursor: 'pointer', position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '7px 0 5px', fontSize: 12,
-                color: on ? 'var(--text)' : 'var(--hint)', fontWeight: on ? 600 : 400, boxShadow: on ? 'inset 0 -3px 0 var(--gold)' : 'none' }}>
-              <span style={{ fontSize: 16, color: on ? 'var(--gold)' : undefined }}><Icon on={on} /></span>{name}
+            // Colors in app/index.html (insp-tab), so light mode can mark the open tab in green.
+            <button key={id} className="insp-tab" role="tab" aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => p.setTab(id)}>
+              <span className="insp-tab-icon"><Icon on={on} /></span>{name}
               {id === 'review' && p.issueCount > 0 && <span aria-label={`${p.issueCount} to check`} style={{ position: 'absolute', top: 3, right: 'calc(50% - 22px)', minWidth: 16, padding: '0 4px', boxSizing: 'border-box',
                 borderRadius: 8, background: 'var(--danger)', color: 'var(--white)', fontSize: 10, lineHeight: '15px', textAlign: 'center' }}>{p.issueCount}</span>}
             </button>
