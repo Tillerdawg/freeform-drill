@@ -771,6 +771,21 @@ await journey('Support FreeFORM sits beside the sun/moon button, opens Ko-fi in 
   check(Math.abs(l - r) <= 1, `the mug is off center in its button (${l.toFixed(1)} px left, ${r.toFixed(1)} px right)`);
 });
 
+await journey('Button spacing: 4 px between buttons that go together, 12 px between groups, and Play is green like Support', async (ctx) => {
+  const page = await editorWith(ctx, { ...draft, id: 'journey-spacing' }); // the default 1440-wide window, where every button fits
+  const gap = (a, b) => page.evaluate(([a, b]) => {
+    const el = (n) => [...document.querySelectorAll('button')].find((x) => x.offsetParent && (x.getAttribute('aria-label') ?? x.textContent.trim()) === n);
+    return Math.round(el(b).getBoundingClientRect().left - el(a).getBoundingClientRect().right);
+  }, [a, b]);
+  for (const [a, b, want] of [['Share…', 'Export', 4], ['Export', 'Find set or performer…', 12], ['Help', 'View', 4], ['View', 'Support FreeFORM', 12],
+    ['Undo', 'Redo', 4], ['Redo', 'Timeline', 12], ['Timeline', 'Sidebar', 4], ['Back to start', 'Previous count', 4], ['Previous count', 'Play', 4], ['Play', 'Next count', 4]]) {
+    const g = await gap(a, b);
+    check(g === want, `${a} to ${b}: ${g} px apart, not ${want}`);
+  }
+  const bg = (name) => page.getByRole('button', { name, exact: true }).first().evaluate((b) => getComputedStyle(b).backgroundColor);
+  check(await bg('Play') === await bg('Support FreeFORM'), "Play isn't the same green as Support FreeFORM");
+});
+
 await journey('The top bar never hides a button off its edge: what does not fit is in More, by name', async (ctx) => {
   const page = await editorWith(ctx, { ...draft, id: 'journey-more', title: 'A show with a fairly long title' });
   const offEdge = () => page.evaluate(() => {

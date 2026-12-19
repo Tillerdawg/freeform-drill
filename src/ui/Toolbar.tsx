@@ -120,8 +120,10 @@ export function Toolbar(p: ToolbarProps) {
     <span className="tb-pinned">
       <button onClick={p.onUndo} disabled={!p.canUndo} title="Undo (⌘Z / Ctrl+Z)" aria-label="Undo" className="icon"><IconUndo /></button>
       <button onClick={p.onRedo} disabled={!p.canRedo} title="Redo (⇧⌘Z / Ctrl+Y)" aria-label="Redo" className="icon"><IconRedo /></button>
+      <span className="tb-panels">{/* the panel switches: a group of their own, apart from Undo and Redo */}
       {p.timeline && <button onClick={p.timeline.toggle} aria-pressed={p.timeline.open} aria-label="Timeline" title={p.timeline.open ? 'Hide the timeline (more room for the field)' : 'Show the timeline (play, tempo, music, sets)'} className="icon">{p.timeline.top ? <IconTimelineTop /> : <IconTimeline />}</button>}
       {p.sidebar && <button onClick={p.sidebar.toggle} aria-pressed={p.sidebar.open} aria-label="Sidebar" title={p.sidebar.open ? 'Hide the sidebar' : 'Show the sidebar (show, set notes, selection, sections, roster)'} className="icon">{p.sidebar.left ? <IconSidebarLeft /> : <IconSidebar />}</button>}
+      </span>
     </span>
   );
 

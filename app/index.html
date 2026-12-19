@@ -140,6 +140,7 @@
         .move-form { grid-template-columns: 1fr 1fr; gap: 7px 18px; }
       }
       /* Additional tools take a fixed-height row only while More tools is open. */
+      .topbar { --top-gap: 12px; gap: var(--top-gap); } /* before the narrow-screen rules below, which set less */
       .toolbar button { padding-left: 8px; padding-right: 8px; }
       .toolbar { display: flex; align-items: center; gap: 4px; height: 44px; box-sizing: border-box; flex-shrink: 0; padding: 0 0 0 12px; white-space: nowrap; overflow-x: auto; scrollbar-width: none;
         border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg-deep); position: relative; z-index: 5; }
@@ -156,14 +157,14 @@
          into More (topBarFit.ts), so nothing scrolls out of sight. */
       /* An iPad on its side (up to 1200): Support is just its coffee mug, and the top bar's buttons sit a little closer, so the
          sun/moon button still fits (it had 12 px to spare before Support joined the bar). Before the upright-iPad rules, which win. */
-      @media (max-width: 1200px) { :where(.big) .support-word { display: none; } :where(.big) .topbar { gap: 8px !important; } :where(.big) .topbar button { padding-left: 7px; padding-right: 7px; } }
+      @media (max-width: 1200px) { :where(.big) .support-word { display: none; } :where(.big) .topbar { --top-gap: 8px; } :where(.big) .topbar button { padding-left: 7px; padding-right: 7px; } }
       @media (max-width: 900px) {
-        :where(.big) .topbar { gap: 4px !important; }
+        :where(.big) .topbar { --top-gap: 4px; }
         :where(.big) .topbar button { padding-left: 7px; padding-right: 7px; }
         .topbar-show > .tb-menu > button { max-width: clamp(64px, 21vw, 154px); overflow: hidden; text-overflow: ellipsis; }
       }
       /* A phone-width window, or a computer zoomed to 400% (WCAG reflow): the logo leaves the top bar so More still fits. */
-      @media (max-width: 480px) { .topbar > .tb-long-sm { display: none !important; } .topbar { gap: 6px !important; } }
+      @media (max-width: 480px) { .topbar > .tb-long-sm { display: none !important; } .topbar { --top-gap: 6px; } }
       @media (max-width: 1100px) { :where(.big) .tb-long-md { display: none; } } /* "Snap to grid" → "Snap", "Rotate & Scale" → "Rotate": the tools row fits an iPad mini on its side */ /* "Snap to grid" → "Snap": the row fits an upright iPad mini */
       /* Narrower still (an open iPhone Duo, 669 px): Select / Add / Delete, "Reset", no "FreeFORM" title, snugger padding.
          Buttons stay 44 px tall, and screen readers still hear the full names. */
@@ -172,7 +173,12 @@
       .toolbar > *, .tb-main > *, .tb-extra > * { flex: none; }
       .tb-field { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; opacity: .9; }
       .tb-field select { max-width: 130px; }
-      .tb-sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+      .tb-sep { width: 1px; height: 22px; background: var(--line); margin: 0 1.5px; } /* with the 4 px gaps either side: 12 px between groups */
+      /* Button spacing (Jason): 4 px between buttons that go together, 12 px between groups, in every bar. The top bar's gap is
+         12 px (less on a narrow screen); .tb-with pulls a button in to 4 px beside the one it goes with (Export with Share,
+         View with Help). The width fitting in App.tsx counts that margin. */
+      .topbar > .tb-with { margin-left: calc(4px - var(--top-gap)); }
+      .tb-panels { display: inline-flex; gap: 4px; margin-left: 8px; } /* Timeline and Sidebar: 12 px from Undo and Redo */
       .tb-note { font-size: 12px; color: var(--warn); overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
       /* Touch screens (iPad): Apple's 44 px minimum for anything you tap, 16 px text in fields (smaller makes iOS zoom in on
          focus), and taller fixed rows to hold them (top bar 56, toolbar 56, timeline row 48). The class "big" on <html> turns
@@ -201,7 +207,7 @@
       .tb-pinned button[aria-pressed=true] { background: var(--green); border-color: var(--green-line); box-shadow: none; color: var(--text); font-weight: inherit; }
       @media (hover: hover) { .tb-pinned button[aria-pressed=true]:hover { background: var(--line); border-color: var(--muted); } } /* the green buttons' hover, too */
       @media (pointer: coarse) { .ask button, .ask input { min-height: 44px; } } /* FreeFORM's own questions (ConfirmDialog): big enough to tap */
-      .tb-end { margin-left: auto; padding: 0 10px 0 8px; } /* Delete: at the end of the tools, away from Select and Add */
+      .tb-end { margin-left: auto; padding: 0 0 0 8px; } /* Delete: at the end of the tools, away from Select and Add */
       .toolbar:not(.toolbar-compact) .tb-pinned { margin-left: 0; }
       @media (max-width: 1500px) { .toolbar:not(.toolbar-compact) .tb-word { display: none; } } /* Path, Labels, Markup, and Move shrink to their icons (the tooltips and names say the rest), so every tool fits */
       @media (max-width: 1280px) { .toolbar:not(.toolbar-compact) .tb-word-sm { display: none; } } /* then Mirror and Rotate, and "Add performer" becomes "Add" */

@@ -568,3 +568,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
 - **Context:** Most students never open **Aa**, so the default is what they read. Making all of **Larger** the default would push the step and notes below the fold on smaller phones.
 - **Other options:** **Larger** as the default for the whole card.
 - **Decision:** The card's two spot lines are 31 px by default (**Larger**'s old size), with everything else on the card unchanged. **Large** and **Larger** go further (34 and 37 px for the spot) and still enlarge the rest of the card.
+
+## 2026-12-19 10:20 EST: Play is green, and buttons are spaced by group
+- **Who:** Jason asked for both. Claude chose the groups and the two sizes (*Jason can veto*).
+- **Context:** **Play** was a plain gray button among other gray buttons. The spacing between buttons was uneven: the top bar spaced everything 12 px apart, the timeline 8 px, and the tool bar had 22 px between **Delete** and Undo (10 px with large buttons) while Undo and Redo sat 4 px from the panel buttons.
+- **Other options:** A divider line between every group (the tool bar's style), or separate sizes per bar.
+- **Decision:** **Play** uses the same green as **Support FreeFORM** (`button.primary`), in dark and light mode. Everywhere: 4 px between buttons that go together, 12 px between groups. The groups are **Share** with **Export**, **Help** with **View**; **Find**, **Support FreeFORM**, and the sun/moon button each alone. In the tool bar, Undo with Redo, and the timeline and sidebar buttons together, 12 px apart. In the timeline, Start, back, **Play**, and forward together; the tempo, **Metronome**, **Play all**, and **Music** each 12 px apart. The tool bar's dividers keep a 12 px group gap. On a narrow iPad the top bar keeps its tighter spacing to make room, so the groups close up there. The phone's performer view is unchanged.
