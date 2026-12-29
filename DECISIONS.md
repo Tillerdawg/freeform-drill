@@ -584,3 +584,9 @@ Recent decisions are here. Older ones are in [docs/decisions/](docs/decisions/),
   - **Pyware (Jason):** each tempo comes in on the set its move leaves, one earlier than in Pyware, so the changes play where they do now. Set 2's is the opening tempo.
   - **Saved shows (Jason):** the same shift, once, when a show opens, so nothing changes speed. The tempo is saved under a new name (`tempoFrom`), so FreeFORM can tell old shows from new ones and never shifts one twice (Claude). The conversion doesn't count as an edit, so paper doesn't say "+ changes" because of it (Claude).
   - **Known limit:** a phone still running the old version plays a newly published show at its opening tempo throughout, until the app updates itself.
+
+## 2026-12-29 13:15 EST: A dialog doesn't start on a menu
+- **Who:** Jason asked for the fix. How is Claude's (*Jason can veto*).
+- **Context:** Dialogs put keyboard focus on their first control when they open. In **Sets list** that's **Sort by**, and Safari on an iPad opens a menu as soon as it has focus, so the menu covered **Close** and a tap there changed the sort.
+- **Other options:** move **Sort by** after **Close** in that one dialog (the next dialog with a menu first would do it again).
+- **Decision:** When a dialog's first control is a menu, focus starts on the dialog itself. Tab still goes to the menu first, and Escape still closes it.

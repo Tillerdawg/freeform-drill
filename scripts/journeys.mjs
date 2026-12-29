@@ -358,6 +358,9 @@ await journey('Sets list: type measures and counts straight down the table, sort
   await page.getByRole('tab', { name: /^Set/ }).click();
   await page.getByRole('button', { name: 'Sets list…' }).click();
   const list = page.getByRole('dialog', { name: 'Sets list' });
+  check(await list.evaluate((el) => el === document.activeElement), "focus started on a control (an iPad opens the Sort by menu when it gets focus)");
+  await page.keyboard.press('Tab');
+  check(await list.getByRole('combobox', { name: 'Sort by' }).evaluate((el) => el === document.activeElement), 'Tab did not go to the first control');
   await list.getByRole('textbox', { name: 'Measures for set 2' }).fill('5–6');
   await page.waitForTimeout(600); // edits within half a second are one Undo step, like typing
   const counts = list.getByRole('spinbutton', { name: 'Counts into set 3' }).or(list.getByRole('textbox', { name: 'Counts into set 3' }));
