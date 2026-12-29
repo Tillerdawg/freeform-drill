@@ -69,7 +69,7 @@ function build(practice: boolean): Show {
   // The groups every new show starts with, and one a director might add: Winds, which overlaps Woodwinds and Brass.
   const g = (id: string, name: string, letters: string) => ({ id, name, sections: [...letters].map(sec) });
   show = { ...show, groups: [g('g-woodwinds', 'Woodwinds', 'FKA'), g('g-brass', 'Brass', 'PHNET'), g('g-battery', 'Battery', 'SQBC'), g('g-guard', 'Color Guard', 'G'), g('g-winds', 'Winds', 'FKAPHNET')] };
-  if (!practice) return setTempo(show, 2, 132); // a tempo change to see: the move into set 3 is a little faster ("tempo = 132" on the timeline)
+  if (!practice) return setTempo(show, 1, 132); // a tempo change to see: from set 2 on, a little faster ("132 bpm" on the timeline)
 
   // The practice show's problems, each told in its set's notes (the set where Review points).
   const [a, b] = winds.filter((id) => show.sections.find((x) => x.id === show.performers.find((p) => p.id === id)!.section)!.letter === 'P');

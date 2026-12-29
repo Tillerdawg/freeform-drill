@@ -701,6 +701,25 @@ await journey('Find a tool: drill words find the tool and where it is, and Enter
   await page.getByRole('dialog', { name: 'Print', exact: true }).waitFor();
 });
 
+await journey('Tempo from here: a tempo starts at its set, and a show saved the old way plays as it did', async (ctx) => {
+  const sets = [0, 8, 8, 8].map((counts, i) => ({ id: `set${i + 1}`, name: String(i + 1), counts, pos: {}, props: { pr1: { x: 0, y: 30, angle: 0 } } }));
+  sets[2].tempo = 132; // saved when a tempo was for the move into its set: 2 to 3 at 132
+  const page = await editorWith(ctx, { ...draft, id: 'journey-tempo', sets });
+  const move = (from, to) => page.getByTitle(new RegExp(`^Set ${from} to set ${to}\\b`)).innerText();
+  check(/132 bpm/.test(await move(2, 3)) && !/bpm/.test(await move(3, 4)), 'the old tempo left the move from 2 to 3');
+  await page.getByRole('button', { name: 'Go to set 2', exact: true }).click();
+  check(await page.getByRole('spinbutton', { name: 'Tempo from set 2' }).inputValue() === '132', "the old tempo isn't on set 2");
+  await page.getByText('Starts with 2 → 3').waitFor();
+  await page.getByRole('button', { name: 'Go to set 3', exact: true }).click();
+  const box = page.getByRole('spinbutton', { name: 'Tempo from set 3' });
+  check(await box.getAttribute('placeholder') === '132', "set 3 doesn't carry on at 132");
+  await box.fill('96'); await box.press('Tab'); await page.waitForTimeout(300);
+  check(/96 bpm/.test(await move(3, 4)), 'a tempo typed on set 3 is not on the move from 3 to 4');
+  check(/132 bpm/.test(await move(2, 3)), 'typing on set 3 changed the move into it');
+  await page.waitForTimeout(1200); await page.reload(); await page.waitForSelector('canvas'); await page.waitForTimeout(1000);
+  check(/132 bpm/.test(await move(2, 3)) && /96 bpm/.test(await move(3, 4)), 'the tempos moved again after a reload');
+});
+
 await journey('Lands on count: type where a set lands, moving the later sets or keeping them', async (ctx) => {
   const at = { p1: { x: 0, y: 30 } };
   const show = { ...draft, id: 'journey-lands', props: [], performers: [{ id: 'p1', section: 's1', number: 1 }],

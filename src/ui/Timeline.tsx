@@ -190,7 +190,7 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
           <span aria-hidden style={{ display: 'inline-grid' }}><span style={{ gridArea: '1 / 1', visibility: playing ? 'hidden' : undefined }}>Play</span><span style={{ gridArea: '1 / 1', visibility: playing ? undefined : 'hidden' }}>Pause</span></span></button>
         <button aria-label="Next count" title="Forward one count (→, with no one selected)" onClick={() => setT(Math.min(total, Math.floor(t) + 1))}><IconNext /></button>
         </span>
-        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }} title="The opening tempo in beats per minute (♩ = 120), kept with the show (phones start there too). A set can change it for the move into that set: its Tempo in the sidebar.">
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }} title="The opening tempo in beats per minute (♩ = 120), kept with the show (phones start there too). A set can start a new one: Tempo from here, in the sidebar.">
           <span aria-hidden style={{ fontSize: 15 }}><IconQuarter /></span><span aria-hidden>=</span>
           <NumberField aria-label="Opening tempo, in beats per minute" min={MIN_TEMPO} max={MAX_TEMPO} integer value={bpm} onValue={setBpm} style={{ width: 56 }} />
         </label>
@@ -317,14 +317,15 @@ export function Timeline({ show, checked, setShow, t, setT, playing, setPlaying,
           {show.sets.slice(1).map((s, k) => {
             const i = k + 1;
             const big = biggestStep(show, i);
+            const fresh = i > 1 && show.sets[i - 1].tempoFrom; // a tempo that starts at the set this move leaves
             return (
               <div key={s.id} style={{ ...box(starts[i - 1], s.counts), background: i === to && onSet < 0 && !past ? 'var(--surface-2)' : 'var(--surface)',
                 boxShadow: [stripe(i) && `inset 0 3px 0 ${stripe(i)}`, i === to && onSet < 0 && !past && 'inset 0 -3px 0 var(--gold)'].filter(Boolean).join(', ') || undefined }}>
                 <div style={{ padding: '2px 6px' }}>
                   {/* Which set the move goes to (the box starts at the set it leaves, so it says), counts, measures, and a tempo
-                      change where this move has one (its set's Tempo); then the biggest step, on every move, with ⚠ only when it's
+                      change where this move starts one (Tempo from here, on the set it leaves); then the biggest step, on every move, with ⚠ only when it's
                       too big. */}
-                  <div title={`Set ${show.sets[i - 1].name} to set ${s.name}${colorWord(i)}${s.tempo ? `. New tempo: ${s.tempo} bpm` : ''}`}>{mark(i)}<strong>{show.sets[i - 1].name} → {s.name} · {s.counts} counts</strong>{s.measures ? ` · m. ${s.measures}` : ''}{s.tempo ? ` · ${s.tempo} bpm` : ''}{s.ftl?.some((g) => g.order.length > 1) ? ' · FTL' : s.ftl?.length ? ' · custom path' : ''}
+                  <div title={`Set ${show.sets[i - 1].name} to set ${s.name}${colorWord(i)}${fresh ? `. New tempo: ${fresh} bpm` : ''}`}>{mark(i)}<strong>{show.sets[i - 1].name} → {s.name} · {s.counts} counts</strong>{s.measures ? ` · m. ${s.measures}` : ''}{fresh ? ` · ${fresh} bpm` : ''}{s.ftl?.some((g) => g.order.length > 1) ? ' · FTL' : s.ftl?.length ? ' · custom path' : ''}
                     {big && short && <>, {maxStep(i, big.per5, big.tier)}</>}
                     {!!close[i] && short && <>, {tooClose(i)}</>}</div>
                   {big && !short && <div>{maxStep(i, big.per5, big.tier)}{!!close[i] && <>, {tooClose(i)}</>}</div>}
@@ -422,24 +423,25 @@ export function SetControls({ show, setShow, t, setT }: { show: Show; setShow: (
 }
 
 /**
- * A set's Tempo: a new tempo for the move into this set, like its Counts and Measures, holding until a later set changes it
- * (Dale Hallerberg asked, 2026-11-28; "into", as Pyware keeps them: Jason, 2026-11-29). Blank shows the tempo it carries
- * on from before, faintly; the × takes a change away. The opening set has no move into it: the opening tempo (♩ =), beside Play, is its tempo.
+ * Tempo from here: a new tempo starting at this set, holding until a later set changes it, like a tempo marking at a
+ * rehearsal letter (Dale Hallerberg asked, 2026-11-28; "from", Jason, 2026-12-29). Counts and Measures above it are for the
+ * move into the set, so the label and the note say where this one starts. Blank shows the tempo carried on from before,
+ * faintly; the × takes a change away. Set 1's is the opening tempo (♩ =), beside Play.
  */
 function SetTempo({ show, setShow, i }: { show: Show; setShow: (f: (s: Show) => Show) => void; i: number }) {
-  const own = show.sets[i].tempo, before = i > 1 ? tempoInto(show, i - 1) : openingTempo(show), name = show.sets[i].name;
+  const own = show.sets[i].tempoFrom, before = tempoInto(show, i), name = show.sets[i].name, next = show.sets[i + 1];
   if (i === 0) return <div className="full">Opening tempo · {before} bpm <small style={{ color: 'var(--hint)' }}>Edit beside Play</small></div>;
   return (
     <div className="row">
-      <label htmlFor={`tempo-${i}`} title={`Tempo for the move into set ${name}, until a later set changes it.`}>Tempo</label>
+      <label htmlFor={`tempo-${i}`} title={`A new tempo starting at set ${name}, until a later set changes it.`}>Tempo from here</label>
       {/* The × sits beside the box, not over the number. */}
       <span className="with-x">
-        <NumberField id={`tempo-${i}`} min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone aria-label={`Tempo into set ${name}`} placeholder={String(before)}
+        <NumberField id={`tempo-${i}`} min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone aria-label={`Tempo from set ${name}`} placeholder={String(before)}
           value={own ?? ''} onValue={(n) => setShow((s) => setTempo(s, i, n))} />
-        {own !== undefined && <button className="icon" aria-label={`No tempo change at set ${name}`} title={`Take away the tempo change: the move into set ${name} goes back to ${before} bpm`}
+        {own !== undefined && <button className="icon" aria-label={`No tempo change at set ${name}`} title={`Take away the tempo change: from set ${name} on, back to ${before} bpm`}
           onClick={() => setShow((s) => setTempo(s, i, undefined))}>×</button>}
       </span>
-      <small className="note">{own === undefined ? `Inherited · ${before} bpm` : 'Change in bpm'}</small>
+      <small className="note">{own === undefined ? `Inherited · ${before} bpm` : next ? `Starts with ${name} → ${next.name}` : 'Starts with the next set you add'}</small>
       {show.music && show.music.taps.length >= 2 && <small className="note">Playback follows the recording when music is on.</small>}
     </div>
   );

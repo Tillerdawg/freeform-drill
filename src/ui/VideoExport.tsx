@@ -110,7 +110,7 @@ export function VideoDialog({ show, tempo, onClose }: { show: Show; tempo: numbe
         )}
         {hasMusic
           ? <label style={{ display: 'block', margin: '0 0 12px' }}><input type="checkbox" checked={withMusic} disabled={progress !== null} onChange={(e) => setWithMusic(e.target.checked)} /> With the music</label>
-          : <p style={{ margin: '0 0 12px', opacity: 0.8 }}>No recording with counts yet, so the video moves at the Tempo ({openingTempo(show)} bpm{show.sets.some((x) => x.tempo) ? ', with the tempo changes in your sets' : ''}), with no sound.</p>}
+          : <p style={{ margin: '0 0 12px', opacity: 0.8 }}>No recording with counts yet, so the video moves at the Tempo ({openingTempo(show)} bpm{show.sets.some((x) => x.tempoFrom) ? ', with the tempo changes in your sets' : ''}), with no sound.</p>}
         {progress !== null && (
           <div style={{ margin: '0 0 12px' }}>
             <div role="progressbar" aria-label="Making the video" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}

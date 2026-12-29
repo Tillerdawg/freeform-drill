@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Issue } from '../engine/review';
 import { moveSteps, setCounts, setMeasures, setNote, setStarts, type Show } from '../engine/show';
-import { MAX_TEMPO, MIN_TEMPO, openingTempo, setTempo, tempoInto } from '../engine/tempo';
+import { MAX_TEMPO, MIN_TEMPO, setTempo, tempoInto } from '../engine/tempo';
 import { STEP_TEXT } from '../field/drawField';
 import { fmtStep } from './format';
 import { NumberField } from './NumberField';
@@ -48,11 +48,11 @@ export function SetsList({ show, setShow, issues, onGo, onClose }: {
         <div style={{ overflow: 'auto', minHeight: 0 }}>
           <table style={{ borderCollapse: 'collapse', width: '100%' }}>
             <thead><tr>
-              {['Set', 'Lands on count', 'Counts', 'Measures', 'Tempo', 'Biggest step', 'Warnings', 'Notes'].map((h) => <th key={h} style={head}>{h}</th>)}
+              {['Set', 'Lands on count', 'Counts', 'Measures', 'Tempo from here', 'Biggest step', 'Warnings', 'Notes'].map((h) => <th key={h} style={head}>{h}</th>)}
             </tr></thead>
             <tbody>
               {rows.map(({ s, i, worst, warn }) => {
-                const before = i > 1 ? tempoInto(show, i - 1) : openingTempo(show);
+                const before = tempoInto(show, i);
                 return (
                   <tr key={s.id}>
                     <td style={cell}><button onClick={() => { onGo(i); onClose(); }} title={`Go to set ${s.name}`} aria-label={`Go to set ${s.name}`} style={{ minWidth: 44 }}>{s.name}</button></td>
@@ -62,7 +62,7 @@ export function SetsList({ show, setShow, issues, onGo, onClose }: {
                     <td style={cell}><input aria-label={`Measures for set ${s.name}`} value={s.measures ?? ''} placeholder="e.g. 9–12" style={{ width: 76 }}
                       onChange={(e) => setShow((sh) => setMeasures(sh, i, e.target.value))} /></td>
                     <td style={cell}>{i === 0 ? <span title="The opening tempo, beside Play">{before}</span> : <NumberField min={MIN_TEMPO} max={MAX_TEMPO} integer whenDone
-                      aria-label={`Tempo into set ${s.name}`} placeholder={String(before)} value={s.tempo ?? ''} style={{ width: 52 }}
+                      aria-label={`Tempo from set ${s.name}`} placeholder={String(before)} value={s.tempoFrom ?? ''} style={{ width: 52 }}
                       onValue={(n) => setShow((sh) => setTempo(sh, i, n))} />}</td>
                     <td style={{ ...cell, color: worst ? STEP_TEXT[worst.tier] : undefined, fontWeight: worst && worst.tier !== 'ok' ? 700 : 400, whiteSpace: 'nowrap' }}>
                       {i === 0 ? '' : worst ? `${fmtStep(worst.per5)}${words[worst.tier]}` : 'hold'}</td>
@@ -75,7 +75,7 @@ export function SetsList({ show, setShow, issues, onGo, onClose }: {
             </tbody>
           </table>
         </div>
-        <small style={{ opacity: 0.8 }}>Edits go straight into the show, like the Set tab, and Undo takes them back. Counts and Tempo are for the move <em>into</em> each set. Click a set's name to go to it.</small>
+        <small style={{ opacity: 0.8 }}>Edits go straight into the show, like the Set tab, and Undo takes them back. Counts are for the move <em>into</em> each set. A tempo starts <em>at</em> its set. Click a set's name to go to it.</small>
       </div>
     </div>
   );
