@@ -1,14 +1,14 @@
 // Reading a show file: the checks every show from outside goes through (a file, a link, a phone's copy, the autosave),
 // and the small fixes that bring older files up to date. Files are untrusted, so anything new in a show is checked here.
 // Split out of show.ts (2026-11-16) so the show's model and its file checks are each easier to read and test.
-import { validTempo } from './tempo';
+import { moveOldTempos, validTempo } from './tempo';
 import { HASHES, type Point } from './coords';
 import { validMusic } from './music';
 import { validMark } from './marks';
 import { MAX_GROUPS, type Group } from './groups';
 import { MAX_PRINTED_BARS } from './printedBars';
 import {
-  COLOR_RE, LABEL_SIDES, SET_COLOR_NAMES, MAX_PROP_SIZE, triangleWidth, MAX_MOVEMENT, MAX_NAME, MAX_PROPS, MAX_STEP_LIMIT, MAX_TURNS, MIN_STEP_LIMIT, normalizeFtl, validField,
+  COLOR_RE, LABEL_SIDES, SET_COLOR_NAMES, drillSig, MAX_PROP_SIZE, triangleWidth, MAX_MOVEMENT, MAX_NAME, MAX_PROPS, MAX_STEP_LIMIT, MAX_TURNS, MIN_STEP_LIMIT, normalizeFtl, validField,
   type DrillSet, type LabelSide, type Movement, type Performer, type Prop, type PropSpot, type Section, type Show,
 } from './show';
 
@@ -173,7 +173,7 @@ function checkShow(s: any): Show { // eslint-disable-line @typescript-eslint/no-
         || (Array.isArray(g.turns) && g.turns.length <= MAX_TURNS && g.turns.every((p: Point) => Number.isFinite(p?.x) && Number.isFinite(p?.y))))))) bad('set follow-the-leader');
     if (set.marks !== undefined && (!Array.isArray(set.marks) || !set.marks.every(validMark))) bad('set markup');
     if (set.note !== undefined && !str(set.note)) bad('set note');
-    if (set.tempo !== undefined && !validTempo(set.tempo)) bad(`tempo in set ${set.name}`);
+    for (const bpm of [set.tempoFrom, set.tempo]) if (bpm !== undefined && !validTempo(bpm)) bad(`tempo in set ${set.name}`); // `tempo`: before 2026-12-29
     if (set.color !== undefined && !(SET_COLOR_NAMES as readonly string[]).includes(set.color)) bad('set color');
     if (set.cues !== undefined && (typeof set.cues !== 'object' || !set.cues ||
       !Object.entries(set.cues).every(([id, c]) => own(set.pos, id) && str(c)))) bad('set cues');
@@ -196,5 +196,7 @@ function checkShow(s: any): Show { // eslint-disable-line @typescript-eslint/no-
       return propIds.has(id) && Number.isFinite(x?.x) && Number.isFinite(x.y) && Number.isFinite(x.angle);
     }))) bad('set props');
   }
-  return normalizeFtl(s as Show);
+  const show = normalizeFtl(s as Show), moved = moveOldTempos(show);
+  // The same drill, stored differently: if it matched what was last published, it still does.
+  return moved !== show && show.revisionSig === drillSig(show) ? { ...moved, revisionSig: drillSig(moved) } : moved;
 }

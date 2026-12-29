@@ -23,7 +23,7 @@
 //         then 10 bytes, the last 1 for a sub-set (2A after 2). Strings are UTF-8.
 //   PTBC, PTBT  u16 length, then text, one ";"-separated entry per set: its color ("255,0,0", or "." for none) and
 //         its tempo, when the writer typed one: a tempo for every set, for the move into it (in the one show checked,
-//         2026-11-29, the music changed there). Each comes in on the same set, as FreeFORM's set Tempo means the same.
+//         2026-11-29, the music changed there). FreeFORM's starts at a set, so each comes in one set earlier.
 //   PRP7, PRPM  props, one pair per count when the show has props (not read yet).
 //   SYNC  the recording's name (u16 length, UTF-16), then u16 n and n doubles: the seconds where each count falls,
 //         count 0 first. Its stored length is too short, so it's read by what it holds.
@@ -254,11 +254,12 @@ export function parse3dj(data: ArrayBuffer, title = 'Imported show', notes?: str
     const guessed = sections.filter((x) => mine(x.letter) || LETTERS[x.letter]).map((x) => `${x.letter} = ${x.name}`);
     if (guessed.length) notes.push(`This file doesn't say which instrument each dot symbol is, so FreeFORM named the sections from ${own ? 'your section letters' : "FreeFORM's letters"}: ${guessed.join(', ')}. Rename any that are wrong under Sections in the sidebar.`);
   }
-  // Tempos stay on the set Pyware gives them: both mean the move into the set (Jason, 2026-11-29). Set 1's is the opening
-  // tempo; a later set gets one only where it changes. With the recording, playback follows the music anyway.
-  const opening = runs[0]?.tempo;
+  // Pyware's tempo is for the move into a set and FreeFORM's starts at a set, so each goes on the set its move leaves, and
+  // the show plays its changes where Pyware does (Jason, 2026-12-29). Set 2's is the opening tempo; a later one comes in
+  // only where it changes. With the recording, playback follows the music anyway.
+  const opening = runs[1]?.tempo ?? runs[0]?.tempo;
   let was = opening;
-  runs.forEach((r, i) => { if (i && r.tempo && r.tempo !== was) { sets[i].tempo = r.tempo; was = r.tempo; } });
+  runs.forEach((r, i) => { if (i > 1 && r.tempo && r.tempo !== was) { sets[i - 1].tempoFrom = r.tempo; was = r.tempo; } });
   if (runs.some((r) => r.color)) notes?.push("The sets' colors came in as the nearest FreeFORM set color. FreeFORM saves red, yellow, and green for warnings, so red sets are Pink.");
   if (blocks.some((x) => x.tag === 'PRP7' && x.len > 2)) notes?.push("The file has props, which FreeFORM doesn't bring in from Pyware yet. Add them under Props in the sidebar.");
   if (rebuilt.length) notes?.push(`Follow-the-leader moves were saved in the file as straight lines that run through each other, so FreeFORM worked them out: ${rebuilt.length === 1 ? 'set' : 'sets'} ${rebuilt.join(', ')}. Watch ${rebuilt.length === 1 ? 'it' : 'them'} to be sure ${rebuilt.length === 1 ? "it's" : "they're"} what the writer meant.`);

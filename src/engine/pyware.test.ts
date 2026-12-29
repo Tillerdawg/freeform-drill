@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOCKED_MESSAGE, PYWARE11_MESSAGE, importPyware, looksScrambled, parse3dj, readSync, setColorOf } from './pyware';
 import { addSetAfter, moveSteps, positionsAt, setStarts } from './show';
+import { tempoInto } from './tempo';
 
 // A tiny synthetic .3dj built from the layout parse3dj documents (no real show files in the repo).
 const enc = new TextEncoder();
@@ -245,16 +246,18 @@ describe('Pyware 10 files', () => {
     expect(show.sets.map((s) => s.counts)).toEqual([0, 4, 2, 2]);
     expect(show.sets.map((s) => s.name)).toEqual(['1', '2', '2A', '3']);
   });
-  it("keeps each tempo on the set Pyware gives it: set 1's is the opening tempo, later sets only where it changes", () => {
+  it("puts each tempo on the set its move leaves, so it changes where Pyware's does: set 2's is the opening tempo", () => {
     expect(show.tempo).toBe(120);
-    expect(show.sets.map((s) => s.tempo)).toEqual([undefined, undefined, undefined, 96]);
+    expect(show.sets.map((s) => s.tempoFrom)).toEqual([undefined, undefined, 96, undefined]);
+    expect([1, 2, 3].map((i) => tempoInto(show, i))).toEqual([120, 120, 96]);
     const every = parse3dj(file10(rows, 8, { tempos: '96;96;88;88;' }), 'Book'); // Pyware 10 writes a tempo on every set
     expect(every.tempo).toBe(96);
-    expect(every.sets.map((s) => s.tempo)).toEqual([undefined, undefined, 88, undefined]);
+    expect(every.sets.map((s) => s.tempoFrom)).toEqual([undefined, 88, undefined, undefined]);
+    expect(parse3dj(file10(rows, 8, { tempos: '120;96;96;96;' }), 'Second').tempo).toBe(96); // the first move plays at set 2's
     const none = parse3dj(file10(rows, 8), 'Plain');
     expect(none.tempo).toBeUndefined();
-    expect(none.sets.some((s) => s.tempo)).toBe(false);
-    expect(parse3dj(file10(rows, 8, { tempos: '0;999;abc;60;' }), 'Odd').sets.map((s) => s.tempo)).toEqual([undefined, undefined, undefined, 60]); // nonsense is left out
+    expect(none.sets.some((s) => s.tempoFrom)).toBe(false);
+    expect(parse3dj(file10(rows, 8, { tempos: '0;999;abc;60;' }), 'Odd').sets.map((s) => s.tempoFrom)).toEqual([undefined, undefined, 60, undefined]); // nonsense is left out
   });
   it('takes measures from the title, and keeps a title with more than measures atop the note', () => {
     expect(show.sets.map((s) => s.measures)).toEqual([undefined, '1–2', '3–6', undefined]);

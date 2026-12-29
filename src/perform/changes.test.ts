@@ -60,7 +60,7 @@ describe('what changed for me in an update', () => {
 
   it('flags measures and tempo, and a tempo carried into later moves', () => {
     const { show, me } = band();
-    const next = setTempo(setMeasures(show, 2, '5–8'), 2, 132);
+    const next = setTempo(setMeasures(show, 2, '5–8'), 1, 132);
     expect(changesFor(show, next, me)!.sets).toEqual([{ id: show.sets[2].id, what: ['measures', 'tempo'] }, { id: show.sets[3].id, what: ['tempo'] }]);
     expect(changesFor(show, { ...show, tempo: 144 }, me)!.sets.map((c) => c.what)).toEqual([['tempo'], ['tempo'], ['tempo']]);
   });

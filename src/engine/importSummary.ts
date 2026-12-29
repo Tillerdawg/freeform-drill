@@ -40,10 +40,10 @@ export function importSummary(show: Show, opts: { audio: boolean; notes: string[
   if (routed) came.push(`Curved or follow-the-leader routes in ${plural(routed, 'set')}, kept count by count.`);
   if (show.music) came.push(opts.audio ? `The recording ("${show.music.name}"), timed to the counts.` : `The counts' timing for "${show.music.name}", but not the recording itself: add it under Music.`);
   if (show.props?.length) came.push(`${plural(show.props.length, 'prop')}.`);
-  const changes = show.sets.filter((s) => s.tempo);
+  const changes = show.sets.filter((s) => s.tempoFrom);
   if (show.tempo || changes.length) {
     const opens = show.tempo ? `opening at ${show.tempo}` : '';
-    const then = changes.length ? `${changes.length === 1 ? 'a change' : 'changes'} at ${changes.length === 1 ? 'set' : 'sets'} ${changes.map((s) => `${s.name} (${s.tempo})`).join(', ')}` : '';
+    const then = changes.length ? `${changes.length === 1 ? 'a change' : 'changes'} at ${changes.length === 1 ? 'set' : 'sets'} ${changes.map((s) => `${s.name} (${s.tempoFrom})`).join(', ')}` : '';
     came.push(`Tempos, ${[opens, then].filter(Boolean).join(', with ')}.${show.music ? ' Playing with the recording, the music sets the pace.' : ''}`);
   }
 

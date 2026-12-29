@@ -89,8 +89,8 @@ export interface DrillSet {
   halfTime?: string[];
   /** Where each prop is in this set (every prop has a spot in every set, like performers). */
   props?: Record<string, PropSpot>;
-  /** A new tempo (bpm) for the move into this set, until a later set changes it (see tempo.ts); ignored on set 1. Missing = no change. */
-  tempo?: number;
+  /** A new tempo (bpm) starting at this set, for the move out of it, until a later set changes it (see tempo.ts); ignored on set 1. Missing = no change. */
+  tempoFrom?: number;
 }
 
 /**
