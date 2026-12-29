@@ -8,6 +8,12 @@ const open: HTMLElement[] = []; // dialogs open now, newest last: only the newes
 /** The elements Tab can reach inside `el`, in order (hidden ones, like those in a closed <details>, are left out). */
 export const focusables = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.getClientRects().length > 0);
 
+/** Where focus starts in `el`: its first control, or `el` itself when that's a menu, since an iPad opens a menu as soon as it has focus. */
+function startFocus(el: HTMLElement) {
+  const first = focusables(el)[0];
+  (first && !(first instanceof HTMLSelectElement) ? first : el).focus({ preventScroll: true });
+}
+
 /** Where Tab (or Shift+Tab with `back`) from `from` goes, wrapping at the ends; null leaves it to the browser. */
 export function nextFocus(list: HTMLElement[], from: Element | null, back: boolean): HTMLElement | null {
   if (!list.length) return null;
@@ -28,7 +34,7 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(onClose: () =>
     if (!active || !el) return;
     const before = document.activeElement as HTMLElement | null;
     open.push(el);
-    if (!el.contains(document.activeElement)) (focusables(el)[0] ?? el).focus({ preventScroll: true }); // an autoFocus field inside keeps it. No scroll: a long dialog opens at its title, even when its first button is at the bottom
+    if (!el.contains(document.activeElement)) startFocus(el); // an autoFocus field inside keeps it. No scroll: a long dialog opens at its title, even when its first button is at the bottom
     const key = (e: KeyboardEvent) => {
       if (open[open.length - 1] !== el) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close.current(); return; } // stop: the editor's own Escape stays out of it
@@ -37,7 +43,7 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(onClose: () =>
       if (to) { e.preventDefault(); to.focus(); }
     };
     // Focus that got out some other way (a radio group, a click on the backdrop page) comes back in.
-    const stray = (e: FocusEvent) => { if (open[open.length - 1] === el && e.target instanceof Node && !el.contains(e.target)) (focusables(el)[0] ?? el).focus(); };
+    const stray = (e: FocusEvent) => { if (open[open.length - 1] === el && e.target instanceof Node && !el.contains(e.target)) startFocus(el); };
     document.addEventListener('keydown', key, true);
     document.addEventListener('focusin', stray);
     return () => {
